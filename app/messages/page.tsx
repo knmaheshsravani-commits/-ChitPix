@@ -2062,7 +2062,7 @@ if (!receiverId) {
 const { error: signalError } = await supabase
   .from('call_signals')
   .insert({
-    conversation_id: activeChat.conversation_id,
+    conversation_id: selectedChat.conversation_id,
     caller_id: myId,
     receiver_id: receiverId,
     call_type: mode,
