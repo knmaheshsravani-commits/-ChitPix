@@ -2020,7 +2020,28 @@ const startLiveKitCall = async (
       await callRoomRef.current.disconnect()
       callRoomRef.current = null
     }
+     // Create incoming call signal for receiver
+const receiverId = activeChat.user?.id
 
+if (!receiverId) {
+  throw new Error('Receiver user ID dorakaledu.')
+}
+
+const { error: signalError } = await supabase
+  .from('call_signals')
+  .insert({
+    conversation_id: activeChat.conversation_id,
+    caller_id: myId,
+    receiver_id: receiverId,
+    call_type: mode,
+    status: 'ringing',
+  })
+
+if (signalError) {
+  throw new Error(
+    `Call signal error: ${signalError.message}`
+  )
+}
     // Supabase login session
     const {
       data: { session },
