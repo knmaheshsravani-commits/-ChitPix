@@ -124,6 +124,11 @@ const remoteVideoRef = useRef<HTMLDivElement>(null)
 const [callStatus, setCallStatus] = useState('')
 const [callConnecting, setCallConnecting] = useState(false)
 const [callMode, setCallMode] = useState<'audio' | 'video' | null>(null)
+  
+const [micMuted, setMicMuted] = useState(false)
+const [cameraEnabled, setCameraEnabled] = useState(true)
+const [callSeconds, setCallSeconds] = useState(0)
+  
   // ==========================================
   // LOAD USERS
   // ==========================================
