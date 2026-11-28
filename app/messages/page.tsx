@@ -1952,7 +1952,7 @@ useEffect(() => {
 
     await loadMessages(activeChat.conversation_id)
 
-    if (activeChat.conversation_type === 'group') {
+    if (selectedChat.conversation_type === 'group') {
       await loadGroupMembers(activeChat.conversation_id)
       await refreshGroupMemberCount()
     }
@@ -2093,7 +2093,7 @@ if (signalError) {
         Authorization: `Bearer ${session.access_token}`,
       },
       body: JSON.stringify({
-        roomName: activeChat.conversation_id,
+        roomName: selectedChat.conversation_id,
       }),
     })
 
