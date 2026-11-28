@@ -2119,7 +2119,12 @@ const startLiveKitCall = async (
       tokenData.serverUrl,
       tokenData.token
     )
-
+     // Enable remote call audio playback
+try {
+  await room.startAudio()
+} catch (audioError) {
+  console.warn('Audio playback needs user interaction:', audioError)
+}
     // Microphone on
     await room.localParticipant.setMicrophoneEnabled(true)
 
