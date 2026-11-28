@@ -355,7 +355,35 @@ const [incomingCallVisible, setIncomingCallVisible] = useState(false)
   useEffect(() => {
     if (myId) loadInbox()
   }, [myId, loadInbox])
+   // INCOMING CALL REALTIME LISTENER
+useEffect(() => {
+  if (!myId) return
 
+  const channel = supabase
+    .channel(`incoming-calls-${myId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'call_signals',
+        filter: `receiver_id=eq.${myId}`,
+      },
+      (payload) => {
+        const call = payload.new
+
+        if (call.status !== 'ringing') return
+
+        setIncomingCall(call)
+        setIncomingCallVisible(true)
+      }
+    )
+    .subscribe()
+
+  return () => {
+    supabase.removeChannel(channel)
+  }
+}, [myId])
   // PART 2 CONTINUES BELOW
   // ==========================================
   // OPEN EXISTING CHAT
