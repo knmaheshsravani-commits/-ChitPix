@@ -39,9 +39,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const supabase = createClient(
+        const supabase = createClient(
       SUPABASE_URL,
-      SUPABASE_ANON_KEY
+      SUPABASE_ANON_KEY,
+      {
+        global: {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      }
     );
 
     const {
@@ -63,6 +70,38 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "roomName is required" },
         { status: 400 }
+      );
+    }
+
+    // Check accepted conversation
+    const { data: conversation, error: conversationError } =
+      await supabase
+        .from("conversations")
+        .select("id, request_status")
+        .eq("id", roomName)
+        .eq("request_status", "accepted")
+        .maybeSingle();
+
+    if (conversationError || !conversation) {
+      return NextResponse.json(
+        { error: "Conversation not found or not accepted" },
+        { status: 403 }
+      );
+    }
+
+    // Check logged-in user membership
+    const { data: membership, error: memberError } =
+      await supabase
+        .from("conversation_members")
+        .select("conversation_id")
+        .eq("conversation_id", roomName)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (memberError || !membership) {
+      return NextResponse.json(
+        { error: "You are not a member of this conversation" },
+        { status: 403 }
       );
     }
 
