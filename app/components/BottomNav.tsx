@@ -93,11 +93,11 @@ export default function BottomNav({
   }
 
   const buttonClass = (selected: boolean) =>
-    `flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
-      selected
-        ? "bg-neutral-100 scale-105"
-        : "bg-transparent active:scale-90"
-    }`
+  `flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
+    selected
+      ? "text-blue-400 bg-blue-500/15 scale-105"
+      : "text-white bg-transparent active:scale-90"
+  }`
 
   const stroke = {
     fill: "none",
@@ -109,7 +109,7 @@ export default function BottomNav({
 
   // PART 2 CONTINUES BELOW
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-[999] border-t border-gray-200 bg-white/95 backdrop-blur-md dark:border-gray-800 dark:bg-black/95">
+    <nav className="fixed bottom-0 left-0 right-0 z-[999] border-t border-slate-800 bg-black/95 backdrop-blur-md">
       <div className="mx-auto flex h-[62px] max-w-[600px] items-center justify-around px-2">
 
         {/* 1. HOME */}
@@ -181,8 +181,8 @@ export default function BottomNav({
               alt="Profile"
               className={`h-[27px] w-[27px] rounded-full object-cover ${
                 isProfile
-                  ? "ring-2 ring-black ring-offset-2 dark:ring-white dark:ring-offset-black"
-                  : "border border-gray-300 dark:border-gray-600"
+  ? "ring-2 ring-blue-500 ring-offset-2 ring-offset-black"
+  : "border border-slate-600"
               }`}
             />
           ) : (
