@@ -128,7 +128,8 @@ const [callMode, setCallMode] = useState<'audio' | 'video' | null>(null)
 const [micMuted, setMicMuted] = useState(false)
 const [cameraEnabled, setCameraEnabled] = useState(true)
 const [callSeconds, setCallSeconds] = useState(0)
-  
+  const [incomingCall, setIncomingCall] = useState<any>(null)
+const [incomingCallVisible, setIncomingCallVisible] = useState(false)
   // ==========================================
   // LOAD USERS
   // ==========================================
