@@ -894,6 +894,7 @@ export default function ReelsPage() {
     setFeatureMessage("We'll show you fewer similar Reels.")
   }
 
+  
   // FILTER REELS BY FOLLOWING AND SEARCH
   const visiblePosts = posts.filter((post) => {
     const id = String(post.id)
@@ -925,11 +926,13 @@ export default function ReelsPage() {
       ) {
         return false
       }
-            }
     }
 
     return true
   })
+
+  // AUDIO PAGE
+  
 
   // AUDIO PAGE
   const currentReel = posts[currentIndex]
