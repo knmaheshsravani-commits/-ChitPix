@@ -1295,7 +1295,7 @@ export default function SearchPage() {
                   style={{
                     width: "35px",
                     height: "35px",
-                    borderRadius: "50%",                    height: "35px",
+                    borderRadius: "50%",
                     background: "#333",
                     display: "grid",
                     placeItems: "center",
