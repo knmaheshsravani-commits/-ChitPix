@@ -709,7 +709,7 @@ useEffect(() => {
       const { data, error: sendError } = await supabase
         .from('messages')
         .insert({
-          conversation_id: activeChat.conversation_id,
+          conversation_id: selectedChat.conversation_id,
           sender_id: myId,
           content: messageText,
           message_type: 'text',
@@ -2053,7 +2053,7 @@ if (selectedChat.conversation_type === 'group') {
       callRoomRef.current = null
     }
      // Create incoming call signal for receiver
-const receiverId = activeChat.user?.id
+const receiverId = selectedChat.user?.id
 
 if (!receiverId) {
   throw new Error('Receiver user ID dorakaledu.')
