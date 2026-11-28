@@ -709,7 +709,7 @@ useEffect(() => {
       const { data, error: sendError } = await supabase
         .from('messages')
         .insert({
-          conversation_id: selectedChat.conversation_id,
+          conversation_id: activeChat.conversation_id,
           sender_id: myId,
           content: messageText,
           message_type: 'text',
