@@ -1952,7 +1952,7 @@ useEffect(() => {
 
     await loadMessages(activeChat.conversation_id)
 
-    if (selectedChat.conversation_type === 'group') {
+    if (activeChat.conversation_type === 'group') {
       await loadGroupMembers(activeChat.conversation_id)
       await refreshGroupMemberCount()
     }
