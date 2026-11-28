@@ -3053,7 +3053,60 @@ return (
           </button>
         </div>
       )}
+       {/* INCOMING CALL POPUP */}
+{incomingCallVisible && incomingCall && (
+  <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/70 p-4">
+    <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl dark:bg-gray-950">
+      <div className="mb-4 text-5xl">
+        {incomingCall.call_type === 'video' ? '📹' : '📞'}
+      </div>
 
+      <h2 className="text-xl font-bold">
+        Incoming {incomingCall.call_type === 'video' ? 'Video' : 'Audio'} Call
+      </h2>
+
+      <p className="mt-2 text-sm text-gray-500">
+        ChitPix lo meeku call vastondi...
+      </p>
+
+      <div className="mt-6 flex gap-3">
+        <button
+          onClick={async () => {
+            const { error } = await supabase
+              .from('call_signals')
+              .update({ status: 'rejected' })
+              .eq('id', incomingCall.id)
+
+            if (error) {
+              setError(error.message)
+              return
+            }
+
+            setIncomingCallVisible(false)
+            setIncomingCall(null)
+          }}
+          className="flex-1 rounded-full bg-red-600 px-4 py-3 font-semibold text-white"
+        >
+          Decline
+        </button>
+
+        <button
+          onClick={() => {
+            setIncomingCallVisible(false)
+            setActiveChat(
+              chats.find(
+                chat => chat.conversation_id === incomingCall.conversation_id
+              ) || activeChat
+            )
+          }}
+          className="flex-1 rounded-full bg-green-600 px-4 py-3 font-semibold text-white"
+        >
+          Accept
+        </button>
+      </div>
+    </div>
+  </div>
+)}
       <BottomNav />
     </div>
   </main>
