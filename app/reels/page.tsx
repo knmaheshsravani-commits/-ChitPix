@@ -1375,9 +1375,8 @@ export default function ReelsPage() {
                 {/* PART 5 CONTINUES */}
 
                 {/* RIGHT SIDE ACTIONS */}
-                <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-4 text-white">
+                <div className="absolute right-3 top-[35%] bottom-24 z-30 flex flex-col justify-between items-center text-white">
 
-                  {/* CREATOR AVATAR */}
                   <button
                     onClick={() => openCreatorProfile(post)}
                     className="mb-1"
