@@ -2791,7 +2791,7 @@ return (
 
               
 <div className="flex items-end gap-2 flex-1 min-w-0">
-  <div className="flex-1 min-w-0 rounded-3xl border border-gray-200 bg-gray-50 dark:bg-gray-900 dark:border-gray-700 px-4 py-2.5 flex items-end">
+  <div className="flex-1 min-w-[140px] rounded-3xl border border-gray-200 bg-gray-50 dark:bg-gray-900 dark:border-gray-700 px-4 py-2.5 flex items-end">
     <textarea
       value={text}
       onChange={(e) => {
@@ -2806,7 +2806,7 @@ return (
       }}
       rows={1}
       placeholder={editingMessage ? "Edit message..." : "Message..."}
-      className="w-full max-h-28 min-h-6 resize-none bg-transparent outline-none text-sm text-gray-900 dark:text-white placeholder:text-gray-400"
+      className="block w-full min-w-[140px] flex-1 max-h-28 min-h-6 resize-none bg-transparent outline-none text-sm text-gray-900 dark:text-white placeholder:text-gray-400"
     />
   </div>
 
