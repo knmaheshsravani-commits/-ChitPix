@@ -307,7 +307,7 @@ export default function ReelsPage() {
 
       postIds.forEach((id) => {
         counts[id] = 0
-      })
+              })
 
       data?.forEach((like) => {
         const id = String(like.post_id)
@@ -355,7 +355,7 @@ export default function ReelsPage() {
   }, [currentIndex, posts, muted, isPlaying, playbackSpeed])
 
   // PART 2 CONTINUES
-          
+
   // LOAD SAVED COMMENTS
   const loadComments = useCallback(async (postId: string) => {
     setCommentsLoading(true)
@@ -616,8 +616,7 @@ export default function ReelsPage() {
       active = false
     }
   }, [currentUserId])
-
-  // FOLLOW / UNFOLLOW
+    // FOLLOW / UNFOLLOW
   const toggleFollow = async (userId: string) => {
     if (!currentUserId || !userId) return
     if (userId === currentUserId) return
@@ -778,7 +777,7 @@ export default function ReelsPage() {
   }
 
   // PART 3 CONTINUES
-            
+
   // TRACK CURRENT REEL WHILE SCROLLING
   const handleScroll = () => {
     const container = containerRef.current
@@ -926,6 +925,7 @@ export default function ReelsPage() {
       ) {
         return false
       }
+            }
     }
 
     return true
@@ -1090,7 +1090,7 @@ export default function ReelsPage() {
     currentReel?.views || "Not available"
 
   // PART 4 CONTINUES
-              
+
   // SAVE WATCH HISTORY
   useEffect(() => {
     try {
@@ -1233,7 +1233,7 @@ export default function ReelsPage() {
                 {/* REEL MEDIA */}
                 {media ? (
                   isVideo ? (
-                    <video
+                                      <video
                       ref={(el) => {
                         if (el) {
                           videoRefs.current[idx] = el
@@ -1291,7 +1291,7 @@ export default function ReelsPage() {
                         onClick={openCreateOptions}
                         className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-sm font-bold backdrop-blur-md"
                       >
-                        <Plus size={18} />
+                        <Plus size={26} />
                         Create
                       </button>
 
@@ -1308,7 +1308,7 @@ export default function ReelsPage() {
 
                       <button
                         onClick={() => setFeedMode("following")}
-                        className={`text-sm font-semibold ${
+                        className={`text-[17px] font-semibold ${
                           feedMode === "following"
                             ? "text-white"
                             : "text-white/55"
@@ -1323,14 +1323,14 @@ export default function ReelsPage() {
                         onClick={() => setShowSearch((value) => !value)}
                         aria-label="Search Reels"
                       >
-                        <Search size={23} />
+                        <Search size={26} />
                       </button>
 
                       <button
                         onClick={() => router.push("/friends")}
                         aria-label="Friends"
                       >
-                        <Users size={23} />
+                        <Users size={26} />
                       </button>
                     </div>
                   </div>
@@ -1370,9 +1370,9 @@ export default function ReelsPage() {
                 )}
 
                 {/* PART 5 CONTINUES */}
-                            
+
                 {/* RIGHT SIDE ACTIONS */}
-                <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-5 text-white">
+                <div className="absolute bottom-24 right-3 z-30 flex flex-col items-center gap-4 text-white">
 
                   {/* CREATOR AVATAR */}
                   <button
@@ -1382,7 +1382,7 @@ export default function ReelsPage() {
                     <img
                       src={avatar}
                       alt=""
-                      className="h-11 w-11 rounded-full border-2 border-white object-cover"
+                      className="h-12 w-12 rounded-full border-2 border-white object-cover"
                     />
                   </button>
 
@@ -1393,10 +1393,10 @@ export default function ReelsPage() {
                     aria-label="Like Reel"
                   >
                     <Heart
-                      size={29}
+                      size={28}
                       className={isLiked ? "fill-pink-500 text-pink-500" : ""}
                     />
-                    <span className="text-xs font-semibold">
+                    <span className="text-sm font-semibold">
                       {formatCount(likesCount[postId] ?? post.likes ?? 0)}
                     </span>
                   </button>
@@ -1407,8 +1407,8 @@ export default function ReelsPage() {
                     className="flex flex-col items-center gap-1"
                     aria-label="Comments"
                   >
-                    <MessageCircle size={28} strokeWidth={2.2} />
-                    <span className="text-xs font-semibold">
+                    <MessageCircle size={27} strokeWidth={2.2} />
+                    <span className="text-sm font-semibold">
                       {formatCount(post.comments ?? 0)}
                     </span>
                   </button>
@@ -1419,8 +1419,8 @@ export default function ReelsPage() {
                     className="flex flex-col items-center gap-1"
                     aria-label="Remix Reel"
                   >
-                    <Repeat2 size={27} />
-                    <span className="text-[10px] font-semibold">Remix</span>
+                    <Repeat2 size={26} />
+                    <span className="text-xs font-semibold">Remix</span>
                   </button>
 
                   {/* SHARE */}
@@ -1429,8 +1429,8 @@ export default function ReelsPage() {
                     className="flex flex-col items-center gap-1"
                     aria-label="Share Reel"
                   >
-                    <Send size={27} />
-                    <span className="text-xs font-semibold">Share</span>
+                    <Send size={26} />
+                    <span className="text-sm font-semibold">Share</span>
                   </button>
 
                   {/* SAVE */}
@@ -1440,14 +1440,14 @@ export default function ReelsPage() {
                     aria-label="Save Reel"
                   >
                     <Bookmark
-                      size={27}
+                      size={26}
                       className={
                         collectionIds.includes(postId)
                           ? "fill-white text-white"
                           : "text-white"
                       }
                     />
-                    <span className="text-[10px] font-semibold">Save</span>
+                    <span className="text-xs font-semibold">Save</span>
                   </button>
 
                   {/* MORE OPTIONS */}
@@ -1455,7 +1455,7 @@ export default function ReelsPage() {
                     onClick={() => setShowMore(true)}
                     aria-label="More Reel options"
                   >
-                    <MoreHorizontal size={29} />
+                    <MoreHorizontal size={26} />
                   </button>
 
                   {/* AUDIO DISC */}
@@ -1464,7 +1464,7 @@ export default function ReelsPage() {
                     className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-white/60 bg-white/15"
                     aria-label="Open audio"
                   >
-                    <Music2 size={22} />
+                    <Music2 size={20} />
                   </button>
                 </div>
 
@@ -1479,7 +1479,7 @@ export default function ReelsPage() {
                       <img
                         src={avatar}
                         alt=""
-                        className="h-8 w-8 rounded-full border border-white/70 object-cover"
+                        className="h-[34px] w-[34px] rounded-full border border-white/70 object-cover"
                       />
                       <span className="max-w-[145px] truncate text-sm font-bold">
                         {username}
@@ -1541,6 +1541,7 @@ export default function ReelsPage() {
                   {/* PROGRESS BAR */}
                   {isVideo && (
                     <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/30">
+                      
                       <div
                         className="h-full rounded-full bg-white"
                         style={{
@@ -1849,6 +1850,7 @@ export default function ReelsPage() {
 
             {/* EMOJI PICKER */}
             {showEmojiPicker && (
+                  
               <div className="flex flex-wrap gap-3 border-t border-white/10 px-4 py-3 text-2xl">
                 {["❤️", "😂", "🔥", "😍", "👏", "🥰", "😎", "👍", "🙏", "🎉"].map(
                   (emoji) => (
@@ -1983,7 +1985,7 @@ export default function ReelsPage() {
         <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/75">
           <div className="w-full max-w-lg rounded-t-3xl bg-[#171717] p-5 pb-9">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Create on ChitPix</h2>
+              <h2 className="text-[22px] font-bold">Create on ChitPix</h2>
               <button onClick={() => setShowCreateMenu(false)}>
                 <X size={22} />
               </button>
@@ -2067,7 +2069,7 @@ export default function ReelsPage() {
           <div className="max-h-[75dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#171717] p-5 pb-9">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Audio Library</h2>
+                <h2 className="text-[22px] font-bold">Audio Library</h2>
                 <p className="text-xs text-white/50">
                   Explore audio from available Reels
                 </p>
@@ -2117,13 +2119,13 @@ export default function ReelsPage() {
       )}
 
       {/* PART 7 CONTINUES */}
-                      
+
       {/* USE AS REFERENCE */}
       {showReferencePanel && (
         <div className="fixed inset-0 z-[126] flex items-end justify-center bg-black/75">
           <div className="w-full max-w-lg rounded-t-3xl bg-[#171717] p-5 pb-9">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Use as Reference</h2>
+              <h2 className="text-[22px] font-bold">Use as Reference</h2>
               <button onClick={() => setShowReferencePanel(false)}>
                 <X size={22} />
               </button>
@@ -2153,10 +2155,11 @@ export default function ReelsPage() {
           <div className="max-h-[75dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#171717] p-5 pb-9">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Watch History</h2>
+                <h2 className="text-[22px] font-bold">Watch History</h2>
                 <p className="text-xs text-white/50">
                   Recently watched Reels
                 </p>
+        
               </div>
               <button onClick={() => setShowHistory(false)}>
                 <X size={22} />
@@ -2216,7 +2219,7 @@ export default function ReelsPage() {
           <div className="max-h-[70dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#171717] p-5 pb-9">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">My Collections</h2>
+                <h2 className="text-[22px] font-bold">My Collections</h2>
                 <p className="text-xs text-white/50">
                   Your saved Reels
                 </p>
@@ -2288,7 +2291,7 @@ export default function ReelsPage() {
           <div className="w-full max-w-lg rounded-t-3xl bg-[#171717] p-5 pb-9">
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Reel Insights</h2>
+                <h2 className="text-[22px] font-bold">Reel Insights</h2>
                 <p className="text-xs text-white/50">
                   Current Reel engagement
                 </p>
@@ -2340,7 +2343,7 @@ export default function ReelsPage() {
         <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/75">
           <div className="w-full max-w-lg rounded-t-3xl bg-[#171717] p-5 pb-9">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Reel Options</h2>
+              <h2 className="text-[22px] font-bold">Reel Options</h2>
               <button onClick={() => setShowMore(false)}>
                 <X size={22} />
               </button>
@@ -2465,3 +2468,4 @@ export default function ReelsPage() {
     </main>
   )
           }
+          
