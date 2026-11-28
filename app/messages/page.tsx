@@ -2789,30 +2789,36 @@ return (
                 />
               </label>
 
-              <textarea
-                value={text}
-                onChange={(e) => {
-                  setText(e.target.value);
-                  sendTyping();
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                  }
-                }}
-                rows={1}
-                placeholder={editingMessage ? "Edit message..." : "Message..."}
-                className="max-h-28 min-h-10 min-w-0 flex-1 resize-none rounded-full bg-gray-100 px-4 py-3 text-sm outline-none dark:bg-gray-800 dark:text-white"
-              />
+              
+<div className="flex items-end gap-2 flex-1 min-w-0">
+  <div className="flex-1 min-w-0 rounded-3xl border border-gray-200 bg-gray-50 dark:bg-gray-900 dark:border-gray-700 px-4 py-2.5 flex items-end">
+    <textarea
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        sendTyping();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      }}
+      rows={1}
+      placeholder={editingMessage ? "Edit message..." : "Message..."}
+      className="w-full max-h-28 min-h-6 resize-none bg-transparent outline-none text-sm text-gray-900 dark:text-white placeholder:text-gray-400"
+    />
+  </div>
 
-              <button
-                onClick={sendMessage}
-                disabled={sending || !text.trim()}
-                className="rounded-full bg-blue-600 px-4 py-3 font-semibold text-white disabled:opacity-40"
-              >
-                {sending ? "..." : editingMessage ? "Save" : "Send"}
-              </button>
+  <button
+    onClick={sendMessage}
+    disabled={sending || !text.trim()}
+    className="h-11 px-5 rounded-full bg-blue-600 text-white font-semibold text-sm disabled:opacity-40 active:scale-95 transition"
+  >
+    {sending ? "..." : editingMessage ? "Save" : "Send"}
+  </button>
+</div>
+              
             </div>
 
             {uploadingMedia && (
