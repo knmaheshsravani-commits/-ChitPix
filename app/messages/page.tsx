@@ -2035,10 +2035,9 @@ const startLiveKitCall = async (
 ) => {
   const selectedChat = chatOverride || activeChat
 
-  if (!selectedChat || !myId || callConnecting) return
-  if (!activeChat || !myId || callConnecting) return
+if (!selectedChat || !myId || callConnecting) return
 
-  if (activeChat.conversation_type === 'group') {
+if (selectedChat.conversation_type === 'group') {
     setError('Group calls next step lo add cheddam.')
     return
   }
