@@ -30,7 +30,11 @@ function fixR2Url(p: any) {
 
   if (!url) return ""
 
-  if (url.startsWith("http")) return url
+  url = String(url).trim()
+  if (!url) return ""
+
+  if (url.startsWith("http://") || url.startsWith("https://")) return url
+  if (url.startsWith("//")) return `https:${url}`
 
   return `${R2_PUBLIC.replace(/\/$/, "")}/${url.replace(/^\/+/, "")}`
 }
@@ -111,11 +115,7 @@ export default function SearchPage() {
   const [liked, setLiked] = useState<any>({})
 
   const [activeTab, setActiveTab] = useState("Top")
-  const [recent, setRecent] = useState<string[]>([
-    "maggam",
-    "350",
-    "kadur",
-  ])
+  const [recent, setRecent] = useState<string[]>([])
 
   const [toast, setToast] = useState("")
   const [loading, setLoading] = useState(true)
@@ -134,10 +134,9 @@ export default function SearchPage() {
     useState(false)
 
   const [selectedUser, setSelectedUser] = useState<any>(null)
-  const [muted, setMuted] = useState(true)
-  const [playingVideoId, setPlayingVideoId] = useState<string | null>(
-    null
-  )
+  // Only one Explore video may have sound at a time.
+  const [soundOnVideoId, setSoundOnVideoId] = useState<string | null>(null)
+  const [brokenMedia, setBrokenMedia] = useState<Record<string, boolean>>({})
 
   const searchInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -259,7 +258,7 @@ export default function SearchPage() {
         )
 
         if (!res.ok) {
-          throw new Error("User search failed")
+                    throw new Error("User search failed")
         }
 
         const data = await res.json()
@@ -294,17 +293,35 @@ export default function SearchPage() {
   }, [query])
 
   // =====================================
-  // SAVE RECENT SEARCH
+  // RECENT SEARCHES - PERSIST ON THIS DEVICE
   // =====================================
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("chitpix_recent_searches")
+      if (!stored) return
+
+      const parsed = JSON.parse(stored)
+      if (Array.isArray(parsed)) {
+        setRecent(parsed.filter((item) => typeof item === "string").slice(0, 10))
+      }
+    } catch {
+      // Search still works if browser storage is unavailable.
+    }
+  }, [])
 
   const saveRecent = (value: string) => {
     const q = value.trim()
-
     if (!q) return
 
-    setRecent((previous) =>
-      [q, ...previous.filter((item) => item !== q)].slice(0, 10)
-    )
+    const next = [q, ...recent.filter((item) => item !== q)].slice(0, 10)
+    setRecent(next)
+
+    try {
+      localStorage.setItem("chitpix_recent_searches", JSON.stringify(next))
+    } catch {
+      // Search still works if browser storage is unavailable.
+    }
   }
 
   // =====================================
@@ -343,7 +360,7 @@ export default function SearchPage() {
   // =====================================
   // PART 3 CONTINUES
   // =====================================
-      
+
   // =====================================
   // PART 3 - POSTS & USER FILTERING
   // =====================================
@@ -435,6 +452,21 @@ export default function SearchPage() {
     )
   })
 
+  // Extract hashtags from the posts currently loaded in Explore.
+  const tagCounts: Record<string, number> = {}
+  posts.forEach((post: any) => {
+    const tags = String(post.caption || "").match(/#[a-zA-Z0-9_]+/g) || []
+    tags.forEach((tag) => {
+      const normalized = tag.toLowerCase()
+      tagCounts[normalized] = (tagCounts[normalized] || 0) + 1
+    })
+  })
+
+  const matchingTags = Object.entries(tagCounts)
+    .filter(([tag]) => !query.trim() || tag.includes(query.trim().toLowerCase()))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 30)
+
   // =====================================
   // PART 4 CONTINUES
   // =====================================
@@ -459,7 +491,8 @@ export default function SearchPage() {
           const video = entry.target as HTMLVideoElement
 
           if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-            video.muted = muted
+            const videoId = video.dataset.searchVideoId || ""
+            video.muted = !videoId || soundOnVideoId !== videoId
             video.play().catch(() => {})
           } else {
             video.pause()
@@ -479,13 +512,11 @@ export default function SearchPage() {
       observer.disconnect()
       videoElements.forEach((video) => video.pause())
     }
-  }, [posts, activeTab, muted, query, sort, workType, color])
+  }, [posts, activeTab, soundOnVideoId, query, sort, workType, color])
 
   // LIKE / UNLIKE POST
   const handleLike = (post: any, index: number) => {
-    const id = getPostId(post, index)
-
-    setLiked((previous: any) => ({
+        setLiked((previous: any) => ({
       ...previous,
       [id]: !previous[id],
     }))
@@ -550,9 +581,19 @@ export default function SearchPage() {
     setSelected(null)
   }
 
-  // TOGGLE VIDEO SOUND
-  const toggleMute = () => {
-    setMuted((previous) => !previous)
+  // Toggle sound for one Explore video. User gesture enables audio.
+  const toggleMute = (post: any, index: number) => {
+    const id = getPostId(post, index)
+    const nextSoundId = soundOnVideoId === id ? null : id
+    setSoundOnVideoId(nextSoundId)
+
+    const video = document.querySelector<HTMLVideoElement>(
+      `[data-search-video-id="${CSS.escape(id)}"]`
+    )
+    if (video) {
+      video.muted = nextSoundId !== id
+      if (nextSoundId === id) video.play().catch(() => {})
+    }
   }
 
   // =====================================
@@ -659,13 +700,13 @@ export default function SearchPage() {
               style={{
                 background: "transparent",
                 border: "none",
-                color: activeTab === tab ? "#fff" : "#888",
+                color: activeTab === tab ? "#60A5FA" : "#94A3B8",
                 fontSize: "14px",
                 fontWeight: activeTab === tab ? 700 : 500,
                 padding: "0 2px 11px",
                 borderBottom:
                   activeTab === tab
-                    ? "2px solid #fff"
+                    ? "2px solid #2563EB"
                     : "2px solid transparent",
                 cursor: "pointer",
               }}
@@ -734,8 +775,7 @@ export default function SearchPage() {
 
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div
-                    style={{
-                      fontSize: "14px",
+                    style={{                      fontSize: "14px",
                       fontWeight: 700,
                     }}
                   >
@@ -776,7 +816,7 @@ export default function SearchPage() {
       )}
 
       {/* PART 6 CONTINUES */}
-      
+
       {/* =====================================
           PART 6 - EXPLORE FILTERS & MEDIA GRID
       ===================================== */}
@@ -799,8 +839,8 @@ export default function SearchPage() {
                 padding: "8px 14px",
                 borderRadius: "20px",
                 border: "1px solid #444",
-                background: sort === "recent" ? "#fff" : "#222",
-                color: sort === "recent" ? "#000" : "#fff",
+                background: sort === "recent" ? "#2563EB" : "#111827",
+                color: "#fff",
                 whiteSpace: "nowrap",
               }}
             >
@@ -813,8 +853,8 @@ export default function SearchPage() {
                 padding: "8px 14px",
                 borderRadius: "20px",
                 border: "1px solid #444",
-                background: sort === "popular" ? "#fff" : "#222",
-                color: sort === "popular" ? "#000" : "#fff",
+                background: sort === "popular" ? "#2563EB" : "#111827",
+                color: "#fff",
                 whiteSpace: "nowrap",
               }}
             >
@@ -877,15 +917,28 @@ export default function SearchPage() {
             </div>
 
             <input
+              aria-label="Minimum price"
               type="range"
-              min="200"
+              min="0"
+              max={priceRange[1]}
+              step="100"
+              value={priceRange[0]}
+              onChange={(e) =>
+                setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])
+              }
+              style={{ width: "100%", accentColor: "#2563EB" }}
+            />
+            <input
+              aria-label="Maximum price"
+              type="range"
+              min={priceRange[0]}
               max="10000"
               step="100"
               value={priceRange[1]}
               onChange={(e) =>
-                setPriceRange([priceRange[0], Number(e.target.value)])
+                setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])
               }
-              style={{ width: "100%" }}
+              style={{ width: "100%", accentColor: "#2563EB" }}
             />
           </div>
 
@@ -934,15 +987,33 @@ export default function SearchPage() {
                       overflow: "hidden",
                     }}
                   >
-                    {videoPost ? (
+                    {brokenMedia[id] ? (
+                      <div
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          display: "grid",
+                          placeItems: "center",
+                          padding: "8px",
+                          background: "#0F172A",
+                          color: "#94A3B8",
+                          fontSize: "12px",
+                          textAlign: "center",
+                        }}
+                      >
+                        Media unavailable
+                      </div>
+                    ) : videoPost ? (
                       <video
                         data-search-video
+                        data-search-video-id={id}
                         src={mediaUrl}
-                        muted={muted}
+                        muted={soundOnVideoId !== id}
                         loop
                         playsInline
                         preload="metadata"
-                        onClick={toggleMute}
+                        onError={() => setBrokenMedia((previous) => ({ ...previous, [id]: true }))}
+                        onClick={() => openPost(post)}
                         style={{
                           width: "100%",
                           height: "100%",
@@ -955,6 +1026,7 @@ export default function SearchPage() {
                         src={mediaUrl}
                         alt={post.caption || "ChitPix post"}
                         loading="lazy"
+                        onError={() => setBrokenMedia((previous) => ({ ...previous, [id]: true }))}
                         onClick={() => openPost(post)}
                         style={{
                           width: "100%",
@@ -963,13 +1035,16 @@ export default function SearchPage() {
                           display: "block",
                           cursor: "pointer",
                         }}
-                      />
+                                              />
                     )}
 
                     {/* VIDEO LABEL */}
                     {videoPost && (
                       <button
-                        onClick={toggleMute}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleMute(post, index)
+                        }}
                         style={{
                           position: "absolute",
                           right: "7px",
@@ -983,7 +1058,7 @@ export default function SearchPage() {
                           fontSize: "14px",
                         }}
                       >
-                        {muted ? "🔇" : "🔊"}
+                        {soundOnVideoId === id ? "🔊" : "🔇"}
                       </button>
                     )}
 
@@ -1090,15 +1165,42 @@ export default function SearchPage() {
 
       {/* TAGS TAB */}
       {activeTab === "Tags" && (
-        <section style={{ padding: "20px 15px" }}>
-          <p style={{ color: "#aaa", textAlign: "center" }}>
-            Search posts using hashtags in the search box
-          </p>
+        <section style={{ padding: "18px 15px" }}>
+          <h3 style={{ margin: "0 0 14px", color: "#fff" }}>Popular hashtags</h3>
+          {matchingTags.length === 0 ? (
+            <p style={{ color: "#94A3B8", textAlign: "center" }}>
+              No hashtags found in loaded posts
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "9px" }}>
+              {matchingTags.map(([tag, count]) => (
+                <button
+                  key={tag}
+                  onClick={() => {
+                    setQuery(tag)
+                    saveRecent(tag)
+                    setActiveTab("Top")
+                    setShowUserSuggestions(false)
+                  }}
+                  style={{
+                    background: "#0F172A",
+                    color: "#60A5FA",
+                    border: "1px solid #1D4ED8",
+                    borderRadius: "20px",
+                    padding: "9px 13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  {tag} · {count}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
       {/* PART 7 CONTINUES */}
-           
+
       {/* =====================================
           PART 7 - POST PREVIEW MODAL
       ===================================== */}
@@ -1157,7 +1259,7 @@ export default function SearchPage() {
                 autoPlay
                 loop
                 playsInline
-                muted={muted}
+                muted={soundOnVideoId !== getPostId(selected, Math.max(0, posts.findIndex((p: any) => getPostId(p, 0) === getPostId(selected, 0))))}
                 style={{
                   width: "100%",
                   maxHeight: "65vh",
@@ -1192,7 +1294,7 @@ export default function SearchPage() {
                   style={{
                     width: "35px",
                     height: "35px",
-                    borderRadius: "50%",
+                    borderRadius: "50%",                    height: "35px",
                     background: "#333",
                     display: "grid",
                     placeItems: "center",
@@ -1304,12 +1406,7 @@ export default function SearchPage() {
         </div>
       )}
 
-      {/* PART 8 CONTINUES */}
-                      
-      {/* =====================================
-          PART 8 - RECENT & TRENDING SEARCHES
-      ===================================== */}
-
+      {/* RECENT & TRENDING SEARCHES */}
       {!query.trim() && activeTab === "Top" && (
         <section
           style={{
@@ -1333,11 +1430,16 @@ export default function SearchPage() {
 
             {recent.length > 0 && (
               <button
-                onClick={() => setRecent([])}
+                onClick={() => {
+                  setRecent([])
+                  try {
+                    localStorage.removeItem("chitpix_recent_searches")
+                  } catch {}
+                }}
                 style={{
                   border: "none",
                   background: "transparent",
-                  color: "#0095f6",
+                  color: "#60A5FA",
                   fontSize: "13px",
                   fontWeight: 600,
                 }}
@@ -1364,6 +1466,7 @@ export default function SearchPage() {
                   key={`${item}-${index}`}
                   onClick={() => {
                     setQuery(item)
+                    saveRecent(item)
                     setShowUserSuggestions(false)
                     setActiveTab("Top")
                   }}
@@ -1432,10 +1535,7 @@ export default function SearchPage() {
         </section>
       )}
 
-      {/* =====================================
-          BOTTOM NAVIGATION
-      ===================================== */}
-
+      {/* BOTTOM NAVIGATION */}
       <BottomNav
         activeTab={navTab}
         setActiveTab={setNavTab}
