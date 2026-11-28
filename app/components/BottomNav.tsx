@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { supabase } from "../../lib/supabase"
 
 export default function BottomNav({
@@ -14,7 +14,8 @@ export default function BottomNav({
   const router = useRouter()
 
   const [profilePhoto, setProfilePhoto] = useState(avatar || "")
-
+  const [isNavHidden, setIsNavHidden] = useState(false)
+const lastScrollY = useRef(0)
   useEffect(() => {
     let cancelled = false
 
@@ -74,7 +75,40 @@ export default function BottomNav({
       window.removeEventListener("chitpix-profile-photo-updated", loadPhoto)
     }
   }, [avatar])
+ // Hide bottom navigation on scroll down
+// Show bottom navigation on scroll up
+useEffect(() => {
+  lastScrollY.current = window.scrollY
 
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY
+    const previousScrollY = lastScrollY.current
+    const difference = currentScrollY - previousScrollY
+
+    // Page top lo navigation visible
+    if (currentScrollY <= 50) {
+      setIsNavHidden(false)
+    }
+    // Scroll down chesthe hide
+    else if (difference > 8 && currentScrollY > 100) {
+      setIsNavHidden(true)
+    }
+    // Scroll up chesthe show
+    else if (difference < -8) {
+      setIsNavHidden(false)
+    }
+
+    lastScrollY.current = currentScrollY
+  }
+
+  window.addEventListener("scroll", handleScroll, {
+    passive: true,
+  })
+
+  return () => {
+    window.removeEventListener("scroll", handleScroll)
+  }
+}, [pathname])
   const isHome = pathname === "/"
   const isSearch = pathname.startsWith("/search")
   const isDM = pathname.startsWith("/messages")
@@ -109,7 +143,13 @@ export default function BottomNav({
 
   // PART 2 CONTINUES BELOW
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-[999] border-t border-slate-800 bg-black/95 backdrop-blur-md">
+    <nav
+  className={`fixed bottom-0 left-0 right-0 z-[999] border-t border-slate-800 bg-black/95 backdrop-blur-md transition-all duration-300 ease-in-out ${
+    isNavHidden
+      ? "translate-y-full opacity-0 pointer-events-none"
+      : "translate-y-0 opacity-100 pointer-events-auto"
+  }`}
+>
       <div className="mx-auto flex h-[62px] max-w-[600px] items-center justify-around px-2">
 
         {/* 1. HOME */}
