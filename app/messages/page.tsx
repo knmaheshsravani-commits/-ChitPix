@@ -2053,25 +2053,49 @@ const startLiveKitCall = async (
     const room = new Room()
 
     callRoomRef.current = room
-    // Remote user's video display
-room.on(
-  RoomEvent.TrackSubscribed,
-  (track, publication, participant) => {
-    if (track.kind === 'video') {
-      const videoElement = track.attach()
-      videoElement.className = 'h-full w-full object-cover'
-      remoteVideoRef.current?.replaceChildren(videoElement)
-      setCallStatus('Video connected')
-    }
-  }
-)
+    
+      // Remote audio and video tracks
+      room.on(
+        RoomEvent.TrackSubscribed,
+        (track, publication, participant) => {
+          const element = track.attach()
 
-// Remove video when track unsubscribes
-room.on(RoomEvent.TrackUnsubscribed, (track) => {
-  track.detach().forEach(element => {
-    element.remove()
-  })
-})
+          if (track.kind === 'video') {
+            element.className = 'h-full w-full object-cover'
+
+            remoteVideoRef.current?.replaceChildren(element)
+
+            setCallStatus('Remote video connected')
+          }
+
+          if (track.kind === 'audio') {
+            const audioElement = element as HTMLAudioElement
+
+            audioElement.autoplay = true
+            audioElement.setAttribute('playsinline', 'true')
+            audioElement.style.display = 'none'
+
+            document.body.appendChild(audioElement)
+
+            audioElement.play().catch((err) => {
+              console.warn('Audio playback needs user interaction:', err)
+            })
+
+            setCallStatus('Remote audio connected')
+          }
+        }
+      )
+
+      // Remove tracks when they unsubscribe
+      room.on(
+        RoomEvent.TrackUnsubscribed,
+        (track) => {
+          track.detach().forEach((element) => {
+            element.remove()
+          })
+        }
+      )
+    
     room.on(RoomEvent.Connected, () => {
       setCallStatus(
         mode === 'video'
