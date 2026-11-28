@@ -2029,8 +2029,13 @@ useEffect(() => {
   }
   
 const startLiveKitCall = async (
-  mode: 'audio' | 'video'
+  mode: 'audio' | 'video',
+  isIncoming = false,
+  chatOverride?: ChatItem
 ) => {
+  const selectedChat = chatOverride || activeChat
+
+  if (!selectedChat || !myId || callConnecting) return
   if (!activeChat || !myId || callConnecting) return
 
   if (activeChat.conversation_type === 'group') {
