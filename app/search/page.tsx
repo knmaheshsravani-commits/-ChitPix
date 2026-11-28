@@ -516,6 +516,7 @@ export default function SearchPage() {
 
   // LIKE / UNLIKE POST
   const handleLike = (post: any, index: number) => {
+    const id = getPostId(post, index)
         setLiked((previous: any) => ({
       ...previous,
       [id]: !previous[id],
