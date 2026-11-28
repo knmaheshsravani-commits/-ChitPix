@@ -316,16 +316,49 @@ const [incomingCallVisible, setIncomingCallVisible] = useState(false)
         }
       })
 
-      chatList.sort((a, b) => {
-        if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1
+      // Sort chats: pinned first, then latest message
+chatList.sort((a, b) => {
+  if (a.isPinned !== b.isPinned) {
+    return a.isPinned ? -1 : 1
+  }
 
-        return (
-          new Date(b.lastMessageTime || 0).getTime() -
-          new Date(a.lastMessageTime || 0).getTime()
-        )
-      })
+  return (
+    new Date(b.lastMessageTime || 0).getTime() -
+    new Date(a.lastMessageTime || 0).getTime()
+  )
+})
 
-      setChats(chatList)
+// Remove duplicate direct chats for the same user
+const uniqueChatList: ChatItem[] = []
+
+for (const chat of chatList) {
+  const chatKey =
+    chat.conversation_type === 'group'
+      ? `group-${chat.conversation_id}`
+      : `user-${chat.user?.id || chat.id}`
+
+  const existingIndex = uniqueChatList.findIndex(item => {
+    const existingKey =
+      item.conversation_type === 'group'
+        ? `group-${item.conversation_id}`
+        : `user-${item.user?.id || item.id}`
+
+    return existingKey === chatKey
+  })
+
+  if (existingIndex === -1) {
+    uniqueChatList.push(chat)
+  } else {
+    const existing = uniqueChatList[existingIndex]
+
+    // Prefer the active chat over an archived duplicate
+    if (existing.isArchived && !chat.isArchived) {
+      uniqueChatList[existingIndex] = chat
+    }
+  }
+}
+
+setChats(uniqueChatList)
     } catch (err: any) {
       console.error('DM inbox error:', err)
       setError(err.message || 'Inbox load avvaledu.')
@@ -2587,7 +2620,7 @@ return (
                         </div>
                       )}
 
-                      <div className="mt-1 flex items-center gap-2">
+                      <div className="flex flex-wrap items-end gap-2">
                         <button
                           onClick={() => setReactionMessage(
                             reactionMessage === message.id ? null : message.id
