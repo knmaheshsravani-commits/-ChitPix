@@ -2053,7 +2053,25 @@ const startLiveKitCall = async (
     const room = new Room()
 
     callRoomRef.current = room
+    // Remote user's video display
+room.on(
+  RoomEvent.TrackSubscribed,
+  (track, publication, participant) => {
+    if (track.kind === 'video') {
+      const videoElement = track.attach()
+      videoElement.className = 'h-full w-full object-cover'
+      remoteVideoRef.current?.replaceChildren(videoElement)
+      setCallStatus('Video connected')
+    }
+  }
+)
 
+// Remove video when track unsubscribes
+room.on(RoomEvent.TrackUnsubscribed, (track) => {
+  track.detach().forEach(element => {
+    element.remove()
+  })
+})
     room.on(RoomEvent.Connected, () => {
       setCallStatus(
         mode === 'video'
