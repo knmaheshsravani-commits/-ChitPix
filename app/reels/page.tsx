@@ -1377,17 +1377,6 @@ export default function ReelsPage() {
                 {/* RIGHT SIDE ACTIONS */}
                 <div className="absolute right-3 top-[35%] bottom-24 z-30 flex flex-col justify-between items-center text-white">
 
-                  <button
-                    onClick={() => openCreatorProfile(post)}
-                    className="mb-1"
-                  >
-                    <img
-                      src={avatar}
-                      alt=""
-                      className="h-12 w-12 rounded-full border-2 border-white object-cover"
-                    />
-                  </button>
-
                   {/* LIKE */}
                   <button
                     onClick={() => toggleLike(postId)}
