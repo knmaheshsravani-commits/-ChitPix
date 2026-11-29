@@ -1655,12 +1655,31 @@ export default function ReelsPage() {
                           )
                         }
                       }}
-                      onError={() => {
-                        if (isCurrent) {
-                          setFeatureMessage("Video load failed.")
-                        }
-                      }}
-                    />
+                      onError={(event) => {
+  const video = event.currentTarget
+  const errorCode = video.error?.code || 0
+
+  const errorReasons: Record<number, string> = {
+    1: "Video loading cancelled",
+    2: "Network error",
+    3: "Video decoding failed",
+    4: "Video format or URL not supported",
+  }
+
+  console.error("CHITPIX VIDEO ERROR:", {
+    src: video.currentSrc || video.src,
+    code: errorCode,
+    reason: errorReasons[errorCode] || "Unknown video error",
+    networkState: video.networkState,
+    readyState: video.readyState,
+  })
+
+  if (isCurrent) {
+    setFeatureMessage(
+      errorReasons[errorCode] || "Video load failed."
+    )
+  }
+}}
 
                   ) : (
 
