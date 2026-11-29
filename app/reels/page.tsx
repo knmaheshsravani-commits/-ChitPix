@@ -2396,7 +2396,6 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  openCreateOptions();
                   router.push("/ai-studio");
                 }}
                 className="flex flex-col items-center gap-3 rounded-2xl border border-blue-500/30 bg-blue-600/10 p-5 text-white"
