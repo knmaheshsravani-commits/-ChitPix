@@ -2522,7 +2522,7 @@ export default function ReelsPage() {
               <div className="rounded-xl bg-blue-600/10 p-4">
                 <Eye size={22} className="mb-2 text-blue-400" />
                 <p className="text-xl font-bold text-white">
-                  {formatCount(Number(currentReel?.views_count || 0))}
+                  {formatCount(Number(currentReel?.views || 0))}
                 </p>
                 <p className="text-xs text-gray-400">Views</p>
               </div>
