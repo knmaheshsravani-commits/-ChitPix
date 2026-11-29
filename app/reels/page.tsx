@@ -1866,7 +1866,7 @@ export default function ReelsPage() {
 
                   {/* REMIX */}
                   <button
-                    onClick={() => startRemix(post)}
+                    onClick={() => startRemix()}
                     className="flex flex-col items-center gap-1"
                   >
                     <Repeat2 size={27} className="text-white" />
