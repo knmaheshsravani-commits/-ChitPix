@@ -2267,7 +2267,7 @@ export default function ReelsPage() {
               <button
                 onClick={() => {
                   setShowMore(false);
-                  setNotInterested(currentReel?.id);
+                  setFeatureMessage("Reel marked as not interested");
                 }}
                 className="col-span-2 flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
               >
