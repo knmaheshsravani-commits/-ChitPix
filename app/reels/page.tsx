@@ -1898,7 +1898,7 @@ export default function ReelsPage() {
 
                   {/* MORE OPTIONS */}
                   <button
-                    onClick={() => setShowMoreMenu(true)}
+                    onClick={() => setShowMore(true)}
                     className="flex flex-col items-center"
                   >
                     <MoreVertical size={27} className="text-white" />
