@@ -1,4 +1,4 @@
-"use client"
+8"use client"
 
 import {
   useCallback,
@@ -2238,7 +2238,7 @@ export default function ReelsPage() {
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
               >
-                <ImageIcon size={20} className="text-blue-400" />
+                <Image size={20} className="text-blue-400" />
                 Use Reference
               </button>
 
