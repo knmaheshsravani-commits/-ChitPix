@@ -1906,7 +1906,7 @@ export default function ReelsPage() {
 
                   {/* AUDIO DISC */}
                   <button
-                    onClick={() => setShowAudioLibrary(true)}
+                    onClick={() => setShowAudioPanel(true)}
                     className="h-10 w-10 overflow-hidden rounded-xl border-2 border-white/60 bg-gradient-to-br from-blue-500 to-black flex items-center justify-center"
                   >
                     <Music2 size={20} className="text-white" />
