@@ -48,6 +48,8 @@ import {
   Settings,
   Eye,
   Share2,
+    ArrowLeft,
+  ChevronRight,
 } from "lucide-react"
 
 import BottomNav from "../components/BottomNav"
@@ -153,6 +155,7 @@ export default function ReelsPage() {
   const [showAnalytics, setShowAnalytics] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const [showCollections, setShowCollections] = useState(false)
+    const [showSaved, setShowSaved] = useState(false)
   const [showSpeedMenu, setShowSpeedMenu] = useState(false)
 
   // =====================================
@@ -2183,7 +2186,7 @@ export default function ReelsPage() {
       )}
 
       {/* MORE OPTIONS MODAL */}
-      {setShowMore && (
+      {showMore && (
         <div
           className="fixed inset-0 z-[110] flex items-end justify-center bg-black/75"
           onClick={() =>setShowMore(false)}
@@ -2356,10 +2359,10 @@ export default function ReelsPage() {
       )}
 
       {/* CREATE REEL OPTIONS */}
-      {openCreateOptions && (
+      {showCreateMenu && (
         <div
           className="fixed inset-0 z-[125] flex items-end justify-center bg-black/80"
-          onClick={() => openCreateOptions()}
+          onClick={() => setShowCreateMenu(false)}
         >
           <div
             className="w-full max-w-xl rounded-t-3xl border-t border-blue-500/30 bg-[#080D18] p-5"
@@ -2374,7 +2377,7 @@ export default function ReelsPage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => {
-                  openCreateOptions();
+                  setShowCreateMenu(false);
                   router.push("/upload");
                 }}
                 className="flex flex-col items-center gap-3 rounded-2xl border border-blue-500/30 bg-blue-600/10 p-5 text-white"
@@ -2385,7 +2388,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  openCreateOptions();
+                  setShowCreateMenu(false);
                   router.push("/create");
                 }}
                 className="flex flex-col items-center gap-3 rounded-2xl border border-blue-500/30 bg-blue-600/10 p-5 text-white"
@@ -2406,7 +2409,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  setShowAudioLibrary(true);
+                  setShowAudioPanel(true);
                 }}
                 className="flex flex-col items-center gap-3 rounded-2xl border border-blue-500/30 bg-blue-600/10 p-5 text-white"
               >
@@ -2416,7 +2419,7 @@ export default function ReelsPage() {
             </div>
 
             <button
-              onClick={() => setShowCreateOptions(false)}
+              onClick={() => setShowCreateMenu(false)}
               className="mt-5 w-full rounded-xl bg-white/10 py-3 text-sm font-bold text-white"
             >
               Close
@@ -2448,21 +2451,21 @@ export default function ReelsPage() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-4">
-              {watchHistory.length === 0 ? (
+              {reelHistory.length === 0 ? (
                 <p className="py-10 text-center text-sm text-gray-400">
                   Your watch history is empty.
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {watchHistory.map((historyItem: any, index: number) => {
+                  {reelHistory.map((historyItem: any, index: number) => {
                     const historyPost = posts.find(
                       (item: any) =>
-                        String(item.id) === String(historyItem.id || historyItem)
+                        String(item.id) === String(historyItem)
                     );
 
                     return (
                       <div
-                        key={historyItem.id || historyItem || index}
+                        key={String(historyItem) || index}
                         className="flex items-center gap-3 rounded-xl bg-white/5 p-3"
                       >
                         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600/20">
@@ -2474,10 +2477,8 @@ export default function ReelsPage() {
                             {historyPost?.caption || "Watched Reel"}
                           </p>
                           <p className="text-xs text-gray-500">
-                            {historyItem.watchedAt
-                              ? new Date(historyItem.watchedAt).toLocaleString()
-                              : "Recently watched"}
-                          </p>
+  Recently watched
+</p>
                         </div>
 
                         {historyPost && (
