@@ -2562,6 +2562,36 @@ return (
                           </p>
                         ) : (
                           <>
+                            {message.metadata?.kind === "reel" && (
+  <div className="mb-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-black/10">
+    {message.metadata.thumbnail_url && (
+      <img
+        src={message.metadata.thumbnail_url}
+        alt="Shared Reel"
+        className="h-40 w-full object-cover"
+      />
+    )}
+
+    <div className="p-3">
+      <p className="text-sm font-bold">
+        @{message.metadata.creator_username || "Creator"}
+      </p>
+
+      <p className="mt-1 text-xs opacity-80">
+        {message.metadata.caption || "Shared a Reel"}
+      </p>
+
+      <a
+        href={message.metadata.reel_url || "#"}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-3 block rounded-lg bg-blue-600 px-3 py-2 text-center text-sm font-bold text-white"
+      >
+        ▶ Watch Reel
+      </a>
+    </div>
+  </div>
+)}
                             {message.message_type === "image" && message.media_url && (
                               <img
                                 src={message.media_url}
