@@ -1754,7 +1754,7 @@ export default function ReelsPage() {
 
                 
 {/* RIGHT SIDE ACTIONS */}
-<div className="absolute right-3 bottom-28 z-30 flex flex-col items-center gap-4">
+<div className="absolute right-3 bottom-20 z-30 flex flex-col items-center gap-4">
 
   {/* LIKE */}
   <button
