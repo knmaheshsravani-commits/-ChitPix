@@ -1753,154 +1753,153 @@ export default function ReelsPage() {
                   </div>
                 )}
 
-                {/* RIGHT SIDE ACTIONS */}
-                <div className="absolute right-3 bottom-32 z-30 flex flex-col items-center gap-5">
-                  {/* CREATOR AVATAR */}
-                  <button
-                    onClick={() => openCreatorProfile(post)}
-                    className="relative rounded-full border-2 border-white shadow-lg"
-                  >
-                    {avatar ? (
-                      <img
-                        src={avatar}
-                        alt={username}
-                        className="h-11 w-11 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="h-11 w-11 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
-                        {username.slice(0, 1).toUpperCase()}
-                      </div>
-                    )}
-                    {!isFollowed && (
-                      <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-blue-500 px-1.5 py-0.5 text-[10px] text-white">
-                        +
-                      </span>
-                    )}
-                  </button>
+                
+{/* RIGHT SIDE ACTIONS */}
+<div className="absolute right-3 bottom-28 z-30 flex flex-col items-center gap-4">
 
-                  {/* LIKE */}
-                  <button
-                    onClick={() => toggleLike(post.id)}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <Heart
-                      size={29}
-                      className={isLiked ? "fill-red-500 text-red-500" : "text-white"}
-                    />
-                    <span className="text-xs font-semibold text-white">
-                      {formatCount(reelLikes)}
-                    </span>
-                  </button>
+  {/* LIKE */}
+  <button
+    onClick={() => toggleLike(post.id)}
+    className="flex flex-col items-center gap-1"
+  >
+    <Heart
+      size={28}
+      className={isLiked ? "fill-red-500 text-red-500" : "text-white"}
+    />
+    <span className="text-xs font-semibold text-white">
+      {formatCount(reelLikes)}
+    </span>
+  </button>
 
-                  {/* COMMENTS */}
-                  <button
-                    onClick={() => openComments()}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <MessageCircle size={28} className="text-white" />
-                    <span className="text-xs font-semibold text-white">
-                      {formatCount(Number(post.comments || 0))}
-                    </span>
-                  </button>
+  {/* COMMENTS */}
+  <button
+    onClick={() => openComments()}
+    className="flex flex-col items-center gap-1"
+  >
+    <MessageCircle size={27} className="text-white" />
+    <span className="text-xs font-semibold text-white">
+      {formatCount(Number(post.comments || 0))}
+    </span>
+  </button>
 
-                  {/* REMIX */}
-                  <button
-                    onClick={() => startRemix()}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <Repeat2 size={27} className="text-white" />
-                    <span className="text-[11px] text-white">Remix</span>
-                  </button>
+  {/* REMIX */}
+  <button
+    onClick={() => startRemix()}
+    className="flex flex-col items-center gap-1"
+  >
+    <Repeat2 size={26} className="text-white" />
+    <span className="text-[11px] text-white">Remix</span>
+  </button>
 
-                  {/* SHARE */}
-                  <button
-                    onClick={() => doShare(post.id)}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <Send size={27} className="text-white" />
-                    <span className="text-xs text-white">Share</span>
-                  </button>
+  {/* SHARE */}
+  <button
+    onClick={() => setShowShare(true)}
+    className="flex flex-col items-center gap-1"
+  >
+    <Send size={26} className="text-white" />
+    <span className="text-[11px] text-white">Share</span>
+  </button>
 
-                  {/* SAVE */}
-                  <button
-                    onClick={() => toggleSave(post.id)}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <Bookmark
-                      size={27}
-                      className={isSaved ? "fill-blue-400 text-blue-400" : "text-white"}
-                    />
-                    <span className="text-[11px] text-white">
-                      {isSaved ? "Saved" : "Save"}
-                    </span>
-                  </button>
+  {/* SAVE */}
+  <button
+    onClick={() => toggleSave(post.id)}
+    className="flex flex-col items-center gap-1"
+  >
+    <Bookmark
+      size={26}
+      className={isSaved ? "fill-blue-400 text-blue-400" : "text-white"}
+    />
+    <span className="text-[11px] text-white">
+      {isSaved ? "Saved" : "Save"}
+    </span>
+  </button>
 
-                  {/* MORE OPTIONS */}
-                  <button
-                    onClick={() => setShowMore(true)}
-                    className="flex flex-col items-center"
-                  >
-                    <MoreHorizontal size={27} className="text-white" />
-                  </button>
+  {/* MORE */}
+  <button
+    onClick={() => setShowMore(true)}
+    className="flex flex-col items-center"
+  >
+    <MoreHorizontal size={26} className="text-white" />
+  </button>
 
-                  {/* AUDIO DISC */}
-                  <button
-                    onClick={() => setShowAudioPanel(true)}
-                    className="h-10 w-10 overflow-hidden rounded-xl border-2 border-white/60 bg-gradient-to-br from-blue-500 to-black flex items-center justify-center"
-                  >
-                    <Music2 size={20} className="text-white" />
-                  </button>
-                </div>
+  {/* AUDIO */}
+  <button
+    onClick={() => setShowAudioPanel(true)}
+    className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/60 bg-gradient-to-br from-blue-500 to-black"
+  >
+    <Music2 size={20} className="text-white" />
+  </button>
+</div>
 
-                {/* BOTTOM CREATOR DETAILS */}
-                <div className="absolute bottom-5 left-4 right-20 z-20 text-white">
-                  <div className="mb-2 flex items-center gap-2">
-                    <button
-                      onClick={() => openCreatorProfile(post)}
-                      className="max-w-[65%] truncate text-sm font-bold"
-                    >
-                      @{username}
-                    </button>
+{/* BOTTOM CREATOR DETAILS */}
+<div className="absolute bottom-5 left-4 right-20 z-20 text-white">
 
-                    <button
-                      onClick={() => toggleFollow(String(post.user_id || ""))}
-                      className={`rounded-md border px-3 py-1 text-xs font-bold ${
-                        isFollowed
-                          ? "border-white/50 bg-black/30 text-white"
-                          : "border-blue-400 bg-blue-600 text-white"
-                      }`}
-                    >
-                      {isFollowed ? "Following" : "Follow"}
-                    </button>
-                  </div>
+  {/* CREATOR PROFILE + FOLLOW */}
+  <div className="mb-3 flex items-center gap-2">
 
-                  <button
-                    onClick={() => openReelDetail(post)}
-                    className="mb-2 block max-w-full text-left text-sm leading-5"
-                  >
-                    <span className="line-clamp-3">
-                      {post.caption || "Watch this Reel on ChitPix ✨"}
-                    </span>
-                  </button>
+    <button
+      onClick={() => openCreatorProfile(post)}
+      className="shrink-0 rounded-full border-2 border-white p-0.5"
+      aria-label="Open creator profile"
+    >
+      <img
+        src={avatar || DEFAULT_AVATAR}
+        alt={username}
+        className="h-10 w-10 rounded-full object-cover"
+      />
+    </button>
 
-                  {/* AUDIO TITLE */}
-                  <button
-                    onClick={() => useThisAudio(post)}
-                    className="flex max-w-full items-center gap-2 text-xs text-white/90"
-                  >
-                    <Music2 size={14} />
-                    <span className="truncate">
-                      {post.audio_title || post.audio_name || "Original audio"}
-                    </span>
-                  </button>
+    <button
+      onClick={() => openCreatorProfile(post)}
+      className="max-w-[45%] truncate text-sm font-bold"
+    >
+      @{username}
+    </button>
 
-                  {/* REEL PROGRESS */}
-                  {isCurrent && (
-                    <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/30">
-                      <div className="h-full w-1/3 rounded-full bg-blue-400" />
-                    </div>
-                  )}
-                </div>
+    <button
+      onClick={() => toggleFollow(String(post.user_id || ""))}
+      className={`rounded-md border px-3 py-1 text-xs font-bold ${
+        isFollowed
+          ? "border-white/50 bg-black/30 text-white"
+          : "border-blue-400 bg-blue-600 text-white"
+      }`}
+    >
+      {isFollowed ? "Following" : "Follow"}
+    </button>
+  </div>
+
+  {/* CAPTION */}
+  <button
+    onClick={() => openReelDetail(post)}
+    className="mb-2 block max-w-full text-left text-sm leading-5"
+  >
+    <span className="line-clamp-3">
+      {post.caption || "Watch this Reel on ChitPix ✨"}
+    </span>
+  </button>
+
+  {/* AUDIO TITLE */}
+  <button
+    onClick={() => useThisAudio(post)}
+    className="flex max-w-full items-center gap-2 text-xs text-white/90"
+  >
+    <Music2 size={14} />
+    <span className="truncate">
+      {post.audio_title || post.audio_name || "Original audio"}
+    </span>
+  </button>
+
+  {/* REEL PROGRESS */}
+  {isCurrent && (
+    <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/30">
+      <div
+        className="h-full rounded-full bg-blue-400"
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  )}
+</div>
+                
 
                 {/* TOP RIGHT CONTROLS */}
                 <div className="absolute right-3 top-20 z-30 flex items-center gap-2">
