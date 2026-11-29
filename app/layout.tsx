@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   authors: [{ name: "K N Mahesh", url: "https://chitpix.com" }],
   creator: "K N Mahesh",
   publisher: "ChitPix",
-  themeColor: "#ffffff",
+  themeColor: "#05070B",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
 userScalable: false,
-  themeColor: "#ffffff",
+  themeColor: "#05070B",
   viewportFit: "cover",
 };
 
@@ -120,15 +120,34 @@ function SeoSchemas() {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={{ backgroundColor: "#ffffff", height: "auto", overflowY: "auto", overflowX: "hidden" }}>
-      <body className="bg-white text-black antialiased" style={{ backgroundColor: "#ffffff", height: "auto", minHeight: "100vh", overflowY: "auto", overflowX: "hidden", WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } as any}>
-        <div className="max-w-[480px] mx-auto bg-white relative" style={{ minHeight: "100vh", height: "auto" }}>
-          <SeoSchemas />
-          {children}
-          <ScrollFix />
-          <SwRegister />
-        </div>
-      </body>
-    </html>
+    <html
+  lang="en"
+  style={{
+    backgroundColor: "#05070B",
+    height: "100%",
+    overflow: "hidden",
+  }}
+>
+  <body
+    className="bg-[#05070B] text-white antialiased"
+    style={{
+      backgroundColor: "#05070B",
+      minHeight: "100dvh",
+      overflow: "hidden",
+      WebkitOverflowScrolling: "touch",
+      touchAction: "pan-y",
+    } as any}
+  >
+    <div
+      className="max-w-[480px] mx-auto bg-[#05070B] relative"
+      style={{ minHeight: "100dvh", height: "100dvh" }}
+    >
+      <SeoSchemas />
+      {children}
+      <ScrollFix />
+      <SwRegister />
+    </div>
+  </body>
+</html>
   );
 }
