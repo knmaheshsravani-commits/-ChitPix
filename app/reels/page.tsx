@@ -2288,7 +2288,7 @@ export default function ReelsPage() {
 
       {/* PART 7 CONTINUES BELOW */}
             {/* AUDIO LIBRARY MODAL */}
-      {showAudioLibrary && (
+      {showAudioPanel && (
         <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/80">
           <div className="flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border-t border-blue-500/30 bg-[#080D18]">
             <div className="flex items-center justify-between border-b border-white/10 p-4">
