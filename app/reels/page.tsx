@@ -1924,7 +1924,7 @@ export default function ReelsPage() {
                     </button>
 
                     <button
-                      onClick={() => toggleFollow(post)}
+                      onClick={() => toggleFollow(String(post.user_id || ""))}
                       className={`rounded-md border px-3 py-1 text-xs font-bold ${
                         isFollowed
                           ? "border-white/50 bg-black/30 text-white"
