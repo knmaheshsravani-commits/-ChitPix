@@ -1506,8 +1506,6 @@ export default function ReelsPage() {
 
         ) : reelsError ? (
 
-          {/* ERROR */}
-
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
 
             <div className="rounded-full border border-red-500/30 bg-red-500/10 p-5">
@@ -1534,7 +1532,6 @@ export default function ReelsPage() {
 
         ) : visiblePosts.length === 0 ? (
 
-          {/* EMPTY FEED */}
 
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
 
@@ -1566,9 +1563,6 @@ export default function ReelsPage() {
 
         ) : (
 
-          // =====================================
-          // REELS LIST
-          // =====================================
 
           visiblePosts.map((post, idx) => {
 
