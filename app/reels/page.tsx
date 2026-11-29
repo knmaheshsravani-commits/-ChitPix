@@ -2671,6 +2671,52 @@ export default function ReelsPage() {
         </div>
       )}
 
+            {/* SHARE MODAL */}
+      {showShare && (
+        <div className="fixed inset-0 z-[180] flex items-end justify-center bg-black/75">
+          <div className="w-full max-w-xl rounded-t-3xl border-t border-blue-500/30 bg-[#080D18] p-5">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-white">
+                Share ChitPix Reel
+              </h2>
+              <button
+                onClick={() => setShowShare(false)}
+                className="rounded-full bg-white/10 p-2 text-white"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: "Copy Link", method: "copy" },
+                { label: "WhatsApp", method: "whatsapp" },
+                { label: "Telegram", method: "telegram" },
+                { label: "Facebook", method: "facebook" },
+                { label: "More", method: "native" },
+                { label: "Download", method: "download" },
+                { label: "QR Link", method: "qr" },
+              ].map((item) => (
+                <button
+                  key={item.method}
+                  onClick={() => doShare(item.method)}
+                  className="rounded-xl border border-white/10 bg-white/5 px-2 py-4 text-sm font-semibold text-white active:bg-blue-600"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={() => setShowShare(false)}
+              className="mt-5 w-full rounded-xl bg-white/10 py-3 font-bold text-white"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* FEATURE MESSAGE */}
       {featureMessage && (
         <div className="fixed bottom-24 left-1/2 z-[200] w-[90%] max-w-sm -translate-x-1/2 rounded-xl border border-blue-400/30 bg-[#101B30] px-4 py-3 text-center text-sm text-white shadow-2xl">
