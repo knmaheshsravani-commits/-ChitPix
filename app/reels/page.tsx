@@ -1967,10 +1967,10 @@ export default function ReelsPage() {
                 {/* TOP RIGHT CONTROLS */}
                 <div className="absolute right-3 top-20 z-30 flex items-center gap-2">
                   <button
-                    onClick={() => setIsMuted((v) => !v)}
+                    onClick={() => setMuted((v) => !v)}
                     className="rounded-full bg-black/50 p-2 text-white"
                   >
-                    {isMuted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+                    {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
                   </button>
 
                   <button
