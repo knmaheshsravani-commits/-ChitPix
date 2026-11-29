@@ -1507,7 +1507,11 @@ export default function ReelsPage() {
                         captionExpand[postId] ? "" : "line-clamp-2"
                       }`}
                     >
-                      {post.caption || "Enjoy this Reel on ChitPix ✨"}
+                      {post.caption &&
+!/\.(mp4|mov|webm|m4v|jpg|jpeg|png|webp)$/i.test(post.caption.trim()) &&
+!/^\d{10,}[-_]/.test(post.caption.trim())
+  ? post.caption
+  : "Enjoy this Reel on ChitPix ✨"}
                     </p>
 
                     {!captionExpand[postId] &&
