@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Send,
   Bookmark,
+  Video,
   Volume2,
   VolumeX,
   MoreHorizontal,
