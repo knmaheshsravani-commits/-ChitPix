@@ -2052,7 +2052,7 @@ export default function ReelsPage() {
                           </p>
 
                           <p className="mt-1 break-words text-sm text-white">
-                            {comment.content || comment.comment || ""}
+                           {comment.text || ""} 
                           </p>
                         </div>
 
