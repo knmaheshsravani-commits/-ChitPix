@@ -1692,125 +1692,57 @@ export default function ReelsPage() {
 
                 <div className="pointer-events-none absolute right-0 top-1/4 h-64 w-16 bg-blue-600/10 blur-3xl" />
 
-                {/* ================================= */}
-                {/* TOP HEADER */}
-                {/* ================================= */}
+                
+{/* INSTAGRAM STYLE TOP HEADER */}
+{idx === 0 && (
+  <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-8">
+    <div className="grid grid-cols-3 items-center">
 
-                {idx === 0 && (
-                  <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-12">
+      {/* CREATE */}
+      <button
+        onClick={openCreateOptions}
+        className="flex items-center justify-start text-white"
+        aria-label="Create Reel"
+      >
+        <Plus size={30} strokeWidth={2.2} />
+      </button>
 
-                    <div className="flex items-center justify-between">
+      {/* REELS TITLE */}
+      <button
+        onClick={() =>
+          setFeedMode((previous) =>
+            previous === "all" ? "following" : "all"
+          )
+        }
+        className="flex items-center justify-center gap-1 text-xl font-bold text-white"
+      >
+        Reels
+        <ChevronDown size={19} />
+      </button>
 
-                      <div className="flex items-center gap-3">
+      {/* SEARCH AND HISTORY */}
+      <div className="flex items-center justify-end gap-4">
+        <button
+          onClick={() => setShowSearch(true)}
+          className="text-white"
+          aria-label="Search Reels"
+        >
+          <Search size={23} />
+        </button>
 
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/50 bg-gradient-to-br from-blue-500 to-blue-800 shadow-[0_0_18px_rgba(0,120,255,0.4)]">
-                          <span className="text-xl font-black">
-                            C
-                          </span>
-                        </div>
+        <button
+          onClick={() => setShowHistory(true)}
+          className="text-white"
+          aria-label="Watch history"
+        >
+          <History size={22} />
+        </button>
+      </div>
 
-                        <div>
-                          <p className="text-xl font-black tracking-tight">
-                            Chit<span className="text-blue-400">Pix</span>
-                          </p>
-
-                          <p className="text-[8px] font-bold tracking-[3px] text-white/55">
-                            SHARE YOUR WORLD
-                          </p>
-                        </div>
-
-                      </div>
-
-                      <div className="flex items-center gap-3">
-
-                        <button
-                          onClick={() => setShowHistory(true)}
-                          className="rounded-full border border-white/10 bg-black/40 p-2.5"
-                          aria-label="Watch history"
-                        >
-                          <History size={20} />
-                        </button>
-
-                        <button
-                          onClick={openCreateOptions}
-                          className="flex items-center gap-1 rounded-full bg-blue-600 px-4 py-2.5 text-xs font-bold shadow-[0_0_20px_rgba(0,120,255,0.35)]"
-                        >
-                          <Plus size={17} />
-                          Create
-                        </button>
-
-                      </div>
-
-                    </div>
-
-                    {/* FEED FILTERS */}
-
-                    <div className="mt-5 flex items-center justify-between gap-2">
-
-                      <button
-                        onClick={() => setFeedMode("all")}
-                        className={`rounded-full px-4 py-2 text-xs font-bold ${
-                          feedMode === "all"
-                            ? "bg-blue-600 text-white shadow-[0_0_16px_rgba(0,120,255,0.4)]"
-                            : "border border-white/20 bg-black/40 text-white/70"
-                        }`}
-                      >
-                        ✨ For You
-                      </button>
-
-                      <button
-                        onClick={() => setFeedMode("following")}
-                        className={`rounded-full px-4 py-2 text-xs font-bold ${
-                          feedMode === "following"
-                            ? "bg-blue-600 text-white"
-                            : "border border-white/20 bg-black/40 text-white/70"
-                        }`}
-                      >
-                        <Users size={13} className="mr-1 inline" />
-                        Following
-                      </button>
-
-                      <button
-                        onClick={() => setShowSearch((v) => !v)}
-                        className="rounded-full border border-white/20 bg-black/40 p-2.5"
-                        aria-label="Search Reels"
-                      >
-                        <Search size={17} />
-                      </button>
-
-                    </div>
-
-                    {/* SEARCH INPUT */}
-
-                    {showSearch && (
-                      <div className="mt-3 flex items-center gap-2 rounded-2xl border border-blue-500/40 bg-[#080E18]/95 px-3 py-3 shadow-[0_0_18px_rgba(0,120,255,0.15)]">
-
-                        <Search size={18} className="text-blue-400" />
-
-                        <input
-                          value={reelSearch}
-                          onChange={(event) =>
-                            setReelSearch(event.target.value)
-                          }
-                          placeholder="Search creators or captions..."
-                          className="w-full bg-transparent text-sm outline-none placeholder:text-white/40"
-                        />
-
-                        <button
-                          onClick={() => {
-                            setReelSearch("")
-                            setShowSearch(false)
-                          }}
-                        >
-                          <X size={18} />
-                        </button>
-
-                      </div>
-                    )}
-
-                  </div>
-                )}
-
+    </div>
+  </div>
+)}
+                
                 {/* PART 5B CONTINUES BELOW */}
                         {/* PLAY / PAUSE INDICATOR */}
                 {!isCurrent && (
