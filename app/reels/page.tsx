@@ -1375,7 +1375,7 @@ export default function ReelsPage() {
                 {/* PART 5 CONTINUES */}
 
                 {/* RIGHT SIDE ACTIONS */}
-                <div className="absolute right-3 top-[35%] bottom-24 z-30 flex flex-col justify-between items-center text-white">
+                <div className="absolute right-3 top-[39%] bottom-20 z-30 flex flex-col justify-between items-center text-white">
 
                   {/* LIKE */}
                   <button
@@ -1460,7 +1460,7 @@ export default function ReelsPage() {
                 </div>
 
                 {/* BOTTOM CREATOR DETAILS */}
-                <div className="absolute bottom-5 left-4 right-20 z-20">
+                <div className="absolute bottom-3 left-4 right-20 z-20">
 
                   <div className="mb-3 flex items-center gap-2">
                     <button
