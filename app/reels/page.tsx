@@ -2216,7 +2216,7 @@ export default function ReelsPage() {
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
               >
-                <Repeat size={20} className="text-blue-400" />
+                <Repeat2 size={20} className="text-blue-400" />
                 Loop Reel
               </button>
 
