@@ -1678,9 +1678,9 @@ export default function ReelsPage() {
     setFeatureMessage(
       errorReasons[errorCode] || "Video load failed."
     )
-  }
+    }
 }}
-
+/>
                   ) : (
 
                     <img
