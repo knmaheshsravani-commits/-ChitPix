@@ -2271,7 +2271,7 @@ export default function ReelsPage() {
                 }}
                 className="col-span-2 flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
               >
-                <EyeOff size={20} className="text-blue-400" />
+                <Eye size={20} className="text-blue-400" />
                 Not Interested
               </button>
             </div>
