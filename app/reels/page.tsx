@@ -70,6 +70,7 @@ type Reel = {
   views?: string | number
   type?: string
   audio_name?: string
+  audio_title?: string
   created_at?: string
 }
 
