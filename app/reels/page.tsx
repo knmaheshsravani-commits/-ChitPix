@@ -2266,7 +2266,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  setShowMoreMenu(false);
+                  setShowMore(false);
                   setNotInterested(currentReel?.id);
                 }}
                 className="col-span-2 flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
@@ -2277,7 +2277,7 @@ export default function ReelsPage() {
             </div>
 
             <button
-              onClick={() => setShowMoreMenu(false)}
+              onClick={() => setShowMore(false)}
               className="mt-4 w-full rounded-xl bg-white/10 py-3 text-sm font-bold text-white"
             >
               Cancel
