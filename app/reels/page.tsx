@@ -1472,7 +1472,7 @@ export default function ReelsPage() {
   // PART 5A - MAIN REELS SCREEN
   // =====================================
 
-  return (
+    return (
     <main
       className="relative h-[100dvh] w-full overflow-hidden bg-[#05070B] text-white"
       style={{
