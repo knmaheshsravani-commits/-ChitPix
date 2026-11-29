@@ -1875,7 +1875,7 @@ export default function ReelsPage() {
 
                   {/* SHARE */}
                   <button
-                    onClick={() => doShare(post.id)}
+                    onClick={() => toggleSave(post.id)}
                     className="flex flex-col items-center gap-1"
                   >
                     <Send size={27} className="text-white" />
