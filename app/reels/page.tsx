@@ -1860,7 +1860,7 @@ export default function ReelsPage() {
                   >
                     <MessageCircle size={28} className="text-white" />
                     <span className="text-xs font-semibold text-white">
-                      {formatCount(Number(post.comments_count || 0))}
+                      {formatCount(Number(post.comments || 0))}
                     </span>
                   </button>
 
