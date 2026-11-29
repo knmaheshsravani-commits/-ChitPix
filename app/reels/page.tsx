@@ -126,7 +126,9 @@ export default function ReelsPage() {
 
   const [saved, setSaved] =
     useState<Record<string, boolean>>({})
-
+     const savedIds = Object.keys(saved).filter(
+  (id) => saved[id]
+)
   const [followed, setFollowed] =
     useState<Record<string, boolean>>({})
 
