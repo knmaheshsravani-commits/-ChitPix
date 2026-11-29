@@ -2058,9 +2058,7 @@ export default function ReelsPage() {
 
                         <div className="mt-2 flex items-center gap-4 px-2">
                           <span className="text-[10px] text-gray-500">
-                            {comment.created_at
-                              ? new Date(comment.created_at).toLocaleDateString()
-                              : "Just now"}
+                            {comment.time || "Just now"}
                           </span>
 
                           <button
