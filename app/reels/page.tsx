@@ -1610,8 +1610,7 @@ export default function ReelsPage() {
               likesCount[postId] ??
               Number(post.likes || 0)
 
-            const isSaved =
-              collectionIds.includes(postId)
+            const isSaved = !!saved[postId]
 
             return (
               <section
