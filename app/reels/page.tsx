@@ -1986,7 +1986,7 @@ export default function ReelsPage() {
                       loopEnabled ? "bg-blue-600 text-white" : "bg-black/50 text-white"
                     }`}
                   >
-                    <Repeat size={18} />
+                    <Repeat2 size={18} />
                   </button>
                 </div>
 
