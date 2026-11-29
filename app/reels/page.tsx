@@ -2030,12 +2030,12 @@ export default function ReelsPage() {
                       className="flex gap-3"
                     >
                       <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-blue-600">
-                        {comment.avatar_url ? (
-                          <img
-                            src={comment.avatar_url}
-                            alt=""
-                            className="h-full w-full object-cover"
-                          />
+                        {comment.avatar ? (
+  <img
+    src={comment.avatar}
+    alt=""
+    className="h-full w-full object-cover"
+  />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center font-bold text-white">
                             {(comment.username || "U")
