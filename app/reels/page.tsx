@@ -2355,10 +2355,10 @@ export default function ReelsPage() {
       )}
 
       {/* CREATE REEL OPTIONS */}
-      {showCreateOptions && (
+      {openCreateOptions && (
         <div
           className="fixed inset-0 z-[125] flex items-end justify-center bg-black/80"
-          onClick={() => setShowCreateOptions(false)}
+          onClick={() => openCreateOptions(false)}
         >
           <div
             className="w-full max-w-xl rounded-t-3xl border-t border-blue-500/30 bg-[#080D18] p-5"
