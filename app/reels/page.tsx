@@ -1841,7 +1841,7 @@ export default function ReelsPage() {
 
                   {/* LIKE */}
                   <button
-                    onClick={() => toggleLike(post)}
+                    onClick={() => toggleLike(post.id)}
                     className="flex flex-col items-center gap-1"
                   >
                     <Heart
