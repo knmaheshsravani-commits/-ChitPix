@@ -1901,7 +1901,7 @@ export default function ReelsPage() {
                     onClick={() => setShowMore(true)}
                     className="flex flex-col items-center"
                   >
-                    <MoreVertical size={27} className="text-white" />
+                    <MoreHorizontal size={27} className="text-white" />
                   </button>
 
                   {/* AUDIO DISC */}
