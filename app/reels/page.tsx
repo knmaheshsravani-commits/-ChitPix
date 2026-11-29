@@ -2159,7 +2159,7 @@ export default function ReelsPage() {
               className="flex items-center gap-2 border-t border-white/10 p-3"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
-                {(user?.email || "U").slice(0, 1).toUpperCase()}
+                {(currentUsername || "U").slice(0, 1).toUpperCase()}
               </div>
 
               <input
