@@ -2302,7 +2302,7 @@ export default function ReelsPage() {
               </div>
 
               <button
-                onClick={() => setShowAudioLibrary(false)}
+                onClick={() => setShowAudioPanel(false)}
                 className="rounded-full bg-white/10 p-2 text-white"
               >
                 <X size={20} />
@@ -2339,7 +2339,7 @@ export default function ReelsPage() {
                       <button
                         onClick={() => {
                           useThisAudio(audioPost);
-                          setShowAudioLibrary(false);
+                           setShowAudioPanel(false);
                         }}
                         className="rounded-full bg-blue-600 px-3 py-2 text-xs font-bold text-white"
                       >
