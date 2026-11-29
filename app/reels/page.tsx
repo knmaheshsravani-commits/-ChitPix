@@ -2255,7 +2255,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  setShowMoreMenu(false);
+                  setShowMore(false);
                   reportCurrentReel();
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
