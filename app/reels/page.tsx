@@ -1634,7 +1634,7 @@ export default function ReelsPage() {
                         }
                       }}
                       src={media}
-                      className="absolute inset-0 h-full w-full object-contain"
+                      className="absolute inset-0 h-full w-full object-cover"
                       playsInline
                       loop={loopEnabled}
                       muted={muted}
@@ -1667,7 +1667,7 @@ export default function ReelsPage() {
                     <img
                       src={media}
                       alt="ChitPix Reel"
-                      className="absolute inset-0 h-full w-full object-contain"
+                      className="absolute inset-0 h-full w-full object-cover"
                       onClick={togglePlayback}
                     />
 
