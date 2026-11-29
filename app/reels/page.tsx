@@ -2234,7 +2234,7 @@ export default function ReelsPage() {
               <button
                 onClick={() => {
                   setShowMore(false);
-                  useAsReference(currentReel.id);
+                  useAsReference();
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
               >
