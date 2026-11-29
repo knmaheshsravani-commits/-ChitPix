@@ -2181,10 +2181,10 @@ export default function ReelsPage() {
       )}
 
       {/* MORE OPTIONS MODAL */}
-      {showMoreMenu && (
+      {setShowMore && (
         <div
           className="fixed inset-0 z-[110] flex items-end justify-center bg-black/75"
-          onClick={() => setShowMoreMenu(false)}
+          onClick={() =>setShowMore(false)}
         >
           <div
             className="w-full max-w-xl rounded-t-3xl border-t border-blue-500/30 bg-[#080D18] p-4"
@@ -2199,7 +2199,7 @@ export default function ReelsPage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => {
-                  setShowMoreMenu(false);
+                  setShowMore(false);
                   toggleSave(currentReel);
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
@@ -2210,7 +2210,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  setShowMoreMenu(false);
+                  setShowMore(false);
                   setLoopEnabled((value) => !value);
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
@@ -2221,7 +2221,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  setShowMoreMenu(false);
+                  setShowMore(false);
                   setAutoCaptions((value) => !value);
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
@@ -2232,7 +2232,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  setShowMoreMenu(false);
+                  setShowMore(false);
                   useAsReference(currentReel);
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
@@ -2243,7 +2243,7 @@ export default function ReelsPage() {
 
               <button
                 onClick={() => {
-                  setShowMoreMenu(false);
+                  setShowMore(false);
                   openReelDetail(currentReel);
                 }}
                 className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
