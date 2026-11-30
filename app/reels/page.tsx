@@ -2264,9 +2264,12 @@ const sendReelToDM = async () => {
             >
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/20">
   <img
-    src={currentAvatar || DEFAULT_AVATAR}
+    src={currentAvatar}
     alt={currentUsername}
     className="h-full w-full rounded-full object-cover"
+    onError={(e) => {
+      e.currentTarget.style.display = "none"
+    }}
   />
 </div>
 
