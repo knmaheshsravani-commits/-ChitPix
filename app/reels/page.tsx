@@ -1861,7 +1861,7 @@ const sendReelToDM = async () => {
                 
 {/* INSTAGRAM STYLE TOP HEADER */}
 {idx === 0 && (
-  <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-8">
+  <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-0">
     <div className="grid grid-cols-3 items-center">
 
       {/* CREATE */}
@@ -1998,7 +1998,7 @@ const sendReelToDM = async () => {
 </div>
 
 {/* BOTTOM CREATOR DETAILS */}
-<div className="absolute bottom-0 left-4 right-20 z-20 text-white">
+<div className="absolute bottom-[-8px] left-4 right-20 z-20 text-white">
 
   {/* CREATOR PROFILE + FOLLOW */}
   <div className="mb-3 flex items-center gap-2">
