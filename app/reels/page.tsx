@@ -2264,7 +2264,7 @@ const sendReelToDM = async () => {
             >
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/20">
   <img
-    src="https://pub-62904f82f9ea4d4ebf8da6283b4e5e65.r2.dev/avatars/1793030713850_1000007364.jpg"
+    src={currentAvatar}
     alt={currentUsername}
     className="h-full w-full rounded-full object-cover"
     onError={(e) => {
