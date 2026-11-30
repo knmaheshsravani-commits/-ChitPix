@@ -343,7 +343,10 @@ const [dmLoading, setDmLoading] = useState(false)
             username
 
           avatar =
-            savedProfile.avatar_url || avatar
+  savedProfile.avatar_url?.trim() || 
+  user.user_metadata?.avatar_url ||
+  user.user_metadata?.picture ||
+  DEFAULT_AVATAR
         }
 
         setCurrentUserId(user.id)
