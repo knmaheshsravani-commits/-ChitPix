@@ -1921,7 +1921,7 @@ const sendReelToDM = async () => {
 
                 
 {/* RIGHT SIDE ACTIONS */}
-<div className="absolute right-3 bottom-20 z-30 flex flex-col items-center gap-4">
+<div className="absolute right-3 bottom-28 z-30 flex flex-col items-center gap-4">
 
   {/* LIKE */}
   <button
@@ -1998,7 +1998,7 @@ const sendReelToDM = async () => {
 </div>
 
 {/* BOTTOM CREATOR DETAILS */}
-<div className="absolute bottom-5 left-4 right-20 z-20 text-white">
+<div className="absolute bottom-2 left-4 right-20 z-20 text-white">
 
   {/* CREATOR PROFILE + FOLLOW */}
   <div className="mb-3 flex items-center gap-2">
