@@ -1921,7 +1921,7 @@ const sendReelToDM = async () => {
 
                 
 {/* RIGHT SIDE ACTIONS */}
-<div className="absolute right-3 bottom-16 z-30 flex flex-col items-center gap-4">
+<div className="absolute right-3 bottom-0 z-26 flex flex-col items-center gap-2">
 
   {/* LIKE */}
   <button
