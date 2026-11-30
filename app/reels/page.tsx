@@ -150,6 +150,10 @@ export default function ReelsPage() {
   const [showComments, setShowComments] = useState(false)
   const [showShare, setShowShare] = useState(false)
   const [showMore, setShowMore] = useState(false)
+  const [dmUsers, setDmUsers] = useState<UserProfile[]>([])
+const [selectedDmUsers, setSelectedDmUsers] = useState<string[]>([])
+const [dmSearch, setDmSearch] = useState("")
+const [dmLoading, setDmLoading] = useState(false)
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
   const [showCreateMenu, setShowCreateMenu] = useState(false)
   const [showAudioPanel, setShowAudioPanel] = useState(false)
@@ -988,11 +992,155 @@ export default function ReelsPage() {
     setShowSpeedMenu(false)
     setFeatureMessage(`Playback speed: ${speed}x`)
   }
+  // =====================================
+// LOAD DM FRIENDS
+// =====================================
 
+const loadDmUsers = async () => {
+  if (!currentUserId) {
+    setFeatureMessage("Please login first.")
+    return
+  }
+
+  try {
+    setDmLoading(true)
+
+    const [followingResult, followersResult] =
+      await Promise.all([
+        supabase
+          .from("user_follows")
+          .select("following_id")
+          .eq("follower_id", currentUserId),
+
+        supabase
+          .from("user_follows")
+          .select("follower_id")
+          .eq("following_id", currentUserId),
+      ])
+
+    if (followingResult.error) throw followingResult.error
+    if (followersResult.error) throw followersResult.error
+
+    const userIds = Array.from(
+      new Set([
+        ...(followingResult.data || []).map(
+          (item) => item.following_id
+        ),
+        ...(followersResult.data || []).map(
+          (item) => item.follower_id
+        ),
+      ])
+    ).filter((id) => id !== currentUserId)
+
+    if (userIds.length === 0) {
+      setDmUsers([])
+      setFeatureMessage("No followers or following found.")
+      return
+    }
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, username, full_name, avatar_url")
+      .in("id", userIds)
+
+    if (error) throw error
+
+    setDmUsers((data || []) as UserProfile[])
+    setSelectedDmUsers([])
+  } catch (error) {
+    console.error("DM users load error:", error)
+    setFeatureMessage("Friends load avvaledu. Try again.")
+  } finally {
+    setDmLoading(false)
+  }
+}
+  // =====================================
+// SEND REEL TO DM FRIENDS
+// =====================================
+
+const sendReelToDM = async () => {
+  const post = currentReel
+
+  if (!currentUserId || !post) {
+    setFeatureMessage("Please login first.")
+    return
+  }
+
+  if (selectedDmUsers.length === 0) {
+    setFeatureMessage("Select at least one friend.")
+    return
+  }
+
+  try {
+    setDmLoading(true)
+
+    const reelUrl =
+      `${window.location.origin}/reels/${encodeURIComponent(post.id)}`
+
+    const thumbnailUrl =
+      post.imageUrl || post.image_url || ""
+
+    let sentCount = 0
+
+    for (const userId of selectedDmUsers) {
+      const { data, error } = await supabase.rpc(
+        "create_direct_conversation",
+        { p_other_user: userId }
+      )
+
+      if (error) throw error
+
+      const result = Array.isArray(data) ? data[0] : data
+
+      const conversationId =
+        typeof result === "string"
+          ? result
+          : result?.create_direct_conversation ||
+            result?.conversation_id ||
+            result?.id
+
+      if (!conversationId) {
+        throw new Error("Conversation ID not found.")
+      }
+
+      const { error: messageError } = await supabase
+        .from("messages")
+        .insert({
+          conversation_id: conversationId,
+          sender_id: currentUserId,
+          content: "🎬 Shared a Reel",
+          message_type: "text",
+          metadata: {
+            kind: "reel",
+            reel_id: post.id,
+            reel_url: reelUrl,
+            thumbnail_url: thumbnailUrl,
+            creator_username: currentUsername,
+            caption: post.caption || "",
+          },
+        })
+
+      if (messageError) throw messageError
+
+      sentCount++
+    }
+
+    setSelectedDmUsers([])
+    setShowShare(false)
+    setFeatureMessage(
+      `Reel shared with ${sentCount} friend(s)! ❤️`
+    )
+  } catch (error) {
+    console.error("Reel DM share error:", error)
+    setFeatureMessage("Reel share failed. Please check DM.")
+  } finally {
+    setDmLoading(false)
+  }
+}
   // =====================================
   // SHARE CURRENT REEL
   // =====================================
-
+  
   const doShare = async (method: string) => {
     const post = currentReel
 
@@ -2686,7 +2834,75 @@ export default function ReelsPage() {
                 <X size={20} />
               </button>
             </div>
+           {/* CHITPIX DM SHARE */}
+<div className="mt-5 border-t border-white/10 pt-4">
+  <h3 className="mb-3 text-sm font-bold text-white">
+    Send to ChitPix Friends
+  </h3>
 
+  <button
+    onClick={loadDmUsers}
+    disabled={dmLoading}
+    className="mb-3 w-full rounded-xl bg-blue-600 py-3 font-bold text-white"
+  >
+    {dmLoading ? "Loading Friends..." : "Load Friends"}
+  </button>
+
+  <input
+    value={dmSearch}
+    onChange={(e) => setDmSearch(e.target.value)}
+    placeholder="Search friends..."
+    className="mb-3 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm text-white"
+  />
+
+  <div className="max-h-48 space-y-2 overflow-y-auto">
+    {dmUsers
+      .filter((user) =>
+        (user.username || user.full_name || "")
+          .toLowerCase()
+          .includes(dmSearch.toLowerCase())
+      )
+      .map((user) => (
+        <button
+          key={user.id}
+          onClick={() =>
+            setSelectedDmUsers((previous) =>
+              previous.includes(user.id)
+                ? previous.filter((id) => id !== user.id)
+                : [...previous, user.id]
+            )
+          }
+          className={`flex w-full items-center gap-3 rounded-xl p-2 text-left ${
+            selectedDmUsers.includes(user.id)
+              ? "bg-blue-600/30 border border-blue-400"
+              : "bg-white/5 border border-white/10"
+          }`}
+        >
+          <img
+            src={user.avatar_url || DEFAULT_AVATAR}
+            className="h-10 w-10 rounded-full object-cover"
+            alt=""
+          />
+          <span className="flex-1 text-sm text-white">
+            @{user.username || user.full_name || "User"}
+          </span>
+          <span className="text-blue-400">
+            {selectedDmUsers.includes(user.id) ? "✓" : "+"}
+          </span>
+        </button>
+      ))}
+  </div>
+
+  <button
+    onClick={sendReelToDM}
+    disabled={dmLoading || selectedDmUsers.length === 0}
+    className="mt-4 w-full rounded-xl bg-blue-600 py-3 font-bold text-white disabled:opacity-40"
+  >
+    {dmLoading
+      ? "Sending..."
+      : `Send Reel (${selectedDmUsers.length})`}
+  </button>
+</div>
             <div className="grid grid-cols-3 gap-3">
               {[
                 { label: "Copy Link", method: "copy" },
