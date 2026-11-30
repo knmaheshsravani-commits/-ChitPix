@@ -36,10 +36,60 @@ export async function GET(req: Request) {
     const supabase = getSupabase()
 
     const { data, error } = await supabase
-      .from("post_comments")
-      .select("*")
-      .eq("post_id", postId)
-      .order("created_at", { ascending: true })
+  .from("post_comments")
+  .select("*")
+  .eq("post_id", postId)
+  .order("created_at", { ascending: true })
+
+if (error) {
+  console.error("Load comments error:", error.message)
+  return NextResponse.json(
+    { error: "Could not load comments" },
+    { status: 500 }
+  )
+}
+
+const userIds = [
+  ...new Set(
+    (data || [])
+      .map((comment: any) => comment.user_id)
+      .filter(Boolean)
+  ),
+]
+
+let profiles: any[] = []
+
+if (userIds.length > 0) {
+  const { data: profileData, error: profileError } =
+    await supabase
+      .from("profiles")
+      .select("id, avatar_url")
+      .in("id", userIds)
+
+  if (profileError) {
+    console.error("Comment profile lookup:", profileError.message)
+  }
+
+  profiles = profileData || []
+}
+
+const commentsWithAvatar = (data || []).map((comment: any) => {
+  const profile = profiles.find(
+    (item: any) => item.id === comment.user_id
+  )
+
+  return {
+    ...comment,
+    user_photo:
+      comment.user_photo ||
+      profile?.avatar_url ||
+      null,
+  }
+})
+
+return NextResponse.json({
+  comments: commentsWithAvatar,
+})
 
     if (error) {
       console.error("Load comments error:", error.message)
