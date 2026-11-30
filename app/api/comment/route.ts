@@ -49,13 +49,13 @@ if (error) {
   )
 }
 
-const userIds = [
-  ...new Set(
+const userIds = Array.from(
+  new Set(
     (data || [])
       .map((comment: any) => comment.user_id)
       .filter(Boolean)
-  ),
-]
+  )
+)
 
 let profiles: any[] = []
 
