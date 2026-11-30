@@ -2259,9 +2259,13 @@ const sendReelToDM = async () => {
               }}
               className="flex items-center gap-2 border-t border-white/10 p-3"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
-                {(currentUsername || "U").slice(0, 1).toUpperCase()}
-              </div>
+              <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/20">
+  <img
+    src={currentAvatar || DEFAULT_AVATAR}
+    alt={currentUsername}
+    className="h-full w-full rounded-full object-cover"
+  />
+</div>
 
               <input
                 value={commentText}
