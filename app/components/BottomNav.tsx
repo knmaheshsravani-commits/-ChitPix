@@ -75,13 +75,22 @@ const lastScrollY = useRef(0)
       window.removeEventListener("chitpix-profile-photo-updated", loadPhoto)
     }
   }, [avatar])
- // Hide bottom navigation on scroll down
-// Show bottom navigation on scroll up
+ 
+// Hide on upward finger swipe, show on downward finger swipe
 useEffect(() => {
+  setIsNavHidden(false)
   lastScrollY.current = window.scrollY
 
-  const handleScroll = () => {
-    const currentScrollY = window.scrollY
+  const handleScroll = (event: Event) => {
+    const target = event.target
+
+    const currentScrollY =
+      target === document
+        ? window.scrollY
+        : target instanceof HTMLElement
+        ? target.scrollTop
+        : window.scrollY
+
     const previousScrollY = lastScrollY.current
     const difference = currentScrollY - previousScrollY
 
@@ -89,11 +98,11 @@ useEffect(() => {
     if (currentScrollY <= 50) {
       setIsNavHidden(false)
     }
-    // Scroll down chesthe hide
+    // Finger paiki swipe chesthe hide
     else if (difference > 8 && currentScrollY > 100) {
       setIsNavHidden(true)
     }
-    // Scroll up chesthe show
+    // Finger kindhaki swipe chesthe show
     else if (difference < -8) {
       setIsNavHidden(false)
     }
@@ -103,12 +112,14 @@ useEffect(() => {
 
   window.addEventListener("scroll", handleScroll, {
     passive: true,
+    capture: true,
   })
 
   return () => {
-    window.removeEventListener("scroll", handleScroll)
+    window.removeEventListener("scroll", handleScroll, true)
   }
 }, [pathname])
+  
   const isHome = pathname === "/"
   const isSearch = pathname.startsWith("/search")
   const isDM = pathname.startsWith("/messages")
