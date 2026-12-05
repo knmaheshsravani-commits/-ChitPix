@@ -66,11 +66,12 @@ export default function LoginPage() {
     <main className="min-h-screen flex flex-col items-center justify-center bg-white px-5">
       <div className="w-full max-w-[360px] rounded-3xl bg-zinc-50 border border-zinc-200/80 p-7 text-center shadow-xs">
         {/* నీ logo ఫైల్ ని public/chitpix-logo.png గా సేవ్ చేసుకో */}
-        <img
-          src="/chitpix-logo.png"
-          alt="ChitPix logo"
-          className="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-2xs"
-        />
+      <img
+  src="/icon-512.png"
+  alt="ChitPix logo"
+  className="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-2xs"
+/>
+        
 
         <h1 className="text-[28px] font-extrabold tracking-tight text-zinc-900">
           ChitPix
