@@ -24,6 +24,43 @@ function getSupabase() {
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
+        // BATCH COUNTS: /api/comment?postIds=id1,id2,id3
+    const idsParam = searchParams.get("postIds")
+    if (idsParam) {
+      const ids = idsParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 100)
+
+      const counts: Record<string, number> = {}
+      ids.forEach((id) => (counts[id] = 0))
+
+      if (ids.length > 0) {
+        const supabase = getSupabase()
+
+        const { data, error } = await supabase
+          .from("post_comments")
+          .select("post_id")
+          .in("post_id", ids)
+          .is("parent_id", null)
+
+        if (error) {
+          console.error("Comment counts error:", error.message)
+          return NextResponse.json(
+            { error: "Could not load comment counts" },
+            { status: 500 }
+          )
+        }
+
+        ;(data || []).forEach((row: any) => {
+          const key = String(row.post_id)
+          counts[key] = (counts[key] || 0) + 1
+        })
+      }
+
+      return NextResponse.json({ counts })
+    }
     const postId = searchParams.get("postId")
 
     if (!postId) {
