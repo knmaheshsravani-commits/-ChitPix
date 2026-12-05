@@ -190,7 +190,17 @@ export async function GET() {
       }
     }
 
-    const result = notifications.map((n: any) => {
+        const seenActorType = new Set<string>()
+    const dedupedNotifications = notifications.filter((n: any) => {
+      const key = `${n.actor_id || ""}::${n.type || ""}`
+      if (seenActorType.has(key)) {
+        return false
+      }
+      seenActorType.add(key)
+      return true
+    })
+
+    const result = dedupedNotifications.map((n: any) => {
       const actor = profiles.find((p: any) => p.id === n.actor_id)
       const actorUsername = actor?.username || "ChitPix User"
 
@@ -218,6 +228,7 @@ export async function GET() {
         badge_logo: "/icon-192.png",
       }
     })
+    
 
     return NextResponse.json(result)
   } catch (error) {
