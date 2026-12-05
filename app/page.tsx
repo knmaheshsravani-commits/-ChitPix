@@ -245,7 +245,34 @@ case "send":
       return null
   }
 }
+function CommentAvatar({
+  src,
+  name,
+  size = 36,
+}: {
+  src?: string
+  name?: string
+  size?: number
+}) {
+  const [failed, setFailed] = useState(false)
 
+  return (
+    <div
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-fuchsia-500 to-orange-400 text-xs font-bold text-white"
+      style={{ width: size, height: size }}
+    >
+      {(name || "U").charAt(0).toUpperCase()}
+      {src && !failed && (
+        <img
+          src={src}
+          alt=""
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+    </div>
+  )
+}
 // PART 2 CONTINUES BELOW
 function PostCard({
   post,
@@ -321,8 +348,13 @@ useEffect(() => {
         .select("id", { count: "exact", head: true })
         .eq("post_id", post.id)
 
-      if (!cancelled && !countError) {
-        setLikes(count || 0)
+            const { count: cmtCount, error: cmtError } = await supabase
+        .from("post_comments")
+        .select("id", { count: "exact", head: true })
+        .eq("post_id", post.id)
+
+      if (!cancelled && !cmtError) {
+        setCommentCount(cmtCount || 0)
       }
       
 const { count: shares, error: sharesError } = await supabase
@@ -585,7 +617,14 @@ if (!cancelled && !sharesError) {
 
       if (error) throw error
 
-      setComments(previous => [...previous, data])
+            setComments(previous => [
+        ...previous,
+        {
+          ...data,
+          avatar:
+            previous.find((c: any) => c.user_id === user.id)?.avatar || "",
+        },
+      ])
       setCommentCount(previous => previous + 1)
       setCommentText("")
       setReplyingTo(null)
@@ -621,9 +660,28 @@ if (!cancelled && !sharesError) {
       return
     }
 
-    const rows = data || []
+        const rows = data || []
+
+    const userIds = Array.from(
+      new Set(rows.map((r: any) => r.user_id).filter(Boolean))
+    )
+    const avatarMap: Record<string, string> = {}
+
+    if (userIds.length > 0) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id, avatar_url")
+        .in("id", userIds)
+
+      ;(profs || []).forEach((p: any) => {
+        if (p.avatar_url) avatarMap[p.id] = fixAvatarUrl(p.avatar_url)
+      })
+    }
+
     setCommentCount(rows.length)
-    setComments(rows)
+    setComments(
+      rows.map((r: any) => ({ ...r, avatar: avatarMap[r.user_id] || "" }))
+    )
 
     if (rows.length === 0) {
       setCommentLikeCounts({})
@@ -1154,12 +1212,10 @@ const handleProfile = () => {
                   </p>
                 </div>
               ) : (
-                comments.map((comment: any) => (
+                comments.filter((c: any) => !c.parent_id).map((comment: any) => (
                   <div key={comment.id} className="space-y-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-orange-400 text-xs font-bold text-white">
-                        {(comment.username || "U").charAt(0).toUpperCase()}
-                      </div>
+                      <CommentAvatar src={comment.avatar} name={comment.username} />
 
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-sm text-slate-800">
@@ -1203,9 +1259,7 @@ const handleProfile = () => {
                           key={reply.id}
                           className="ml-11 flex items-start gap-2"
                         >
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-600">
-                            {(reply.username || "U").charAt(0).toUpperCase()}
-                          </div>
+                          <CommentAvatar src={reply.avatar} name={reply.username} size={28} />
                           <p className="break-words text-sm text-slate-700">
                             <span className="mr-2 font-bold text-slate-900">
                               {reply.username || "user"}
