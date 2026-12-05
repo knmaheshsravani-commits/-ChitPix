@@ -624,7 +624,34 @@ async function loadConnections(type: "followers" | "following") {
   // =====================================
   // PROFILE EDIT SAVE
   // =====================================
+     // SAFE PROFILE UPDATE (no not-null errors)
+  async function saveProfileFields(fields: any) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .update(fields)
+      .eq("id", currentUserId)
+      .select("id")
 
+    if (error) throw error
+
+    // Profile row ledu ante, kotha row create chestam
+    if (!data || data.length === 0) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      const { error: insertError } = await supabase
+        .from("profiles")
+        .insert({
+          id: currentUserId,
+          username: fields.username || username,
+          email: user?.email || "",
+          ...fields,
+        })
+
+      if (insertError) throw insertError
+    }
+  }
   async function handleProfileSave() {
     if (!currentUserId) return
 
@@ -634,17 +661,12 @@ async function loadConnections(type: "followers" | "following") {
         .upsert(
           {
             id: currentUserId,
-            username: editName.trim() || username,
-            bio: editBio,
-            website: editLink,
-            avatar_url: photo,
-          },
-          {
-            onConflict: "id",
-          }
-        )
-
-      if (error) throw error
+                  await saveProfileFields({
+        username: editName.trim() || username,
+        bio: editBio,
+        website: editLink,
+        avatar_url: photo,
+      })
 
       setUsername(editName.trim() || username)
       setFullName(editName.trim() || fullName)
@@ -671,20 +693,7 @@ async function loadConnections(type: "followers" | "following") {
 
       const imageUrl = await uploadToR2(file, "avatars")
 
-            const { error } = await supabase
-        .from("profiles")
-        .upsert(
-          {
-            id: currentUserId,
-            username,
-            avatar_url: imageUrl,
-          },
-          {
-            onConflict: "id",
-          }
-        )
-
-      if (error) throw error
+                  await saveProfileFields({ avatar_url: imageUrl })
 
       setPhoto(imageUrl)
       setNotice("Profile photo updated!")
@@ -1346,7 +1355,7 @@ async function loadConnections(type: "followers" | "following") {
 
           <button
             type="button"
-            onClick={() => openSettingsSection("Creator Dashboard")}
+            onClick={openCreatorDashboard}
             className="rounded-lg bg-gray-100 py-2 text-sm font-semibold"
           >
             <BarChart3 size={16} className="mr-1 inline" />
@@ -2897,7 +2906,7 @@ async function loadConnections(type: "followers" | "following") {
                 type="button"
                 onClick={() => {
                   setShowMenu(false)
-                  openSettingsSection("Creator Dashboard")
+                  openCreatorDashboard()
                 }}
                 className="flex w-full items-center gap-3 rounded-xl py-3 text-left"
               >
