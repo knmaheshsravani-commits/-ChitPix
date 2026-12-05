@@ -332,7 +332,8 @@ const [connectionsLoading, setConnectionsLoading] = useState(false)
 const [connectionSearch, setConnectionSearch] = useState("")
   const [showArchive, setShowArchive] = useState(false)
   const [showQR, setShowQR] = useState(false)
-
+    const [savedPostsList, setSavedPostsList] = useState<any[]>([])
+  const [savedLoading, setSavedLoading] = useState(false)
   const [selectedPost, setSelectedPost] = useState<any>(null)
   const [selectedHighlight, setSelectedHighlight] = useState<any>(null)
 
@@ -670,11 +671,12 @@ async function loadConnections(type: "followers" | "following") {
 
       const imageUrl = await uploadToR2(file, "avatars")
 
-      const { error } = await supabase
+            const { error } = await supabase
         .from("profiles")
         .upsert(
           {
             id: currentUserId,
+            username,
             avatar_url: imageUrl,
           },
           {
@@ -693,7 +695,65 @@ async function loadConnections(type: "followers" | "following") {
       setUploading(false)
     }
   }
+   // SAVED POSTS
+  async function loadSavedPosts() {
+    if (!currentUserId) return
 
+    try {
+      setSavedLoading(true)
+
+      const { data: saved, error } = await supabase
+        .from("saved_posts")
+        .select("post_id")
+        .eq("user_id", currentUserId)
+
+      if (error) throw error
+
+      const ids = (saved || []).map((row: any) => row.post_id)
+
+      if (ids.length === 0) {
+        setSavedPostsList([])
+        return
+      }
+
+      const { data: postRows, error: postError } = await supabase
+        .from("posts")
+        .select("*")
+        .in("id", ids)
+
+      if (postError) throw postError
+
+      setSavedPostsList(
+        (postRows || []).map((p: any) => ({
+          ...p,
+          image_url: fixR2Url(p.image_url || p.r2_url || p.image || p.url),
+        }))
+      )
+    } catch (error: any) {
+      setNotice(error.message || "Could not load saved posts.")
+    } finally {
+      setSavedLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (showSettings && settingsSection === "Saved") {
+      loadSavedPosts()
+    }
+  }, [showSettings, settingsSection])
+
+  // CREATOR DASHBOARD
+  function openCreatorDashboard() {
+    setShowMenu(false)
+    setShowSettings(false)
+    setSettingsSection("Creator Dashboard")
+
+    setTimeout(() => {
+      document
+        .getElementById("creator-dashboard")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }, 100)
+  }
   // =====================================
   // OPEN SETTINGS SECTION
   // =====================================
@@ -1063,6 +1123,8 @@ async function loadConnections(type: "followers" | "following") {
       ? filteredPosts.filter(
           (post) => post.type === "reels"
         )
+            : activeTab === "TAGGED"
+      ? []
       : filteredPosts
 
   // =====================================
@@ -1521,7 +1583,7 @@ async function loadConnections(type: "followers" | "following") {
       ===================================== */}
 
       {settingsSection === "Creator Dashboard" && (
-        <section className="mx-4 my-5 rounded-2xl border border-gray-200 p-4">
+        <section id="creator-dashboard" className="mx-4 my-5 rounded-2xl border border-gray-200 p-4">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold">
@@ -2135,18 +2197,35 @@ async function loadConnections(type: "followers" | "following") {
 
           {/* SAVED */}
 
-          {settingsSection === "Saved" && (
+                    {settingsSection === "Saved" && (
             <div className="p-4">
-              <Bookmark size={32} />
-
-              <h3 className="mt-3 font-bold">
-                Saved posts
-              </h3>
-
-              <p className="mt-2 text-sm text-gray-500">
-                Saved posts will appear here when the ChitPix
-                saved-post feature is connected to your database.
-              </p>
+              {savedLoading ? (
+                <p className="py-10 text-center text-sm text-gray-500">Loading saved posts...</p>
+              ) : savedPostsList.length === 0 ? (
+                <div className="flex flex-col items-center py-14 text-center">
+                  <Bookmark size={36} />
+                  <h3 className="mt-3 font-bold">No saved posts</h3>
+                  <p className="mt-1 text-sm text-gray-500">Posts you save will appear here.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-[2px]">
+                  {savedPostsList.map((post: any) => (
+                    <button
+                      type="button"
+                      key={post.id}
+                      onClick={() => {
+                        setShowSettings(false)
+                        setSelectedPost(post)
+                      }}
+                      className="aspect-square overflow-hidden bg-gray-100"
+                    >
+                      {post.image_url && (
+                        <img src={post.image_url} alt="" className="h-full w-full object-cover" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -2527,44 +2606,54 @@ async function loadConnections(type: "followers" | "following") {
       {/* =====================================
           FOLLOWING MODAL
       ===================================== */}
+            {showFollowing && (
+        <div className="fixed inset-0 z-[200] flex h-[100dvh] flex-col bg-white">
+          <header className="flex shrink-0 items-center gap-4 border-b px-4 py-4">
+            <button type="button" onClick={() => setShowFollowing(false)} aria-label="Close following">
+              <X size={24} />
+            </button>
+            <h2 className="text-lg font-bold">Following</h2>
+            <span className="ml-auto text-sm text-gray-500">{followingList.length}</span>
+          </header>
 
-      {showFollowing && (
-        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 p-4">
+          <div className="shrink-0 border-b p-4">
+            <input
+              type="text"
+              value={connectionSearch}
+              onChange={(e) => setConnectionSearch(e.target.value)}
+              placeholder="Search following..."
+              className="w-full rounded-xl bg-gray-100 px-4 py-3 text-base outline-none"
+            />
+          </div>
 
-          <div className="w-full max-w-[420px] overflow-hidden rounded-2xl bg-white">
-
-            <div className="flex items-center justify-between border-b p-4">
-              <h2 className="font-bold">
-                Following
-              </h2>
-
-              <button
-                type="button"
-                onClick={() => setShowFollowing(false)}
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            <div className="p-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-                <UserPlus size={30} />
-              </div>
-
-              <p className="mt-3 text-3xl font-bold">
-                {following}
-              </p>
-
-              <p className="mt-1 text-sm text-gray-500">
-                Total Following
-              </p>
-
-              <p className="mt-4 text-xs text-gray-400">
-                Following count is loaded from your
-                user_follows table.
-              </p>
-            </div>
-
+          <div className="flex-1 overflow-y-auto px-4">
+            {connectionsLoading ? (
+              <p className="py-10 text-center text-gray-500">Loading following...</p>
+            ) : followingList.filter((u: any) =>
+                (u.username || "").toLowerCase().includes(connectionSearch.toLowerCase())
+              ).length === 0 ? (
+              <p className="py-10 text-center text-gray-500">Not following anyone yet</p>
+            ) : (
+              followingList
+                .filter((u: any) =>
+                  (u.username || "").toLowerCase().includes(connectionSearch.toLowerCase())
+                )
+                .map((user: any) => (
+                  <div key={user.id} className="flex items-center gap-3 border-b py-4">
+                    {user.avatar_url ? (
+                      <img src={user.avatar_url} alt={user.username} className="h-14 w-14 rounded-full object-cover" />
+                    ) : (
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-200 font-bold">
+                        {(user.username || "U")[0].toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{user.username}</p>
+                      <p className="truncate text-sm text-gray-500">{user.bio || ""}</p>
+                    </div>
+                  </div>
+                ))
+            )}
           </div>
         </div>
       )}
@@ -2915,7 +3004,11 @@ async function loadConnections(type: "followers" | "following") {
         <div className="fixed bottom-24 left-1/2 z-[150] w-[90%] max-w-[420px] -translate-x-1/2">
           <div className="flex items-center gap-3 rounded-xl bg-gray-900 px-4 py-3 text-white shadow-xl">
 
-            <Check size={19} className="shrink-0 text-green-400" />
+            {/(fail|error|could not|unable|violates|invalid|null)/i.test(notice) ? (
+  <X size={19} className="shrink-0 text-red-400" />
+) : (
+  <Check size={19} className="shrink-0 text-green-400" />
+)}
 
             <p className="flex-1 text-sm">
               {notice}
