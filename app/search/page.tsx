@@ -973,9 +973,10 @@ export default function SearchPage() {
               }}
             >
               {filteredPosts.map((post: any, index: number) => {
-                const id = getPostId(post, index)
-                const mediaUrl = fixR2Url(post)
-                const videoPost = isVideoPost(post)
+  const id = getPostId(post, index)
+  if (brokenMedia[id]) return null   // hide broken posts
+  const mediaUrl = fixR2Url(post)
+  const videoPost = isVideoPost(post)
 
                 return (
                   <div
