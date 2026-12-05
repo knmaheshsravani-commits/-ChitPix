@@ -277,7 +277,7 @@ export async function PATCH(req: Request) {
       { status: 500 }
     )
   }
-}
+       }
 "use client"
 
 import { useEffect, useState, useCallback } from "react"
@@ -565,5 +565,5 @@ export function showChitPixBrowserNotification(title: string, body: string) {
       badge: "/icon-192.png",
     })
   }
-          }
-                  
+        }
+            
