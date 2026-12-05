@@ -661,7 +661,7 @@ async function loadConnections(type: "followers" | "following") {
         .upsert(
           {
             id: currentUserId,
-                  await saveProfileFields({
+                await saveProfileFields({
         username: editName.trim() || username,
         bio: editBio,
         website: editLink,
