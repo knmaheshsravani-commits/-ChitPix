@@ -652,16 +652,11 @@ async function loadConnections(type: "followers" | "following") {
       if (insertError) throw insertError
     }
   }
-  async function handleProfileSave() {
+    async function handleProfileSave() {
     if (!currentUserId) return
 
     try {
-      const { error } = await supabase
-        .from("profiles")
-        .upsert(
-          {
-            id: currentUserId,
-                await saveProfileFields({
+      await saveProfileFields({
         username: editName.trim() || username,
         bio: editBio,
         website: editLink,
