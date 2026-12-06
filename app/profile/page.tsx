@@ -46,10 +46,12 @@ import {
   Menu,
   LogOut,
   ShieldCheck,
+  Trash2,
 } from "lucide-react"
 
 import BottomNav from "../components/BottomNav"
 import { supabase } from "../../lib/supabase"
+import SettingsExtras, { EXTRA_SECTIONS } from "../components/SettingsExtras"
 
 const R2_PUBLIC_URL =
   process.env.NEXT_PUBLIC_R2_URL ||
@@ -245,8 +247,7 @@ function StoryViewerInline({
         <span className="font-bold">
           {users[0]?.title || users[0]?.username}
         </span>
-
-        <button type="button" onClick={onClose}>
+                <button type="button" onClick={onClose}>
           <X size={26} />
         </button>
       </div>
@@ -496,7 +497,7 @@ const [connectionSearch, setConnectionSearch] = useState("")
           .maybeSingle()
 
       if (settingsError) {
-        console.error("Settings load error:", settingsError)
+                console.error("Settings load error:", settingsError)
       }
 
       if (settingsData?.settings) {
@@ -745,8 +746,7 @@ async function loadConnections(type: "followers" | "following") {
       loadSavedPosts()
     }
   }, [showSettings, settingsSection])
-
-  // CREATOR DASHBOARD
+    // CREATOR DASHBOARD
   function openCreatorDashboard() {
     setShowMenu(false)
     setShowSettings(false)
@@ -996,7 +996,7 @@ async function loadConnections(type: "followers" | "following") {
     {
       label: "Settings and privacy",
       icon: Settings,
-      action: () => openSettingsSection("main"),
+            action: () => openSettingsSection("main"),
     },
     {
       label: "Your activity",
@@ -1040,6 +1040,7 @@ async function loadConnections(type: "followers" | "following") {
         { label: "Your activity", icon: Activity },
         { label: "Archive", icon: Archive },
         { label: "Saved", icon: Bookmark },
+        { label: "Delete account", icon: Trash2 },
       ],
     },
     {
@@ -1076,6 +1077,8 @@ async function loadConnections(type: "followers" | "following") {
         { label: "Help", icon: CircleHelp },
         { label: "About ChitPix", icon: Info },
         { label: "Report a problem", icon: Flag },
+        { label: "Privacy Policy", icon: LockKeyhole },
+        { label: "Terms of Service", icon: Info },
       ],
     },
   ]
@@ -1108,6 +1111,16 @@ async function loadConnections(type: "followers" | "following") {
 
     if (label === "Saved") {
       setSettingsSection("Saved")
+      return
+    }
+
+    if (label === "Privacy Policy") {
+      router.push("/privacy-policy")
+      return
+    }
+
+    if (label === "Terms of Service") {
+      router.push("/terms")
       return
     }
 
@@ -1233,7 +1246,7 @@ async function loadConnections(type: "followers" | "following") {
             <button
               type="button"
               onClick={() => setShowEdit(true)}
-              className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-blue-500 text-white"
+                            className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-blue-500 text-white"
               aria-label="Edit profile photo"
             >
               <Plus size={16} />
@@ -1443,10 +1456,9 @@ async function loadConnections(type: "followers" | "following") {
           <Users size={19} />
           TAGGED
         </button>
-
-      </div>
-
-      {/* POST GRID */}
+           </div>
+      
+        {/* POST GRID */}
 
       <section className="grid grid-cols-3 gap-[2px]">
 
@@ -1483,8 +1495,7 @@ async function loadConnections(type: "followers" | "following") {
 
           </button>
         ))}
-
-      </section>
+              </section>
 
       {/* EMPTY POSTS */}
 
@@ -1733,7 +1744,7 @@ async function loadConnections(type: "followers" | "following") {
                 type="button"
                 onClick={() => setSelectedPost(null)}
               >
-                <X size={23} />
+                                <X size={23} />
               </button>
             </div>
 
@@ -1983,7 +1994,7 @@ async function loadConnections(type: "followers" | "following") {
                     })
                   }
                   className={`h-7 w-12 rounded-full p-1 ${
-                    userSettings.notifications
+                                        userSettings.notifications
                       ? "bg-blue-600"
                       : "bg-gray-300"
                   }`}
@@ -2232,39 +2243,16 @@ async function loadConnections(type: "followers" | "following") {
               )}
             </div>
           )}
+                    {/* EXTRA SETTINGS SECTIONS (blocked, help, about, report, delete...) */}
 
-          {/* BLOCKED / RESTRICTED / OTHER SETTINGS */}
-
-          {[
-            "Tags and mentions",
-            "Sharing and reuse",
-            "Blocked accounts",
-            "Restricted accounts",
-            "Content preferences",
-            "Like and share counts",
-            "Muted accounts",
-            "Accessibility",
-            "Downloads",
-            "Help",
-            "About ChitPix",
-            "Report a problem",
-          ].includes(settingsSection) && (
-            <div className="p-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
-                <Settings size={27} />
-              </div>
-
-              <h3 className="mt-4 font-bold">
-                {settingsSection}
-              </h3>
-
-              <p className="mt-2 text-sm text-gray-500">
-                This ChitPix setting screen is ready for its
-                dedicated feature integration. The full action
-                will be enabled when its database and app
-                functionality are connected.
-              </p>
-            </div>
+          {EXTRA_SECTIONS.includes(settingsSection) && (
+            <SettingsExtras
+              section={settingsSection}
+              userId={currentUserId}
+              userSettings={userSettings}
+              saveUserSettings={saveUserSettings}
+              setNotice={setNotice}
+            />
           )}
 
         </div>
@@ -2505,7 +2493,7 @@ async function loadConnections(type: "followers" | "following") {
 
             <button
               type="button"
-              onClick={() => {
+                            onClick={() => {
                 setShowActivity(false)
                 openSettingsSection("Saved")
               }}
@@ -2755,8 +2743,7 @@ async function loadConnections(type: "followers" | "following") {
                 <UserRound size={42} />
               )}
             </div>
-
-            <h3 className="mt-3 font-bold">
+                        <h3 className="mt-3 font-bold">
               {username}
             </h3>
 
@@ -2999,8 +2986,7 @@ async function loadConnections(type: "followers" | "following") {
           </div>
         </div>
       )}
-
-      {/* =====================================
+            {/* =====================================
           NOTICE / SUCCESS MESSAGE
       ===================================== */}
 
