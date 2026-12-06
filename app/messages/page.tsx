@@ -263,7 +263,12 @@ const [incomingCallVisible, setIncomingCallVisible] = useState(false)
           .order('created_at', { ascending: false })
 
       if (messageError) throw messageError
+             const { data: myReadRows } = await supabase
+        .from('message_reads')
+        .select('message_id')
+        .eq('user_id', myId)
 
+      const myReadSet = new Set((myReadRows || []).map((r: any) => r.message_id))
       const chatList: ChatItem[] = conversationRows.map(conversation => {
         const conversationMembers = (members || []).filter(
           item => item.conversation_id === conversation.id
@@ -308,7 +313,12 @@ const [incomingCallVisible, setIncomingCallVisible] = useState(false)
           conversation_type: conversation.conversation_type,
           lastMessage: preview,
           lastMessageTime: latestMessage?.created_at || conversation.updated_at || '',
-          unreadCount: 0,
+                    unreadCount: (messageRows || []).filter(
+            item =>
+              item.conversation_id === conversation.id &&
+              item.sender_id !== myId &&
+              !myReadSet.has(item.id)
+          ).length,
           isPinned: !!mySettings?.is_pinned,
           isMuted: !!mySettings?.is_muted,
           isArchived: !!mySettings?.is_archived,
