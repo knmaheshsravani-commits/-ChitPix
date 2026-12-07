@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import Link from 'next/link'
 import BottomNav from '../components/BottomNav'
+import NotesRow from '../components/NotesRow'
 import { supabase } from '../../lib/supabase'
 import { Room, RoomEvent } from 'livekit-client'
 // ==========================================
@@ -2364,6 +2365,12 @@ return (
       {/* INBOX */}
       {!activeChat && (
         <section className="flex-1">
+                    <NotesRow
+            myId={myId}
+            people={chats
+              .filter((c) => c.conversation_type !== "group" && c.user)
+              .map((c) => c.user!)}
+          />
           <div className="sticky top-[60px] z-20 bg-white px-3 py-3 dark:bg-black">
             <input
               value={search}
