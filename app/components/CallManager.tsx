@@ -218,7 +218,9 @@ const CallManager = forwardRef<CallManagerHandle, { myId: string }>(
         callIdRef.current = signal.id
 
         await joinRoom(m, args.conversationId)
-        if (phaseRef.current === "calling") setStatusText("Ringing...")
+        if (String(phaseRef.current) === "calling") {
+  setStatusText("Ringing...")
+        }
 
         timeoutRef.current = setTimeout(() => {
           if (phaseRef.current === "calling") {
