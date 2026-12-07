@@ -5,6 +5,7 @@ import Link from 'next/link'
 import BottomNav from '../components/BottomNav'
 import NotesRow from '../components/NotesRow'
 import AccountsToFollow from '../components/AccountsToFollow'
+import MessageActionSheet from '../components/MessageActionSheet'
 import { supabase } from '../../lib/supabase'
 import { Room, RoomEvent } from 'livekit-client'
 // ==========================================
@@ -106,7 +107,8 @@ export default function MessagesPage() {
   const [editingMessage, setEditingMessage] = useState<Message | null>(null)
   const [messageMenu, setMessageMenu] = useState<string | null>(null)
   const [reactionMessage, setReactionMessage] = useState<string | null>(null)
-
+    const [sheetMessage, setSheetMessage] = useState<Message | null>(null)
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Media uploads
   const [uploadingMedia, setUploadingMedia] = useState(false)
   const photoInputRef = useRef<HTMLInputElement>(null)
@@ -2497,7 +2499,19 @@ return (
                     <AccountsToFollow myId={myId} />
         </section>
       )}
-
+             {sheetMessage && (
+        <MessageActionSheet
+          message={sheetMessage}
+          mine={sheetMessage.sender_id === myId}
+          myId={myId}
+          chats={chats}
+          onClose={() => setSheetMessage(null)}
+          onReply={startReply}
+          onEdit={startEdit}
+          onDelete={deleteMessage}
+          onReact={(emoji) => toggleReaction(sheetMessage.id, emoji)}
+        />
+      )}
       {/* ACTIVE CHAT */}
       {activeChat && (
         <section className="flex min-h-0 flex-1 flex-col">
@@ -2597,6 +2611,23 @@ return (
                       )}
 
                       <div
+                        onContextMenu={(e) => {
+  e.preventDefault()
+  setSheetMessage(message)
+}}
+onTouchStart={() => {
+  pressTimer.current = setTimeout(
+    () => setSheetMessage(message),
+    450
+  )
+}}
+onTouchEnd={() => {
+  if (pressTimer.current) clearTimeout(pressTimer.current)
+}}
+onTouchMove={() => {
+  if (pressTimer.current) clearTimeout(pressTimer.current)
+}}
+style={{ userSelect: "none", WebkitUserSelect: "none" }}
                         className={`rounded-2xl px-3 py-2 ${
                           mine
                             ? "rounded-br-sm bg-blue-600 text-white"
