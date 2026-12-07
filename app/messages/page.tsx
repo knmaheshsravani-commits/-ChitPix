@@ -6,6 +6,7 @@ import BottomNav from '../components/BottomNav'
 import NotesRow from '../components/NotesRow'
 import AccountsToFollow from '../components/AccountsToFollow'
 import MessageActionSheet from '../components/MessageActionSheet'
+import CallManager, { CallManagerHandle } from '../components/CallManager'
 import { supabase } from '../../lib/supabase'
 import { Room, RoomEvent } from 'livekit-client'
 // ==========================================
@@ -109,6 +110,7 @@ export default function MessagesPage() {
   const [reactionMessage, setReactionMessage] = useState<string | null>(null)
     const [sheetMessage, setSheetMessage] = useState<Message | null>(null)
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const callRef = useRef<CallManagerHandle>(null)
   // Media uploads
   const [uploadingMedia, setUploadingMedia] = useState(false)
   const photoInputRef = useRef<HTMLInputElement>(null)
@@ -436,7 +438,7 @@ setChats(uniqueChatList)
   }, [myId, loadInbox])
    // INCOMING CALL REALTIME LISTENER
 useEffect(() => {
-  if (!myId) return
+    if (true) return // old call listener disabled, CallManager use chestham
 
   const channel = supabase
     .channel(`incoming-calls-${myId}`)
@@ -2512,6 +2514,7 @@ return (
           onReact={(emoji) => toggleReaction(sheetMessage.id, emoji)}
         />
       )}
+            <CallManager ref={callRef} myId={myId} />
       {/* ACTIVE CHAT */}
       {activeChat && (
         <section className="flex min-h-0 flex-1 flex-col">
@@ -2533,7 +2536,14 @@ return (
             </div>
                         {/* AUDIO CALL */}
             <button
-              onClick={() => startLiveKitCall('audio')}
+                            onClick={() =>
+                callRef.current?.start('audio', {
+                  conversationId: activeChat.conversation_id,
+                  receiverId: activeChat.user?.id,
+                  name: activeChat.user?.username || 'ChitPix member',
+                  avatar: activeChat.user?.avatar_url || null,
+                })
+                            }
               disabled={callConnecting || isGroupChat}
               className="rounded-full p-2 text-xl hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-800"
               aria-label="Audio call"
@@ -2544,7 +2554,14 @@ return (
 
             {/* VIDEO CALL */}
             <button
-              onClick={() => startLiveKitCall('video')}
+                            onClick={() =>
+                callRef.current?.start('video', {
+                  conversationId: activeChat.conversation_id,
+                  receiverId: activeChat.user?.id,
+                  name: activeChat.user?.username || 'ChitPix member',
+                  avatar: activeChat.user?.avatar_url || null,
+                })
+                            }
               disabled={callConnecting || isGroupChat}
               className="rounded-full p-2 text-xl hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-800"
               aria-label="Video call"
