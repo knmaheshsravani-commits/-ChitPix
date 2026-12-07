@@ -30,9 +30,11 @@ export async function middleware(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   // Public pages - login lekunda chudochu
-  const isPublicPath = req.nextUrl.pathname.startsWith('/login') || 
+    const isPublicPath = req.nextUrl.pathname.startsWith('/login') ||
                        req.nextUrl.pathname.startsWith('/auth') ||
-                       req.nextUrl.pathname.startsWith('/privacy-policy')
+                       req.nextUrl.pathname.startsWith('/privacy-policy') ||
+                       req.nextUrl.pathname.startsWith('/terms') ||
+                       req.nextUrl.pathname.startsWith('/delete-account')
 
   // User ledu + private page -> login ki pampu
   if (!user && !isPublicPath) {
