@@ -116,6 +116,7 @@ export default function MessagesPage() {
   const [isFollowing, setIsFollowing] = useState(false)
   const [followLoading, setFollowLoading] = useState(false)
   const [onlineUsers, setOnlineUsers] = useState<string[]>([])
+    const [inboxOnline, setInboxOnline] = useState<string[]>([])
   const [typingUsers, setTypingUsers] = useState<string[]>([])
    // LiveKit audio / video calls
 const callRoomRef = useRef<Room | null>(null)
@@ -168,7 +169,38 @@ const [incomingCallVisible, setIncomingCallVisible] = useState(false)
   // ==========================================
   // LOAD PRIMARY INBOX
   // ==========================================
+     // Inbox lo green dot kosam global presence
+  useEffect(() => {
+    if (!myId) return
 
+    const channel = supabase.channel('chitpix-online', {
+      config: { presence: { key: myId } },
+    })
+
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState()
+        setInboxOnline(Object.keys(state).filter(id => id !== myId))
+      })
+      .subscribe(async status => {
+        if (status === 'SUBSCRIBED') {
+          const { data: s } = await supabase
+            .from('user_settings')
+            .select('settings')
+            .eq('user_id', myId)
+            .maybeSingle()
+
+          // Activity status off aite online ani chupinchakudadu
+          if (s?.settings?.activityStatus !== false) {
+            await channel.track({ user_id: myId })
+          }
+        }
+      })
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [myId])
   const loadInbox = useCallback(async () => {
     if (!myId) return
 
@@ -1425,7 +1457,7 @@ useEffect(() => {
   const isUserOnline = (userId?: string | null) => {
     if (!userId) return false
 
-    return onlineUsers.includes(userId)
+        return onlineUsers.includes(userId) || inboxOnline.includes(userId)
   }
 
   // ==========================================
@@ -2418,6 +2450,11 @@ return (
                           {chat.conversation_type === "group" ? "👥" : "👤"}
                         </div>
                       )}
+                                      {chat.conversation_type !== "group" &&
+                  chat.user?.id &&
+                  inboxOnline.includes(chat.user.id) && (
+                    <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500" />
+                  )}
                     </div>
 
                     <div className="min-w-0 flex-1">
