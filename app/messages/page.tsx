@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import Link from 'next/link'
 import BottomNav from '../components/BottomNav'
 import NotesRow from '../components/NotesRow'
+import AccountsToFollow from '../components/AccountsToFollow'
 import { supabase } from '../../lib/supabase'
 import { Room, RoomEvent } from 'livekit-client'
 // ==========================================
@@ -2493,6 +2494,7 @@ return (
               )}
             </div>
           )}
+                    <AccountsToFollow myId={myId} />
         </section>
       )}
 
