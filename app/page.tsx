@@ -1417,7 +1417,30 @@ export default function HomePage() {
   const [price, setPrice] = useState("")
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+     // HIDE HEADER ON SCROLL DOWN, SHOW ON SCROLL UP
+  const [showHeader, setShowHeader] = useState(true)
+  const lastScrollY = useRef(0)
 
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY
+
+      if (y < 10) {
+        setShowHeader(true)
+        lastScrollY.current = y
+        return
+      }
+
+      const diff = y - lastScrollY.current
+      if (Math.abs(diff) < 8) return
+
+      setShowHeader(diff < 0)
+      lastScrollY.current = y
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
   // LOGIN USER DETAILS
   useEffect(() => {
     let mounted = true
@@ -1926,7 +1949,11 @@ console.log("DP DEBUG:", {
   return (
     <main className="min-h-screen bg-[#f5f5fa] pb-24 text-slate-900">
       {/* TOP HEADER */}
-      <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
+      <header
+  className={`sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl transition-transform duration-300 ${
+    showHeader ? "translate-y-0" : "-translate-y-full"
+  }`}
+>
         <div className="mx-auto flex max-w-[600px] items-center justify-between px-4 py-3">
           <button
             type="button"
@@ -2085,7 +2112,11 @@ console.log("DP DEBUG:", {
         </section>
 
         {/* FEED FILTER TABS */}
-        <div className="sticky top-[64px] z-30 border-y border-slate-100 bg-[#f5f5fa]/95 px-4 py-3 backdrop-blur-xl">
+        <div
+  className={`sticky z-30 border-y border-slate-100 bg-[#f5f5fa]/95 px-4 py-3 backdrop-blur-xl transition-all duration-300 ${
+    showHeader ? "top-[64px]" : "top-0"
+  }`}
+>
           <div className="flex gap-2 overflow-x-auto">
             {(["For You", "Photos", "Videos", "Shop"] as const).map(
               (tab) => (
