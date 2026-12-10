@@ -337,7 +337,30 @@ useEffect(() => {
   
   const isOwner =
     !!currentUserId && currentUserId === post.user_id
+      const videoRef = useRef<HTMLVideoElement | null>(null)
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          video.play().catch(() => {})
+        } else {
+          video.pause()
+        }
+      },
+      { threshold: [0, 0.6] }
+    )
+
+    observer.observe(video)
+
+    return () => {
+      observer.disconnect()
+      video.pause()
+    }
+  }, [mediaUrl])
   // Load likes, saved status and follow status
   useEffect(() => {
     let cancelled = false
@@ -361,7 +384,7 @@ const { count: shares, error: sharesError } = await supabase
   .from("post_shares")
   .select("id", { count: "exact", head: true })
   .eq("post_id", post.id)
-
+   
 if (!cancelled && !sharesError) {
   setShareCount(shares || 0)
 }
@@ -995,12 +1018,15 @@ const handleProfile = () => {
           <div className="relative w-full overflow-hidden bg-black">
             {mediaType === "video" ? (
               <video
-                src={mediaUrl}
-                controls
-                playsInline
-                preload="metadata"
-                className="max-h-[620px] w-full object-contain"
-              />
+  ref={videoRef}
+  src={mediaUrl}
+  controls
+  playsInline
+  muted
+  loop
+  preload="metadata"
+  className="max-h-[620px] w-full object-contain"
+/>
             ) : (
               <img
                 src={mediaUrl}
