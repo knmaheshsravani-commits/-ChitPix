@@ -105,7 +105,34 @@ const DARK = "#05070B"
 
 export default function ReelsPage() {
   const router = useRouter()
+  const R2_PUBLIC =
+  process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
+  "https://pub-62904f82f9ea4d4ebf8da6283b4e5e65.r2.dev"
 
+function fixAvatarUrl(value: any): string {
+  if (!value) return ""
+
+  const raw = String(value).trim()
+  if (!raw) return ""
+
+  if (/^(https?:\/\/|data:image\/|blob:)/i.test(raw)) return raw
+
+  const baseUrl = R2_PUBLIC.replace(/\/$/, "")
+  const cleanPath = raw.replace(/^\/+/, "")
+
+  if (cleanPath.startsWith("r2://")) {
+    return `${baseUrl}/${cleanPath.slice(5)}`
+  }
+
+  if (
+    cleanPath.startsWith("avatars/") ||
+    cleanPath.startsWith("profiles/")
+  ) {
+    return `${baseUrl}/${cleanPath}`
+  }
+
+  return `${baseUrl}/avatars/${cleanPath}`
+}
   // =====================================
   // REELS FEED
   // =====================================
@@ -346,11 +373,10 @@ const [dmLoading, setDmLoading] = useState(false)
             username
 
           avatar =
-  savedProfile.avatar_url?.trim() || 
+  fixAvatarUrl(savedProfile.avatar_url) ||
   user.user_metadata?.avatar_url ||
   user.user_metadata?.picture ||
   DEFAULT_AVATAR
-        }
 
         setCurrentUserId(user.id)
         setCurrentUsername(username)
@@ -610,7 +636,7 @@ const [dmLoading, setDmLoading] = useState(false)
             user_id: item.user_id,
             user: name,
             username: name,
-            avatar: p?.avatar_url?.trim() || item.user_photo || "",
+            avatar: fixAvatarUrl(p?.avatar_url || item.user_photo), 
             text: item.content || item.text || "",
             likes: likeCount[String(item.id)] || 0,
             time: item.created_at
@@ -2219,11 +2245,14 @@ const sendReelToDM = async () => {
                     >
                       <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-blue-600">
                         {comment.avatar ? (
-  <img
-    src={comment.avatar}
-    alt=""
-    className="h-full w-full object-cover"
-  />
+                        <img
+  src={comment.avatar}
+  alt=""
+  className="h-full w-full object-cover"
+  onError={(e) => {
+    e.currentTarget.style.display = "none"
+  }}
+/>
                         ) : (
                           <div className="flex h-full w-full items-center justify-center font-bold text-white">
                             {(comment.username || "U")
