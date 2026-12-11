@@ -526,19 +526,15 @@ const [dmLoading, setDmLoading] = useState(false)
         video.loop = loopEnabled
         video.playbackRate = playbackSpeed
 
-        if (isPlaying) {
+                if (isPlaying) {
           void video.play().catch(() => {
-  video.muted = true
-  setMuted(true)
-  void video.play().catch(() => {})
-})
-            console.log("Reel playback:", error)
+            video.muted = true
+            setMuted(true)
+            void video.play().catch(() => {})
           })
         } else {
           video.pause()
-        }
-      }
-    )
+                }
   }, [
     currentIndex,
     posts,
