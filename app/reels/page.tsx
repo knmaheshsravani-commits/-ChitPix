@@ -173,7 +173,10 @@ const [dmLoading, setDmLoading] = useState(false)
   const [commentsError, setCommentsError] = useState("")
   const [commentText, setCommentText] = useState("")
   const [replyTo, setReplyTo] = useState<ReelComment | null>(null)
-
+    const [commentCounts, setCommentCounts] =
+    useState<Record<string, number>>({})
+  const [openReplies, setOpenReplies] =
+    useState<Record<string, boolean>>({})
   const [commentLikes, setCommentLikes] =
     useState<Record<string, boolean>>({})
 
@@ -524,7 +527,11 @@ const [dmLoading, setDmLoading] = useState(false)
         video.playbackRate = playbackSpeed
 
         if (isPlaying) {
-          void video.play().catch((error) => {
+          void video.play().catch(() => {
+  video.muted = true
+  setMuted(true)
+  void video.play().catch(() => {})
+})
             console.log("Reel playback:", error)
           })
         } else {
@@ -545,44 +552,56 @@ const [dmLoading, setDmLoading] = useState(false)
   // LOAD COMMENTS
   // =====================================
 
-  const loadComments = useCallback(
-    async (postId: string) => {
-      setCommentsLoading(true)
-      setCommentsError("")
-      setComments([])
-
-      try {
-        const response = await fetch(
-          `/api/comment?postId=${encodeURIComponent(postId)}`,
-          { cache: "no-store" }
+          const userIds = Array.from(
+          new Set(rows.map((r: any) => r.user_id).filter(Boolean))
         )
 
-        if (!response.ok) {
-          throw new Error("Comments API request failed")
+        const profileMap: Record<string, UserProfile> = {}
+        if (userIds.length) {
+          const { data: profs } = await supabase
+            .from("profiles")
+            .select("id, username, full_name, avatar_url")
+            .in("id", userIds as string[])
+          profs?.forEach((p: any) => (profileMap[p.id] = p))
         }
 
-        const result = await response.json()
+        const ids = rows.map((r: any) => String(r.id))
+        const likeCount: Record<string, number> = {}
+        const mine: Record<string, boolean> = {}
+        if (ids.length) {
+          const { data: cl } = await supabase
+            .from("comment_likes")
+            .select("comment_id, user_id")
+            .in("comment_id", ids)
+          cl?.forEach((l: any) => {
+            likeCount[l.comment_id] = (likeCount[l.comment_id] || 0) + 1
+            if (l.user_id === currentUserId) mine[l.comment_id] = true
+          })
+        }
+        setCommentLikes(mine)
 
-        const rows = Array.isArray(result.comments)
-          ? result.comments
-          : []
-
-        const mapped: ReelComment[] = rows.map(
-          (item: any) => ({
+        const mapped: ReelComment[] = rows.map((item: any) => {
+          const p = profileMap[item.user_id]
+          const name =
+            p?.username || p?.full_name || item.username || "ChitPix User"
+          return {
             id: item.id,
             post_id: item.post_id,
             user_id: item.user_id,
-            user: item.username || "ChitPix User",
-            username: item.username || "ChitPix User",
-            avatar: item.user_photo || DEFAULT_AVATAR,
+            user: name,
+            username: name,
+            avatar: p?.avatar_url?.trim() || item.user_photo || "",
             text: item.content || item.text || "",
-            likes: Number(item.likes || 0),
+            likes: likeCount[String(item.id)] || 0,
             time: item.created_at
               ? new Date(item.created_at).toLocaleString()
               : "Just now",
             parent_id: item.parent_id || null,
-          })
-        )
+          }
+        })
+
+        setComments(mapped)
+        setCommentCounts((prev) => ({ ...prev, [postId]: mapped.length }))
 
         setComments(mapped)
       } catch (error) {
@@ -673,7 +692,7 @@ const [dmLoading, setDmLoading] = useState(false)
 
       setCommentText("")
       setReplyTo(null)
-
+      if (replyTo) setOpenReplies((p) => ({ ...p, [String(replyTo.id)]: true }))
       await loadComments(String(post.id))
     } catch (error) {
       console.error("Post comment error:", error)
@@ -704,31 +723,31 @@ const [dmLoading, setDmLoading] = useState(false)
   // WILL BE ADDED SEPARATELY
   // =====================================
 
-  const toggleCommentLike = (
-    id: string | number
-  ) => {
+    const toggleCommentLike = async (id: string | number) => {
+    if (!currentUserId) {
+      alert("Like cheyyadaniki login avvu bro.")
+      return
+    }
     const key = String(id)
     const wasLiked = Boolean(commentLikes[key])
 
-    setCommentLikes((previous) => ({
-      ...previous,
-      [key]: !previous[key],
-    }))
-
-    setComments((previous) =>
-      previous.map((comment) =>
-        String(comment.id) === key
-          ? {
-              ...comment,
-              likes: Math.max(
-                0,
-                comment.likes + (wasLiked ? -1 : 1)
-              ),
-            }
-          : comment
+    setCommentLikes((p) => ({ ...p, [key]: !wasLiked }))
+    setComments((p) =>
+      p.map((c) =>
+        String(c.id) === key
+          ? { ...c, likes: Math.max(0, c.likes + (wasLiked ? -1 : 1)) }
+          : c
       )
     )
-  }
+
+    const { error } = wasLiked
+      ? await supabase.from("comment_likes").delete()
+          .eq("comment_id", key).eq("user_id", currentUserId)
+      : await supabase.from("comment_likes")
+          .insert({ comment_id: key, user_id: currentUserId })
+
+    if (error) console.error("Comment like error:", error)
+    }
 
   // =====================================
   // LIKE / UNLIKE REEL
@@ -1924,7 +1943,7 @@ const sendReelToDM = async () => {
 
                 
 {/* RIGHT SIDE ACTIONS */}
-<div className="absolute right-3 bottom-0 z-26 flex flex-col items-center gap-2">
+<div className="absolute right-3 bottom-0 z-30 flex flex-col items-center gap-2">
 
   {/* LIKE */}
   <button
