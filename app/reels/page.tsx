@@ -320,15 +320,12 @@ const [dmLoading, setDmLoading] = useState(false)
   // LOAD SIGNED-IN USER
   // =====================================
 
-  useEffect(() => {
+    useEffect(() => {
     let active = true
 
     const loadUser = async () => {
       try {
-        const {
-          data,
-          error,
-        } = await supabase.auth.getUser()
+        const { data, error } = await supabase.auth.getUser()
 
         if (error || !data.user || !active) return
 
@@ -345,26 +342,19 @@ const [dmLoading, setDmLoading] = useState(false)
           user.user_metadata?.picture ||
           DEFAULT_AVATAR
 
-        const {
-          data: profile,
-          error: profileError,
-        } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("id, username, full_name, avatar_url")
           .eq("id", user.id)
           .maybeSingle()
 
         if (profileError) {
-          console.warn(
-            "Profile lookup:",
-            profileError.message
-          )
+          console.warn("Profile lookup:", profileError.message)
         }
 
         if (!active) return
 
-        const savedProfile =
-          profile as UserProfile | null
+        const savedProfile = profile as UserProfile | null
 
         if (savedProfile) {
           username =
@@ -373,19 +363,17 @@ const [dmLoading, setDmLoading] = useState(false)
             username
 
           avatar =
-  fixAvatarUrl(savedProfile.avatar_url) ||
-  user.user_metadata?.avatar_url ||
-  user.user_metadata?.picture ||
-  DEFAULT_AVATAR
+            fixAvatarUrl(savedProfile.avatar_url) ||
+            user.user_metadata?.avatar_url ||
+            user.user_metadata?.picture ||
+            DEFAULT_AVATAR
+        }
 
         setCurrentUserId(user.id)
         setCurrentUsername(username)
         setCurrentAvatar(avatar)
       } catch (error) {
-        console.error(
-          "Current user load error:",
-          error
-        )
+        console.error("Current user load error:", error)
       }
     }
 
