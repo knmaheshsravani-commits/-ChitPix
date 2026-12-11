@@ -370,7 +370,9 @@ useEffect(() => {
         .from("post_likes")
         .select("id", { count: "exact", head: true })
         .eq("post_id", post.id)
-
+             if (!cancelled && !countError) {
+        setLikes(count || 0)
+             }
             const { count: cmtCount, error: cmtError } = await supabase
         .from("post_comments")
         .select("id", { count: "exact", head: true })
@@ -1421,25 +1423,48 @@ export default function HomePage() {
   const [showHeader, setShowHeader] = useState(true)
   const lastScrollY = useRef(0)
 
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY
+    useEffect(() => {
+    const lastY = new WeakMap<object, number>()
+
+    const onScroll = (e: Event) => {
+      const target = e.target as Document | HTMLElement
+
+      let y = 0
+
+      if (target === document) {
+        y = window.scrollY
+      } else {
+        const el = target as HTMLElement
+
+        // popups, modals, horizontal rows ignore chey
+        if (getComputedStyle(el).position === "fixed") return
+        if (el.scrollHeight <= el.clientHeight + 50) return
+        if (el.clientHeight < window.innerHeight * 0.5) return
+
+        y = el.scrollTop
+      }
 
       if (y < 10) {
         setShowHeader(true)
-        lastScrollY.current = y
+        lastY.set(target, y)
         return
       }
 
-      const diff = y - lastScrollY.current
+      const prev = lastY.get(target) ?? 0
+      const diff = y - prev
       if (Math.abs(diff) < 8) return
 
       setShowHeader(diff < 0)
-      lastScrollY.current = y
+      lastY.set(target, y)
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+      capture: true,
+    })
+
+    return () =>
+      window.removeEventListener("scroll", onScroll, { capture: true })
   }, [])
   // LOGIN USER DETAILS
   useEffect(() => {
