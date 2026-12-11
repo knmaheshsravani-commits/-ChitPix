@@ -544,11 +544,33 @@ const [dmLoading, setDmLoading] = useState(false)
     loopEnabled,
   ])
 
-  // =====================================
+    // =====================================
   // LOAD COMMENTS
   // =====================================
 
-          const userIds = Array.from(
+  const loadComments = useCallback(
+    async (postId: string) => {
+      setCommentsLoading(true)
+      setCommentsError("")
+      setComments([])
+
+      try {
+        const response = await fetch(
+          `/api/comment?postId=${encodeURIComponent(postId)}`,
+          { cache: "no-store" }
+        )
+
+        if (!response.ok) {
+          throw new Error("Comments API request failed")
+        }
+
+        const result = await response.json()
+
+        const rows = Array.isArray(result.comments)
+          ? result.comments
+          : []
+
+        const userIds = Array.from(
           new Set(rows.map((r: any) => r.user_id).filter(Boolean))
         )
 
@@ -598,8 +620,6 @@ const [dmLoading, setDmLoading] = useState(false)
 
         setComments(mapped)
         setCommentCounts((prev) => ({ ...prev, [postId]: mapped.length }))
-
-        setComments(mapped)
       } catch (error) {
         console.error("Comments load error:", error)
 
@@ -610,7 +630,7 @@ const [dmLoading, setDmLoading] = useState(false)
         setCommentsLoading(false)
       }
     },
-    []
+    [currentUserId]
   )
 
   // =====================================
