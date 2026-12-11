@@ -526,7 +526,7 @@ const [dmLoading, setDmLoading] = useState(false)
         video.loop = loopEnabled
         video.playbackRate = playbackSpeed
 
-                if (isPlaying) {
+                        if (isPlaying) {
           void video.play().catch(() => {
             video.muted = true
             setMuted(true)
@@ -534,7 +534,9 @@ const [dmLoading, setDmLoading] = useState(false)
           })
         } else {
           video.pause()
-                }
+        }
+      }
+    )
   }, [
     currentIndex,
     posts,
