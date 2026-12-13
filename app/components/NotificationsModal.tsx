@@ -38,6 +38,25 @@ function timeAgo(iso: string) {
   return `${Math.floor(days / 7)}w`
 }
 
+function groupItems(list: NotificationItem[]) {
+  const now = Date.now()
+  const day = 24 * 60 * 60 * 1000
+  const groups: { label: string; rows: NotificationItem[] }[] = [
+    { label: "Today", rows: [] },
+    { label: "Last 7 days", rows: [] },
+    { label: "Last 30 days", rows: [] },
+    { label: "Earlier", rows: [] },
+  ]
+  list.forEach((n) => {
+    const age = now - new Date(n.created_at).getTime()
+    if (age < day) groups[0].rows.push(n)
+    else if (age < 7 * day) groups[1].rows.push(n)
+    else if (age < 30 * day) groups[2].rows.push(n)
+    else groups[3].rows.push(n)
+  })
+  return groups.filter((g) => g.rows.length > 0)
+}
+
 export function NotificationsModal({
   isOpen,
   onClose,
@@ -85,12 +104,15 @@ export function NotificationsModal({
   }, [isOpen, loadNotifications])
 
   const getCleanActionText = (item: NotificationItem) => {
-    if (item.action_text) return item.action_text
-    const actorName = item.actor_username || ""
-    if (actorName && item.message?.startsWith(actorName)) {
-      return item.message.slice(actorName.length).trim()
+    const actorName = (item.actor_username || "").trim()
+    let text = (item.action_text || item.message || "").trim()
+    while (
+      actorName &&
+      text.toLowerCase().startsWith(actorName.toLowerCase())
+    ) {
+      text = text.slice(actorName.length).trim()
     }
-    return item.message || "shared an update"
+    return text || "shared an update"
   }
 
   const handleMarkAllRead = async () => {
@@ -144,7 +166,7 @@ export function NotificationsModal({
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex justify-end sm:justify-center sm:items-center">
       <div className="w-full max-w-md h-full sm:h-[82vh] bg-white sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-        {/* Header with ChitPix Logo */}
+        {/* Header */}
         <div className="px-4 py-3.5 border-b border-zinc-200 flex items-center justify-between bg-white">
           <div className="flex items-center gap-3">
             <button
@@ -203,52 +225,56 @@ export function NotificationsModal({
               </p>
             </div>
           ) : (
-            items.map((item) => {
-              const avatarSrc =
-                item.actor_avatar ||
-                item.actor_avatar_url ||
-                item.avatar_url ||
-                "/icon-192.png"
-              const actorName = item.actor_username || "ChitPix User"
-              const actionText = getCleanActionText(item)
+            groupItems(items).map((group) => (
+              <div key={group.label} className="space-y-2">
+                <p className="px-1 pt-3 pb-1 text-[15px] font-bold text-zinc-900">
+                  {group.label}
+                </p>
+                {group.rows.map((item) => {
+                  const avatarSrc =
+                    item.actor_avatar ||
+                    item.actor_avatar_url ||
+                    item.avatar_url ||
+                    "/icon-192.png"
+                  const actorName = item.actor_username || "ChitPix User"
+                  const actionText = getCleanActionText(item)
 
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => handleOpenItem(item)}
-                  className={`flex items-center gap-3.5 p-3 rounded-2xl cursor-pointer transition border ${
-                    item.is_read
-                      ? "bg-white border-zinc-100 hover:bg-zinc-50"
-                      : "bg-pink-50/75 border-pink-100 hover:bg-pink-50"
-                  }`}
-                >
-                  {/* Creator Avatar */}
-                  <div className="relative w-12 h-12 shrink-0">
-                    <img
-                      src={avatarSrc}
-                      alt={actorName}
-                      className="w-12 h-12 rounded-full object-cover border border-zinc-200"
-                    />
-                  </div>
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => handleOpenItem(item)}
+                      className={`flex items-center gap-3.5 p-3 rounded-2xl cursor-pointer transition border ${
+                        item.is_read
+                          ? "bg-white border-zinc-100 hover:bg-zinc-50"
+                          : "bg-pink-50/75 border-pink-100 hover:bg-pink-50"
+                      }`}
+                    >
+                      <div className="relative w-12 h-12 shrink-0">
+                        <img
+                          src={avatarSrc}
+                          alt={actorName}
+                          className="w-12 h-12 rounded-full object-cover border border-zinc-200"
+                        />
+                      </div>
 
-                  {/* Action Text & Timestamp */}
-                  <div className="flex-1 min-w-0 text-left">
-                    <p className="text-[13.5px] text-zinc-900 leading-snug">
-                      <span className="font-bold">{actorName}</span>{" "}
-                      <span className="text-zinc-700">{actionText}</span>
-                    </p>
-                    <p className="text-[11px] text-zinc-400 mt-1">
-                      {timeAgo(item.created_at)}
-                    </p>
-                  </div>
+                      <div className="flex-1 min-w-0 text-left">
+                        <p className="text-[13.5px] text-zinc-900 leading-snug">
+                          <span className="font-bold">{actorName}</span>{" "}
+                          <span className="text-zinc-700">{actionText}</span>
+                        </p>
+                        <p className="text-[11px] text-zinc-400 mt-1">
+                          {timeAgo(item.created_at)}
+                        </p>
+                      </div>
 
-                  {/* Unread Indicator */}
-                  {!item.is_read && (
-                    <span className="w-2.5 h-2.5 rounded-full bg-pink-500 shrink-0" />
-                  )}
-                </div>
-              )
-            })
+                      {!item.is_read && (
+                        <span className="w-2.5 h-2.5 rounded-full bg-pink-500 shrink-0" />
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            ))
           )}
         </div>
       </div>
@@ -291,4 +317,4 @@ export function showChitPixBrowserNotification(title: string, body: string) {
       badge: "/icon-192.png",
     })
   }
-}
+        }
