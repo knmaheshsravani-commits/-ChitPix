@@ -26,6 +26,7 @@ interface NotificationsModalProps {
   onClose: () => void
   onUnreadCountChange?: (count: number) => void
 }
+
 function timeAgo(iso: string) {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
   if (mins < 1) return "Just now"
@@ -36,6 +37,7 @@ function timeAgo(iso: string) {
   if (days < 7) return `${days}d`
   return `${Math.floor(days / 7)}w`
 }
+
 export function NotificationsModal({
   isOpen,
   onClose,
@@ -220,13 +222,14 @@ export function NotificationsModal({
                       : "bg-pink-50/75 border-pink-100 hover:bg-pink-50"
                   }`}
                 >
-                  {/* Creator Avatar + ChitPix Logo Badge */}
+                  {/* Creator Avatar */}
                   <div className="relative w-12 h-12 shrink-0">
                     <img
                       src={avatarSrc}
                       alt={actorName}
                       className="w-12 h-12 rounded-full object-cover border border-zinc-200"
                     />
+                  </div>
 
                   {/* Action Text & Timestamp */}
                   <div className="flex-1 min-w-0 text-left">
@@ -235,7 +238,7 @@ export function NotificationsModal({
                       <span className="text-zinc-700">{actionText}</span>
                     </p>
                     <p className="text-[11px] text-zinc-400 mt-1">
-                    {timeAgo(item.created_at)}
+                      {timeAgo(item.created_at)}
                     </p>
                   </div>
 
@@ -288,4 +291,4 @@ export function showChitPixBrowserNotification(title: string, body: string) {
       badge: "/icon-192.png",
     })
   }
-                  }
+}
