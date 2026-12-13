@@ -191,15 +191,6 @@ useEffect(() => {
             <path d="m16.5 16.5 4 4" />
           </svg>
         </button>
-               {/* CREATE */}
-        <button
-          type="button"
-          onClick={() => onCreate?.()}
-          aria-label="Create"
-          className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-indigo-500 text-2xl font-light text-white shadow-lg shadow-blue-500/30 active:scale-95"
-        >
-          +
-        </button>
         {/* 3. DM */}
         <button
           type="button"
