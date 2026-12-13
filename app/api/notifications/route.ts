@@ -190,13 +190,13 @@ export async function GET() {
       }
     }
 
-        const seenActorType = new Set<string>()
+            const seenContent = new Set<string>()
     const dedupedNotifications = notifications.filter((n: any) => {
-      const key = `${n.actor_id || ""}::${n.type || ""}`
-      if (seenActorType.has(key)) {
+      const key = `${n.type || ""}::${n.content_id || n.id}`
+      if (seenContent.has(key)) {
         return false
       }
-      seenActorType.add(key)
+      seenContent.add(key)
       return true
     })
 
