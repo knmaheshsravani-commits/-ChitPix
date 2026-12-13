@@ -199,7 +199,29 @@ export async function GET() {
       seenContent.add(key)
       return true
     })
+        const postIds = Array.from(
+      new Set(
+        dedupedNotifications
+          .filter((n: any) => n.type === "post" || n.type === "reel")
+          .map((n: any) => String(n.content_id))
+          .filter(Boolean)
+      )
+    )
 
+    const thumbMap: Record<string, string> = {}
+    if (postIds.length > 0) {
+      const { data: postRows } = await supabaseAdmin
+        .from("posts")
+        .select("id, image_url, r2_url")
+        .in("id", postIds)
+
+      ;(postRows || []).forEach((p: any) => {
+        const url = [p.image_url, p.r2_url].find(
+          (u: any) => typeof u === "string" && /^https?:\/\//i.test(u.trim())
+        )
+        if (url) thumbMap[String(p.id)] = url.trim()
+      })
+    }
     const result = dedupedNotifications.map((n: any) => {
       const actor = profiles.find((p: any) => p.id === n.actor_id)
       const actorUsername = actor?.username || "ChitPix User"
