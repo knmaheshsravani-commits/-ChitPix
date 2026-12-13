@@ -759,8 +759,8 @@ export default function StoryViewer({
 
         {/* CAPTION */}
 
-        <div className="absolute top-[30%] left-3 bg-black/60 rounded-full px-3 py-1 text-xs pointer-events-none">
-          {currentStory.caption || "ChitPix Story"}
+                <div className={`absolute top-[30%] left-3 bg-black/60 rounded-full px-3 py-1 text-xs pointer-events-none ${currentStory.caption ? "" : "hidden"}`}>
+          {currentStory.caption || ""}
         </div>
 
         {/* STORY LIKE BUTTON */}
@@ -769,8 +769,9 @@ export default function StoryViewer({
           type="button"
           onClick={toggleLike}
           disabled={!!likeBusy[storyId]}
-          className={`absolute right-4 bottom-36 z-[60] rounded-full px-4 py-3 text-xl ${
-            liked[storyId] ? "bg-pink-600" : "bg-black/60"
+                    className={`absolute right-4 bottom-36 z-[60] rounded-full px-4 py-3 text-xl ${
+            isOwnStory ? "hidden" : liked[storyId] ? "bg-pink-600" : "bg-black/60"
+          }`}
           }`}
           aria-label="Like story"
         >
@@ -811,35 +812,47 @@ export default function StoryViewer({
 
       <div className="absolute bottom-0 left-0 right-0 z-[100] p-3 pb-6 bg-gradient-to-t from-black/90 to-transparent">
 
-        <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
 
-          <input
-            value={reply}
-            onChange={(e: any) => setReply(e.target.value)}
-            placeholder={`Reply to ${owner || "user"}...`}
-            className="min-w-0 flex-1 bg-white/10 border border-white/30 rounded-full px-4 py-3 text-sm text-white placeholder:text-white/60 outline-none"
-            onFocus={() => setPaused(true)}
-            onKeyDown={(e: any) => {
-              if (e.key === "Enter") sendReply()
-            }}
-          />
+          {isOwnStory ? (
+            <button
+              type="button"
+              onClick={() => setShowSeenList(true)}
+              className="flex-1 rounded-full border border-white/30 bg-white/10 px-4 py-3 text-sm font-bold text-white"
+            >
+              👁️ Viewers ({displayedViews})
+            </button>
+          ) : (
+            <>
+              <input
+                value={reply}
+                onChange={(e: any) => setReply(e.target.value)}
+                placeholder={`Reply to ${owner || "user"}...`}
+                className="min-w-0 flex-1 bg-white/10 border border-white/30 rounded-full px-4 py-3 text-sm text-white placeholder:text-white/60 outline-none"
+                onFocus={() => setPaused(true)}
+                onKeyDown={(e: any) => {
+                  if (e.key === "Enter") sendReply()
+                }}
+              />
 
-          <button
-            type="button"
-            onClick={sendReply}
-            className="rounded-full bg-blue-600 px-4 py-3 text-sm font-bold"
-          >
-            Send
-          </button>
+              <button
+                type="button"
+                onClick={sendReply}
+                className="rounded-full bg-blue-600 px-4 py-3 text-sm font-bold"
+              >
+                Send
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setShowSeenList(true)}
-            className="text-xs"
-            aria-label="Views"
-          >
-            👁️ {displayedViews}
-          </button>
+              <button
+                type="button"
+                onClick={() => setShowSeenList(true)}
+                className="text-xs"
+                aria-label="Views"
+              >
+                👁️ {displayedViews}
+              </button>
+            </>
+          )}
 
         </div>
 
@@ -885,7 +898,7 @@ export default function StoryViewer({
       {/* MORE OPTIONS */}
 
       {showMore && (
-        <div className="absolute inset-0 z-40 bg-black/70 flex items-end">
+                <div className="fixed inset-0 z-[150] bg-black/70 flex items-end">
 
           <div className="w-full bg-white text-black rounded-t-2xl p-5 space-y-3">
 
@@ -924,7 +937,7 @@ export default function StoryViewer({
       {/* STORY VIEWS */}
 
       {showSeenList && (
-        <div className="absolute inset-0 z-40 bg-black/60 flex items-end">
+                <div className="fixed inset-0 z-[150] bg-black/60 flex items-end">
 
           <div className="w-full bg-white text-black rounded-t-2xl p-5">
 
