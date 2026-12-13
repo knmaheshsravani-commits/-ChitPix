@@ -26,7 +26,16 @@ interface NotificationsModalProps {
   onClose: () => void
   onUnreadCountChange?: (count: number) => void
 }
-
+function timeAgo(iso: string) {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+  if (mins < 1) return "Just now"
+  if (mins < 60) return `${mins}m`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h`
+  const days = Math.floor(hrs / 24)
+  if (days < 7) return `${days}d`
+  return `${Math.floor(days / 7)}w`
+}
 export function NotificationsModal({
   isOpen,
   onClose,
@@ -218,12 +227,6 @@ export function NotificationsModal({
                       alt={actorName}
                       className="w-12 h-12 rounded-full object-cover border border-zinc-200"
                     />
-                    <img
-                      src={item.badge_logo || "/icon-192.png"}
-                      alt="ChitPix badge"
-                      className="w-4 h-4 rounded-full object-cover ring-2 ring-white absolute -bottom-0.5 -right-0.5 bg-white"
-                    />
-                  </div>
 
                   {/* Action Text & Timestamp */}
                   <div className="flex-1 min-w-0 text-left">
@@ -232,7 +235,7 @@ export function NotificationsModal({
                       <span className="text-zinc-700">{actionText}</span>
                     </p>
                     <p className="text-[11px] text-zinc-400 mt-1">
-                      {new Date(item.created_at).toLocaleString()}
+                    {timeAgo(item.created_at)}
                     </p>
                   </div>
 
