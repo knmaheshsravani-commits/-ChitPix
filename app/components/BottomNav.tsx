@@ -1,5 +1,4 @@
 "use client"
-
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { supabase } from "../../lib/supabase"
