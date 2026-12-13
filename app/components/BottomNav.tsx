@@ -9,6 +9,8 @@ export default function BottomNav({
   activeTab,
   setActiveTab,
   avatar = "",
+  onCreate,
+  dmUnread = 0,
 }: any) {
   const pathname = usePathname()
   const router = useRouter()
@@ -189,18 +191,31 @@ useEffect(() => {
             <path d="m16.5 16.5 4 4" />
           </svg>
         </button>
-
+               {/* CREATE */}
+        <button
+          type="button"
+          onClick={() => onCreate?.()}
+          aria-label="Create"
+          className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-indigo-500 text-2xl font-light text-white shadow-lg shadow-blue-500/30 active:scale-95"
+        >
+          +
+        </button>
         {/* 3. DM */}
         <button
           type="button"
           onClick={() => goTo("/messages", "dm")}
-          className={buttonClass(isDM)}
+                    className={`${buttonClass(isDM)} relative`}
           aria-label="Messages"
         >
           <svg width="25" height="25" viewBox="0 0 24 24" {...stroke}>
             <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z" />
             <path d="M8 12h.01M12 12h.01M16 12h.01" />
           </svg>
+                    {dmUnread > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              {dmUnread > 9 ? "9+" : dmUnread}
+            </span>
+          )}
         </button>
 
         {/* 4. REELS */}
