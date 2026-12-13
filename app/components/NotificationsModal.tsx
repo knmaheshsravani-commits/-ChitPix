@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
-
+import AvatarRing from "./AvatarRing"
+import { useStoryRingUsers } from "../lib/storyRing"
 export interface NotificationItem {
   id: string
   recipient_id: string
