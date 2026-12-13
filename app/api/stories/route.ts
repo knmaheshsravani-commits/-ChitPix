@@ -330,9 +330,18 @@ export async function POST(req: Request) {
   }
 }
 
-// DELETE STORY
+// DELETE STORY (OWNER ONLY)
 export async function DELETE(req: Request) {
   try {
+    const user = await getAuthenticatedUser()
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please login first" },
+        { status: 401 }
+      )
+    }
+
     const { searchParams } = new URL(req.url)
     const id = searchParams.get("id")
 
@@ -343,24 +352,28 @@ export async function DELETE(req: Request) {
       )
     }
 
-    let stories = await readStories()
-
-    const exists = stories.some(
-      (story: any) => String(story.id) === String(id)
+    const stories = await readStories()
+    const target = stories.find(
+      (s: any) => String(s.id) === String(id)
     )
 
-    if (!exists) {
+    if (!target) {
       return NextResponse.json(
         { error: "Story not found" },
         { status: 404 }
       )
     }
 
-    stories = stories.filter(
-      (story: any) => String(story.id) !== String(id)
-    )
+    if (target.user_id !== user.id) {
+      return NextResponse.json(
+        { error: "Not allowed" },
+        { status: 403 }
+      )
+    }
 
-    await saveStories(stories)
+    await saveStories(
+      stories.filter((s: any) => String(s.id) !== String(id))
+    )
 
     return NextResponse.json({
       success: true,
@@ -374,5 +387,4 @@ export async function DELETE(req: Request) {
       { status: 500 }
     )
   }
-        }
-      
+}
