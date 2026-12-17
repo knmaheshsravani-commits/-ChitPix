@@ -324,8 +324,6 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
         allowed.has(String(u.user_id))
       )
 
-      setStories(visible)
-      setStories(users)
     } catch (error) {
       console.error("Stories load error:", error)
     } finally {
