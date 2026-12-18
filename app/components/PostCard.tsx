@@ -906,7 +906,7 @@ export default function PostCard({
         {/* ACTIONS */}
         <div className="flex items-center gap-4 px-3 pb-1 pt-2.5">
           <button type="button" onClick={handleLike} disabled={busy} aria-label="Like post">
-            <ChitIcon name="heart" size={24} active={liked} />
+            <ChitIcon name="heart" size={28} active={liked} />
           </button>
 
           <button
@@ -918,11 +918,11 @@ export default function PostCard({
             className="text-[#262626]"
             aria-label="Comments"
           >
-            <ChitIcon name="comment" size={24} />
+            <ChitIcon name="comment" size={28} />
           </button>
 
           <button type="button" onClick={handleShare} className="text-[#262626]" aria-label="Share post">
-            <ChitIcon name="share" size={24} />
+            <ChitIcon name="share" size={28} />
           </button>
 
 
@@ -932,7 +932,7 @@ export default function PostCard({
             className="ml-auto text-[#262626]"
             aria-label="Save post"
           >
-            <ChitIcon name="bookmark" size={24} active={saved} />
+            <ChitIcon name="bookmark" size={28} active={saved} />
           </button>
         </div>
 
