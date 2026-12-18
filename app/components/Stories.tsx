@@ -307,23 +307,7 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
 
         return bLatest - aLatest
       })
-            const { data: auth } = await supabase.auth.getUser()
-      const me = auth.user?.id
-      const allowed = new Set<string>()
-      if (me) {
-        allowed.add(String(me))
-        const { data: follows } = await supabase
-          .from("user_follows")
-          .select("following_id")
-          .eq("follower_id", me)
-        ;(follows || []).forEach((f: any) =>
-          allowed.add(String(f.following_id))
-        )
-      }
-      const visible = users.filter((u: any) =>
-        allowed.has(String(u.user_id))
-      )
-
+          setStories(users)
     } catch (error) {
       console.error("Stories load error:", error)
     } finally {
