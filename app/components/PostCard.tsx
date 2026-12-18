@@ -1,208 +1,1135 @@
 "use client"
 
-import { useState } from "react"
-import CommentAZ from "./CommentAZ"
+import { useState, useEffect, useRef } from "react"
+import { useRouter } from "next/navigation"
+import { supabase } from "../../lib/supabase"
 
-export default function PostCard({ post }: { post: any }) {
-  const [isFollowing, setIsFollowing] = useState(false)
-  const [showProfile, setShowProfile] = useState(false)
-  const [showComments, setShowComments] = useState(false)
+const R2_PUBLIC =
+  process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
+  "https://pub-62904f82f9ea4d4ebf8da6283b4e5e65.r2.dev"
 
-  const postId = String(post.id ?? post.post_id ?? "")
+const WA = "916363373372"
 
-  const avatar =
-    post.avatar || "https://i.pravatar.cc/100?img=5"
+export type Post = {
+  id: string
+  user_id?: string
+  username?: string
+  avatar_url?: string | null
+  avatar?: string | null
+  full_name?: string | null
+  image_url?: string
+  r2_url?: string
+  url?: string
+  caption?: string
+  price?: string | number | null
+  created_at?: string
+  location?: string
+  post_type?: string
+}
 
-  const username = post.user || "user_kadur"
+// ---------- HELPERS ----------
+
+function fixR2Url(post: Post | string | null | undefined): string {
+  if (!post) return ""
+  if (typeof post === "string") return post.trim()
+  return String(post.image_url || post.r2_url || post.url || "").trim()
+}
+
+function fixAvatarUrl(value: any): string {
+  if (!value) return ""
+
+  let raw = ""
+
+  if (typeof value === "string") {
+    raw = value
+  } else if (typeof value === "object") {
+    raw =
+      value.avatar_url ||
+      value.avatarUrl ||
+      value.avatar ||
+      value.image_url ||
+      value.url ||
+      value.publicUrl ||
+      value.public_url ||
+      value.r2Url ||
+      value.r2_url ||
+      value.key ||
+      ""
+  }
+
+  raw = String(raw).trim()
+  if (!raw) return ""
+
+  if (/^(https?:\/\/|data:image\/|blob:)/i.test(raw)) {
+    return raw
+  }
+
+  const baseUrl = R2_PUBLIC.replace(/\/$/, "")
+  const cleanPath = raw.replace(/^\/+/, "")
+
+  if (cleanPath.startsWith("r2://")) {
+    return `${baseUrl}/${cleanPath.slice(5)}`
+  }
+
+  if (cleanPath.startsWith("avatars/") || cleanPath.startsWith("profiles/")) {
+    return `${baseUrl}/${cleanPath}`
+  }
+
+  return `${baseUrl}/avatars/${cleanPath}`
+}
+
+function getMediaType(post: Post): "video" | "image" {
+  const url = fixR2Url(post).toLowerCase().split("?")[0]
+  return /\.(mp4|webm|mov|m4v|ogg)$/.test(url) ? "video" : "image"
+}
+
+function ChitIcon({
+  name,
+  size = 24,
+  active = false,
+}: {
+  name: "heart" | "comment" | "share" | "bookmark" | "send" | "more" | "close"
+  size?: number
+  active?: boolean
+}) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    fill: "none",
+  }
+
+  switch (name) {
+    case "heart":
+      return (
+        <svg
+          {...common}
+          fill={active ? "#ED4956" : "none"}
+          stroke={active ? "#ED4956" : "currentColor"}
+        >
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+        </svg>
+      )
+
+    case "comment":
+      return (
+        <svg {...common}>
+          <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z" />
+        </svg>
+      )
+
+    case "share":
+      return (
+        <svg {...common}>
+          <path d="m22 2-7 20-4-9-9-4Z" />
+          <path d="M22 2 11 13" />
+        </svg>
+      )
+
+    case "send":
+      return (
+        <svg {...common}>
+          <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z" />
+          <path d="M8 12h.01M12 12h.01M16 12h.01" />
+        </svg>
+      )
+
+    case "bookmark":
+      return (
+        <svg {...common} fill={active ? "currentColor" : "none"}>
+          <path d="M6 3.8A1.8 1.8 0 0 1 7.8 2h8.4A1.8 1.8 0 0 1 18 3.8V22l-6-4-6 4Z" />
+        </svg>
+      )
+
+    case "more":
+      return (
+        <svg {...common}>
+          <circle cx="5" cy="12" r="1" fill="currentColor" />
+          <circle cx="12" cy="12" r="1" fill="currentColor" />
+          <circle cx="19" cy="12" r="1" fill="currentColor" />
+        </svg>
+      )
+
+    case "close":
+      return (
+        <svg {...common}>
+          <path d="m18 6-12 12M6 6l12 12" />
+        </svg>
+      )
+
+    default:
+      return null
+  }
+}
+
+function CommentAvatar({
+  src,
+  name,
+  size = 32,
+}: {
+  src?: string
+  name?: string
+  size?: number
+}) {
+  const [failed, setFailed] = useState(false)
 
   return (
-    <>
-      <div className="border-b border-neutral-200 bg-white">
-        {/* USER HEADER */}
-        <div className="px-3 py-3 flex justify-between items-center">
-          <button
-            type="button"
-            onClick={() => setShowProfile(true)}
-            className="flex items-center gap-2.5 text-left"
-          >
-            <img
-              src={avatar}
-              alt={username}
-              className="w-10 h-10 rounded-full object-cover"
-            />
-
-            <div>
-              <div className="text-sm font-bold flex items-center gap-1">
-                {username}
-                {post.verified && (
-                  <span className="text-blue-500">✓</span>
-                )}
-              </div>
-
-              <div className="text-xs text-neutral-500 mt-1">
-                {post.location || "Kadur • Original audio"}
-              </div>
-            </div>
-          </button>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setIsFollowing(!isFollowing)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold border ${
-                isFollowing
-                  ? "border-neutral-300 text-neutral-600"
-                  : "border-black text-black"
-              }`}
-            >
-              {isFollowing ? "Following" : "Follow"}
-            </button>
-
-            <button
-              type="button"
-              aria-label="Post options"
-              className="text-xl px-1"
-              onClick={() => setShowProfile(true)}
-            >
-              ⋯
-            </button>
-          </div>
-        </div>
-
-        {/* POST IMAGE */}
-        <div className="w-full bg-neutral-100">
-          <img
-            src={
-              post.imageUrl ||
-              post.url ||
-              "https://picsum.photos/500/600"
-            }
-            alt="Post"
-            className="w-full aspect-[4/5] object-cover"
-          />
-        </div>
-
-        {/* POST ACTIONS */}
-        <div className="px-4 pt-3 flex items-center justify-between">
-          <div className="flex items-center gap-5">
-            <button
-              type="button"
-              aria-label="Like post"
-              className="text-3xl leading-none"
-            >
-              ♡
-            </button>
-
-            <button
-              type="button"
-              aria-label="Open comments"
-              onClick={() => setShowComments(true)}
-              className="text-3xl leading-none"
-            >
-              ♧
-            </button>
-
-            <button
-              type="button"
-              aria-label="Share post"
-              className="text-2xl"
-              onClick={() => {
-                if (navigator.share) {
-                  navigator.share({
-                    title: username,
-                    url: window.location.origin,
-                  }).catch(() => {})
-                }
-              }}
-            >
-              ↗
-            </button>
-          </div>
-
-          <button
-            type="button"
-            aria-label="Save post"
-            className="text-2xl"
-          >
-            ♧
-          </button>
-        </div>
-
-        {/* CAPTION AND COMMENTS LINK */}
-        <div className="px-4 pt-2 pb-4">
-          {post.likes_count > 0 && (
-            <div className="text-sm font-bold mb-2">
-              {post.likes_count} likes
-            </div>
-          )}
-
-          <div className="text-sm">
-            <b className="mr-2">{username}</b>
-            {post.caption || ""}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowComments(true)}
-            className="text-sm text-neutral-500 mt-2"
-          >
-            View comments
-          </button>
-        </div>
-      </div>
-
-      {/* COMMENTS MODAL */}
-      {showComments && (
-        <CommentAZ
-          postId={postId}
-          isOpen={showComments}
-          onClose={() => setShowComments(false)}
+    <div
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEFEF] text-xs font-bold text-[#8E8E8E]"
+      style={{ width: size, height: size }}
+    >
+      {(name || "U").charAt(0).toUpperCase()}
+      {src && !failed && (
+        <img
+          src={src}
+          alt=""
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
         />
       )}
+    </div>
+  )
+}
 
-      {/* PROFILE MODAL */}
-      {showProfile && (
-        <div
-          className="fixed inset-0 z-[200] bg-black/50 flex items-center justify-center p-4"
-          onClick={() => setShowProfile(false)}
-        >
-          <div
-            className="bg-white w-full max-w-[420px] rounded-2xl p-5"
-            onClick={(e) => e.stopPropagation()}
+// ---------- POST CARD (LOGIC) ----------
+
+export default function PostCard({
+  post,
+  index,
+  currentUserId,
+  currentUserName,
+  onRefresh,
+}: {
+  post: Post
+  index?: number
+  currentUserId: string | null
+  currentUserName: string
+  onRefresh: () => void
+}) {
+  const router = useRouter()
+
+  const [liked, setLiked] = useState(false)
+  const [shareCount, setShareCount] = useState(0)
+  const [saved, setSaved] = useState(false)
+  const [followed, setFollowed] = useState(false)
+  const [likes, setLikes] = useState(0)
+  const [commentCount, setCommentCount] = useState(0)
+  const [comments, setComments] = useState<any[]>([])
+  const [commentText, setCommentText] = useState("")
+  const [showComments, setShowComments] = useState(false)
+
+  const [commentLikeCounts, setCommentLikeCounts] = useState<Record<string, number>>({})
+  const [likedComments, setLikedComments] = useState<Record<string, boolean>>({})
+
+  const [replyingTo, setReplyingTo] = useState<any | null>(null)
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
+  const [showMore, setShowMore] = useState(false)
+
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState("")
+
+  const [avatarFailed, setAvatarFailed] = useState(false)
+
+  const mediaUrl = fixR2Url(post)
+  const mediaType = getMediaType(post)
+  const avatarUrl = fixAvatarUrl(post.avatar_url || post.avatar)
+
+  useEffect(() => {
+    setAvatarFailed(false)
+  }, [avatarUrl, post.username])
+
+  const isOwner = !!currentUserId && currentUserId === post.user_id
+
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+
+  // Video sirf visible hone par play
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          video.play().catch(() => {})
+        } else {
+          video.pause()
+        }
+      },
+      { threshold: [0, 0.6] }
+    )
+
+    observer.observe(video)
+
+    return () => {
+      observer.disconnect()
+      video.pause()
+    }
+  }, [mediaUrl])
+
+  // Likes, comments, shares, saved, follow status load
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadPostActions() {
+      const { count, error: countError } = await supabase
+        .from("post_likes")
+        .select("id", { count: "exact", head: true })
+        .eq("post_id", post.id)
+
+      if (!cancelled && !countError) setLikes(count || 0)
+
+      const { count: cmtCount, error: cmtError } = await supabase
+        .from("post_comments")
+        .select("id", { count: "exact", head: true })
+        .eq("post_id", post.id)
+
+      if (!cancelled && !cmtError) setCommentCount(cmtCount || 0)
+
+      const { count: shares, error: sharesError } = await supabase
+        .from("post_shares")
+        .select("id", { count: "exact", head: true })
+        .eq("post_id", post.id)
+
+      if (!cancelled && !sharesError) setShareCount(shares || 0)
+
+      if (!currentUserId) {
+        setLiked(false)
+        setSaved(false)
+        setFollowed(false)
+        return
+      }
+
+      const [likeResult, saveResult, followResult] = await Promise.all([
+        supabase
+          .from("post_likes")
+          .select("id")
+          .eq("post_id", post.id)
+          .eq("user_id", currentUserId)
+          .maybeSingle(),
+
+        supabase
+          .from("saved_posts")
+          .select("id")
+          .eq("post_id", post.id)
+          .eq("user_id", currentUserId)
+          .maybeSingle(),
+
+        post.user_id
+          ? supabase
+              .from("user_follows")
+              .select("id")
+              .eq("follower_id", currentUserId)
+              .eq("following_id", post.user_id)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ])
+
+      if (cancelled) return
+
+      if (!likeResult.error) setLiked(!!likeResult.data)
+      if (!saveResult.error) setSaved(!!saveResult.data)
+      if (!followResult.error) setFollowed(!!followResult.data)
+    }
+
+    loadPostActions()
+
+    return () => {
+      cancelled = true
+    }
+  }, [currentUserId, post.id, post.user_id])
+
+  // LIKE
+  const handleLike = async () => {
+    if (!currentUserId) {
+      setMessage("Like cheyadaniki login avvali")
+      return
+    }
+    if (busy) return
+
+    setBusy(true)
+    setMessage("")
+
+    try {
+      if (!liked) {
+        const { error } = await supabase
+          .from("post_likes")
+          .insert({ post_id: post.id, user_id: currentUserId })
+
+        if (error && error.code !== "23505") throw error
+
+        if (!error) setLikes(value => value + 1)
+        setLiked(true)
+      } else {
+        const { error } = await supabase
+          .from("post_likes")
+          .delete()
+          .eq("post_id", post.id)
+          .eq("user_id", currentUserId)
+
+        if (error) throw error
+
+        setLiked(false)
+        setLikes(value => Math.max(0, value - 1))
+      }
+    } catch (error: any) {
+      setMessage(error.message || "Like update failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // SAVE
+  const handleSave = async () => {
+    if (!currentUserId) {
+      setMessage("Save cheyadaniki login avvali")
+      return
+    }
+    if (busy) return
+
+    setBusy(true)
+    setMessage("")
+
+    try {
+      if (!saved) {
+        const { error } = await supabase
+          .from("saved_posts")
+          .insert({ post_id: post.id, user_id: currentUserId })
+
+        if (error && error.code !== "23505") throw error
+
+        setSaved(true)
+      } else {
+        const { error } = await supabase
+          .from("saved_posts")
+          .delete()
+          .eq("post_id", post.id)
+          .eq("user_id", currentUserId)
+
+        if (error) throw error
+
+        setSaved(false)
+      }
+    } catch (error: any) {
+      setMessage(error.message || "Save update failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // FOLLOW
+  const handleFollow = async () => {
+    if (!currentUserId) {
+      setMessage("Follow cheyadaniki login avvali")
+      return
+    }
+    if (!post.user_id || currentUserId === post.user_id) {
+      setMessage("Mee own profile ni follow cheyyaleru")
+      return
+    }
+    if (busy) return
+
+    setBusy(true)
+    setMessage("")
+
+    try {
+      if (!followed) {
+        const { error } = await supabase
+          .from("user_follows")
+          .insert({ follower_id: currentUserId, following_id: post.user_id })
+
+        if (error && error.code !== "23505") throw error
+
+        setFollowed(true)
+      } else {
+        const { error } = await supabase
+          .from("user_follows")
+          .delete()
+          .eq("follower_id", currentUserId)
+          .eq("following_id", post.user_id)
+
+        if (error) throw error
+
+        setFollowed(false)
+      }
+    } catch (error: any) {
+      setMessage(error.message || "Follow update failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // COMMENT OR REPLY
+  const handleComment = async () => {
+    const text = commentText.trim()
+
+    if (!text) {
+      setMessage("Comment type cheyyi bro")
+      return
+    }
+    if (!currentUserId) {
+      setMessage("Comment cheyadaniki login avvali")
+      return
+    }
+    if (busy) return
+
+    setBusy(true)
+    setMessage("")
+
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser()
+
+      if (authError || !user) throw new Error("Malli login avvali")
+
+      const username =
+        user.user_metadata?.username ||
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "ChitPix User"
+
+      const { data, error } = await supabase
+        .from("post_comments")
+        .insert({
+          post_id: post.id,
+          user_id: user.id,
+          username,
+          content: text,
+          parent_id: replyingTo?.id || null,
+        })
+        .select("id, post_id, user_id, username, content, created_at, parent_id")
+        .single()
+
+      if (error) throw error
+
+      setComments(previous => [
+        ...previous,
+        {
+          ...data,
+          avatar: previous.find((c: any) => c.user_id === user.id)?.avatar || "",
+        },
+      ])
+      setCommentCount(previous => previous + 1)
+      setCommentText("")
+      setReplyingTo(null)
+      setShowEmojiPicker(false)
+
+      setMessage(
+        data.parent_id ? "Reply posted successfully" : "Comment posted successfully"
+      )
+    } catch (error: any) {
+      setMessage(error.message || "Comment save avvaledu")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // COMMENTS + COMMENT LIKES LOAD
+  const loadComments = async () => {
+    setShowComments(true)
+    setMessage("")
+
+    const { data, error } = await supabase
+      .from("post_comments")
+      .select("id, post_id, user_id, username, content, created_at, parent_id")
+      .eq("post_id", post.id)
+      .order("created_at", { ascending: true })
+
+    if (error) {
+      setMessage(error.message || "Comments load avvaledu")
+      return
+    }
+
+    const rows = data || []
+
+    const userIds = Array.from(new Set(rows.map((r: any) => r.user_id).filter(Boolean)))
+    const avatarMap: Record<string, string> = {}
+
+    if (userIds.length > 0) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id, avatar_url")
+        .in("id", userIds)
+
+      ;(profs || []).forEach((p: any) => {
+        if (p.avatar_url) avatarMap[p.id] = fixAvatarUrl(p.avatar_url)
+      })
+    }
+
+    setCommentCount(rows.length)
+    setComments(rows.map((r: any) => ({ ...r, avatar: avatarMap[r.user_id] || "" })))
+
+    if (rows.length === 0) {
+      setCommentLikeCounts({})
+      setLikedComments({})
+      return
+    }
+
+    const commentIds = rows.map((item: any) => item.id)
+
+    const { data: likeRows, error: likesError } = await supabase
+      .from("comment_likes")
+      .select("comment_id, user_id")
+      .in("comment_id", commentIds)
+
+    if (likesError) {
+      setMessage(likesError.message || "Comment likes load avvaledu")
+      return
+    }
+
+    const counts: Record<string, number> = {}
+    const mine: Record<string, boolean> = {}
+
+    ;(likeRows || []).forEach((like: any) => {
+      counts[like.comment_id] = (counts[like.comment_id] || 0) + 1
+      if (currentUserId && like.user_id === currentUserId) {
+        mine[like.comment_id] = true
+      }
+    })
+
+    setCommentLikeCounts(counts)
+    setLikedComments(mine)
+  }
+
+  // COMMENT LIKE / UNLIKE
+  const handleCommentLike = async (comment: any) => {
+    if (!currentUserId) {
+      setMessage("Comment like cheyadaniki login avvali")
+      return
+    }
+    if (busy) return
+
+    setBusy(true)
+    setMessage("")
+
+    try {
+      if (likedComments[comment.id]) {
+        const { error } = await supabase
+          .from("comment_likes")
+          .delete()
+          .eq("comment_id", comment.id)
+          .eq("user_id", currentUserId)
+
+        if (error) throw error
+
+        setLikedComments(previous => ({ ...previous, [comment.id]: false }))
+        setCommentLikeCounts(previous => ({
+          ...previous,
+          [comment.id]: Math.max(0, (previous[comment.id] || 0) - 1),
+        }))
+      } else {
+        const { error } = await supabase
+          .from("comment_likes")
+          .insert({
+            comment_id: comment.id,
+            user_id: currentUserId,
+            username: currentUserName || "ChitPix User",
+          })
+
+        if (error && error.code !== "23505") throw error
+
+        setLikedComments(previous => ({ ...previous, [comment.id]: true }))
+
+        if (!error) {
+          setCommentLikeCounts(previous => ({
+            ...previous,
+            [comment.id]: (previous[comment.id] || 0) + 1,
+          }))
+        }
+      }
+    } catch (error: any) {
+      setMessage(error.message || "Comment like update failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // SHARE
+  const handleShare = async () => {
+    const link = `${window.location.origin}/post/${post.id}`
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "ChitPix",
+          text: post.caption || "Check out this post on ChitPix!",
+          url: link,
+        })
+      } else {
+        await navigator.clipboard.writeText(link)
+        setMessage("Post link copied!")
+      }
+
+      if (currentUserId) {
+        const { error } = await supabase
+          .from("post_shares")
+          .insert({ post_id: post.id, user_id: currentUserId })
+
+        if (error) {
+          console.error("Share count save failed:", error)
+        } else {
+          setShareCount(value => value + 1)
+        }
+      }
+    } catch {
+      // share cancel chesthe ignore
+    }
+  }
+
+  const handleCopyLink = async () => {
+    try {
+      const link = `${window.location.origin}/post/${post.id}`
+      await navigator.clipboard.writeText(link)
+      setShowMore(false)
+      setMessage("Link copied successfully!")
+    } catch {
+      setMessage("Link copy failed")
+    }
+  }
+
+  const handleDM = () => {
+    const text = `Hi! Check this post on ChitPix: ${post.caption || ""} ${window.location.origin}/post/${post.id}`
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, "_blank")
+  }
+
+  // REPORT (other users' posts)
+  const handleReport = async () => {
+    if (!currentUserId) {
+      setMessage("Please login to report this post")
+      return
+    }
+
+    const reason = window.prompt("Why are you reporting this post?")
+    if (!reason?.trim()) return
+
+    setBusy(true)
+
+    const { error } = await supabase.from("post_reports").insert({
+      post_id: post.id,
+      reporter_id: currentUserId,
+      reason: reason.trim(),
+    })
+
+    setBusy(false)
+
+    if (error) {
+      setMessage(error.message)
+    } else {
+      setShowMore(false)
+      setMessage("Report submitted. Thank you!")
+    }
+  }
+
+  // DELETE (own post)
+  const handleDelete = async () => {
+    if (!currentUserId || currentUserId !== post.user_id) {
+      setMessage("Mee post matrame delete cheyyagalaru")
+      return
+    }
+
+    const confirmed = window.confirm("Ee post ni delete cheyyala?")
+    if (!confirmed) return
+
+    setShowMore(false)
+    setBusy(true)
+    setMessage("")
+
+    try {
+      const { data, error } = await supabase
+        .from("posts")
+        .delete()
+        .eq("id", post.id)
+        .eq("user_id", currentUserId)
+        .select("id")
+
+      if (error) throw error
+
+      if (!data || data.length === 0) {
+        throw new Error("Post delete avvaledu, permission ledu")
+      }
+
+      onRefresh()
+    } catch (error: any) {
+      setMessage(error.message || "Post delete failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleProfile = () => {
+    if (!post.username) return
+    router.push(`/profile/${encodeURIComponent(post.username)}`)
+    }
+    return (
+    <>
+      <article className="border-b border-[#EFEFEF] bg-white">
+        {/* HEADER */}
+        <div className="flex items-center gap-3 px-3 py-2.5">
+          <button
+            type="button"
+            onClick={handleProfile}
+            className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[#EFEFEF]"
+            aria-label="Open profile"
           >
-            <div className="flex justify-between items-center">
-              <b>Profile</b>
-              <button
-                type="button"
-                onClick={() => setShowProfile(false)}
-                className="text-2xl"
-              >
-                ×
-              </button>
-            </div>
+            {avatarUrl && !avatarFailed ? (
+              <img
+                src={avatarUrl}
+                alt={`${post.username || "User"} profile`}
+                className="h-full w-full object-cover"
+                loading="eager"
+                onError={() => setAvatarFailed(true)}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-xs font-bold text-[#8E8E8E]">
+                {(post.username || "U").charAt(0).toUpperCase()}
+              </div>
+            )}
+          </button>
 
-            <img
-              src={avatar}
-              alt={username}
-              className="w-24 h-24 rounded-full object-cover mx-auto mt-5"
-            />
+          <button type="button" onClick={handleProfile} className="min-w-0 flex-1 text-left">
+            <p className="truncate text-[13px] font-semibold text-[#262626]">
+              {post.username || "ChitPix User"}
+            </p>
+            {post.location && (
+              <p className="truncate text-[11px] text-[#8E8E8E]">{post.location}</p>
+            )}
+          </button>
 
-            <div className="text-center font-bold mt-3">
-              {username}
-            </div>
-
+          {!isOwner && (
             <button
               type="button"
-              onClick={() => setIsFollowing(!isFollowing)}
-              className={`w-full mt-5 py-3 rounded-xl font-bold ${
-                isFollowing
-                  ? "bg-neutral-200 text-black"
-                  : "bg-black text-white"
+              onClick={handleFollow}
+              disabled={busy}
+              className={`text-[13px] font-semibold disabled:opacity-50 ${
+                followed ? "text-[#262626]" : "text-[#0095F6]"
               }`}
             >
-              {isFollowing ? "Following" : "Follow"}
+              {followed ? "Following" : "Follow"}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowMore(!showMore)}
+            className="p-1 text-[#262626]"
+            aria-label="More options"
+          >
+            <ChitIcon name="more" size={20} />
+          </button>
+        </div>
+
+        {/* 3-DOT MENU */}
+        {showMore && (
+          <div className="mx-3 mb-2 rounded-2xl border border-[#EFEFEF] bg-white p-2 shadow-lg">
+            <button
+              type="button"
+              onClick={handleProfile}
+              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#262626] hover:bg-[#FAFAFA]"
+            >
+              View profile
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#262626] hover:bg-[#FAFAFA]"
+            >
+              Copy post link
+            </button>
+            {isOwner ? (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={busy}
+                className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+              >
+                Delete post
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleReport}
+                className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+              >
+                Report post
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowMore(false)}
+              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#8E8E8E] hover:bg-[#FAFAFA]"
+            >
+              Cancel
             </button>
           </div>
+        )}
+
+        {/* MEDIA */}
+        {mediaUrl && (
+          <div
+            className={`relative w-full overflow-hidden ${
+              mediaType === "video" ? "bg-black" : "bg-[#FAFAFA]"
+            }`}
+          >
+            {mediaType === "video" ? (
+              <video
+                ref={videoRef}
+                src={mediaUrl}
+                controls
+                playsInline
+                muted
+                loop
+                preload="metadata"
+                className="max-h-[620px] w-full object-contain"
+              />
+            ) : (
+              <img
+                src={mediaUrl}
+                alt={post.caption || "ChitPix post"}
+                loading={index !== undefined && index > 2 ? "lazy" : "eager"}
+                className="max-h-[620px] w-full object-contain"
+              />
+            )}
+
+            {post.price !== null &&
+              post.price !== undefined &&
+              String(post.price).trim() !== "" && (
+                <div className="absolute bottom-3 left-3 rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white">
+                  ₹{post.price}
+                </div>
+              )}
+          </div>
+        )}
+
+        {/* ACTIONS */}
+        <div className="flex items-center gap-4 px-3 pb-1 pt-2.5">
+          <button type="button" onClick={handleLike} disabled={busy} aria-label="Like post">
+            <ChitIcon name="heart" size={24} active={liked} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowComments(true)
+              loadComments()
+            }}
+            className="text-[#262626]"
+            aria-label="Comments"
+          >
+            <ChitIcon name="comment" size={24} />
+          </button>
+
+          <button type="button" onClick={handleShare} className="text-[#262626]" aria-label="Share post">
+            <ChitIcon name="share" size={24} />
+          </button>
+
+          <button type="button" onClick={handleDM} className="text-[#262626]" aria-label="Send post">
+            <ChitIcon name="send" size={24} />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            className="ml-auto text-[#262626]"
+            aria-label="Save post"
+          >
+            <ChitIcon name="bookmark" size={24} active={saved} />
+          </button>
+        </div>
+
+        {/* DETAILS */}
+        <div className="px-3 pb-3 pt-1">
+          <p className="text-[13px] font-semibold text-[#262626]">
+            {likes.toLocaleString("en-IN")} likes
+          </p>
+
+          {post.caption && (
+            <p className="mt-1 whitespace-pre-wrap break-words text-[13px] text-[#262626]">
+              <button type="button" onClick={handleProfile} className="mr-1.5 font-semibold">
+                {post.username || "user"}
+              </button>
+              {post.caption}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowComments(true)
+              loadComments()
+            }}
+            className="mt-1 text-[13px] text-[#8E8E8E]"
+          >
+            {commentCount > 0
+              ? `View all ${commentCount.toLocaleString("en-IN")} comments`
+              : "Add a comment"}
+          </button>
+
+          {message && <p className="mt-2 text-xs font-medium text-[#0095F6]">{message}</p>}
+        </div>
+      </article>
+
+      {/* COMMENTS SHEET */}
+      {showComments && (
+        <div
+          className="fixed inset-0 z-[100000] flex items-end justify-center bg-black/50"
+          onClick={() => {
+            setShowComments(false)
+            setShowEmojiPicker(false)
+            setReplyingTo(null)
+          }}
+        >
+          <section
+            className="flex h-[82dvh] max-h-[82dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="flex shrink-0 items-center justify-between border-b border-[#EFEFEF] px-4 py-3">
+              <h3 className="text-base font-semibold text-[#262626]">Comments</h3>
+              <button
+                type="button"
+                onClick={() => setShowComments(false)}
+                className="p-1 text-[#262626]"
+                aria-label="Close comments"
+              >
+                <ChitIcon name="close" size={20} />
+              </button>
+            </header>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+              {comments.length === 0 ? (
+                <div className="flex h-full min-h-40 flex-col items-center justify-center text-center">
+                  <p className="font-semibold text-[#262626]">No comments yet</p>
+                  <p className="mt-1 text-sm text-[#8E8E8E]">Be the first to comment.</p>
+                </div>
+              ) : (
+                comments
+                  .filter((c: any) => !c.parent_id)
+                  .map((comment: any) => (
+                    <div key={comment.id} className="space-y-3">
+                      <div className="flex items-start gap-3">
+                        <CommentAvatar src={comment.avatar} name={comment.username} />
+
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-sm text-[#262626]">
+                            <span className="mr-2 font-semibold">
+                              {comment.username || "user"}
+                            </span>
+                            {comment.content}
+                          </p>
+
+                          <div className="mt-1.5 flex items-center gap-4">
+                            <button
+                              type="button"
+                              onClick={() => handleCommentLike(comment)}
+                              className={`text-xs font-semibold ${
+                                likedComments[comment.id] ? "text-[#ED4956]" : "text-[#8E8E8E]"
+                              }`}
+                            >
+                              {likedComments[comment.id] ? "Liked" : "Like"}{" "}
+                              {commentLikeCounts[comment.id] || 0}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReplyingTo(comment)
+                                setShowEmojiPicker(false)
+                              }}
+                              className="text-xs font-semibold text-[#8E8E8E]"
+                            >
+                              Reply
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {comments
+                        .filter((reply: any) => reply.parent_id === comment.id)
+                        .map((reply: any) => (
+                          <div key={reply.id} className="ml-11 flex items-start gap-2">
+                            <CommentAvatar src={reply.avatar} name={reply.username} size={28} />
+                            <p className="break-words text-sm text-[#262626]">
+                              <span className="mr-2 font-semibold">
+                                {reply.username || "user"}
+                              </span>
+                              {reply.content}
+                            </p>
+                          </div>
+                        ))}
+                    </div>
+                  ))
+              )}
+            </div>
+
+            {replyingTo && (
+              <div className="flex shrink-0 items-center justify-between border-t border-[#EFEFEF] bg-[#FAFAFA] px-4 py-2">
+                <p className="text-xs text-[#262626]">
+                  Replying to{" "}
+                  <span className="font-semibold">{replyingTo.username || "user"}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setReplyingTo(null)}
+                  className="text-xs font-semibold text-[#8E8E8E]"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+
+            {showEmojiPicker && (
+              <div className="flex shrink-0 flex-wrap gap-3 border-t border-[#EFEFEF] px-4 py-3 text-2xl">
+                {["❤️", "😂", "😍", "🔥", "👏", "🥰", "👍", "🎉"].map((emoji) => (
+                  <button
+                    type="button"
+                    key={emoji}
+                    onClick={() => {
+                      setCommentText((old) => old + emoji)
+                      setShowEmojiPicker(false)
+                    }}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                handleComment()
+              }}
+              className="flex shrink-0 items-center gap-2 border-t border-[#EFEFEF] bg-white px-3 py-3 pb-[max(12px,env(safe-area-inset-bottom))]"
+            >
+              <button
+                type="button"
+                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                className="shrink-0 p-1 text-xl"
+                aria-label="Choose emoji"
+              >
+                😊
+              </button>
+
+              <input
+                type="text"
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder={replyingTo ? "Write a reply..." : "Add a comment..."}
+                className="min-w-0 flex-1 rounded-full bg-[#F2F2F2] px-4 py-2.5 text-sm text-[#262626] outline-none"
+              />
+
+              <button
+                type="submit"
+                disabled={!commentText.trim() || busy}
+                className="shrink-0 text-sm font-semibold text-[#0095F6] disabled:opacity-40"
+              >
+                Post
+              </button>
+            </form>
+          </section>
         </div>
       )}
     </>
