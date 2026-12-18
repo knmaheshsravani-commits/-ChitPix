@@ -842,11 +842,11 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             {/* NOTIFICATIONS (BELL) */}
             <button
-              type="button"
-              onClick={openNotifications}
-              relative flex h-10 w-10 items-center justify-center text-[#262626]
-              aria-label="Notifications"
-            >
+  type="button"
+  onClick={openNotifications}
+  className="relative flex h-10 w-10 items-center justify-center text-[#262626]"
+  aria-label="Notifications"
+>
               <svg
                 width="23"
                 height="23"
@@ -868,12 +868,12 @@ export default function HomePage() {
             </button>
 
             {/* SEARCH */}
-            <button
-              type="button"
-              onClick={() => router.push("/search")}
-              flex h-10 w-10 items-center justify-center text-[#262626]
-              aria-label="Search"
-            >
+             <button
+  type="button"
+  onClick={() => router.push("/search")}
+  className="flex h-10 w-10 items-center justify-center text-[#262626]"
+  aria-label="Search"
+>
               <svg
                 width="23"
                 height="23"
