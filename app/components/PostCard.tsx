@@ -770,25 +770,27 @@ export default function PostCard({
       <article className="border-b border-[#EFEFEF] bg-white">
         {/* HEADER */}
         <div className="flex items-center gap-3 px-3 py-2.5">
-          <button
+                     <button
             type="button"
             onClick={handleProfile}
-            className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[#EFEFEF]"
+            className="h-[34px] w-[34px] shrink-0 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 p-[2px]"
             aria-label="Open profile"
           >
-            {avatarUrl && !avatarFailed ? (
-              <img
-                src={avatarUrl}
-                alt={`${post.username || "User"} profile`}
-                className="h-full w-full object-cover"
-                loading="eager"
-                onError={() => setAvatarFailed(true)}
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-xs font-bold text-[#8E8E8E]">
-                {(post.username || "U").charAt(0).toUpperCase()}
-              </div>
-            )}
+            <span className="flex h-full w-full overflow-hidden rounded-full border-2 border-white bg-[#EFEFEF]">
+              {avatarUrl && !avatarFailed ? (
+                <img
+                  src={avatarUrl}
+                  alt={`${post.username || "User"} profile`}
+                  className="h-full w-full object-cover"
+                  loading="eager"
+                  onError={() => setAvatarFailed(true)}
+                />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center text-xs font-bold text-[#8E8E8E]">
+                  {(post.username || "U").charAt(0).toUpperCase()}
+                </span>
+              )}
+            </span>
           </button>
 
           <button type="button" onClick={handleProfile} className="min-w-0 flex-1 text-left">
