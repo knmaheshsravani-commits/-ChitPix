@@ -903,28 +903,54 @@ export default function PostCard({
           </div>
         )}
 
-        {/* ACTIONS */}
-        <div className="flex items-center gap-4 px-3 pb-1 pt-2.5">
-          <button type="button" onClick={handleLike} disabled={busy} aria-label="Like post">
-            <ChitIcon name="heart" size={28} active={liked} />
-          </button>
+                {/* ACTIONS */}
+        <div className="flex items-center px-3 pb-1 pt-2.5">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={handleLike}
+              disabled={busy}
+              className="flex items-center gap-1.5"
+              aria-label="Like post"
+            >
+              <ChitIcon name="heart" size={26} active={liked} />
+              {likes > 0 && (
+                <span className="text-sm font-semibold text-[#262626]">
+                </span>
+              )}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setShowComments(true)
-              loadComments()
-            }}
-            className="text-[#262626]"
-            aria-label="Comments"
-          >
-            <ChitIcon name="comment" size={28} />
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowComments(true)
+                loadComments()
+              }}
+              className="flex items-center gap-1.5 text-[#262626]"
+              aria-label="Comments"
+            >
+              <ChitIcon name="comment" size={26} />
+              {commentCount > 0 && (
+                <span className="text-sm font-semibold text-[#262626]">
+                  {commentCount.toLocaleString("en-IN")}
+                </span>
+              )}
+            </button>
 
-          <button type="button" onClick={handleShare} className="text-[#262626]" aria-label="Share post">
-            <ChitIcon name="share" size={28} />
-          </button>
-
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex items-center gap-1.5 text-[#262626]"
+              aria-label="Share post"
+            >
+              <ChitIcon name="share" size={26} />
+              {shareCount > 0 && (
+                <span className="text-sm font-semibold text-[#262626]">
+                  {shareCount.toLocaleString("en-IN")}
+                </span>
+              )}
+            </button>
+          </div>
 
           <button
             type="button"
@@ -932,14 +958,13 @@ export default function PostCard({
             className="ml-auto text-[#262626]"
             aria-label="Save post"
           >
-            <ChitIcon name="bookmark" size={28} active={saved} />
+            <ChitIcon name="bookmark" size={26} active={saved} />
           </button>
         </div>
 
         {/* DETAILS */}
         <div className="px-3 pb-3 pt-1">
           <p className="text-[13px] font-semibold text-[#262626]">
-            {likes.toLocaleString("en-IN")} likes
           </p>
 
           {post.caption && (
