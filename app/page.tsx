@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import BottomNav from "./components/BottomNav"
 import Stories from "./components/Stories"
+import PostCard from "./components/PostCard"
 import { supabase } from "../lib/supabase"
 
 export const dynamic = "force-dynamic"
@@ -35,12 +36,10 @@ function fixR2Url(post: Post | string | null | undefined): string {
   if (!post) return ""
   if (typeof post === "string") return post.trim()
 
-  return String(
-    post.image_url || post.r2_url || post.url || ""
-  ).trim()
+  return String(post.image_url || post.r2_url || post.url || "").trim()
 }
-// PROFILE AVATAR URL FIX
 
+// PROFILE AVATAR URL FIX
 function fixAvatarUrl(value: any): string {
   if (!value) return ""
 
@@ -78,10 +77,7 @@ function fixAvatarUrl(value: any): string {
     return `${baseUrl}/${cleanPath.slice(5)}`
   }
 
-  if (
-    cleanPath.startsWith("avatars/") ||
-    cleanPath.startsWith("profiles/")
-  ) {
+  if (cleanPath.startsWith("avatars/") || cleanPath.startsWith("profiles/")) {
     return `${baseUrl}/${cleanPath}`
   }
 
@@ -90,9 +86,7 @@ function fixAvatarUrl(value: any): string {
 
 function getMediaType(post: Post): "video" | "image" {
   const url = fixR2Url(post).toLowerCase().split("?")[0]
-  return /\.(mp4|webm|mov|m4v|ogg)$/.test(url)
-    ? "video"
-    : "image"
+  return /\.(mp4|webm|mov|m4v|ogg)$/.test(url) ? "video" : "image"
 }
 
 async function uploadToR2(file: File): Promise<string> {
@@ -180,30 +174,25 @@ function ChitIcon({
         </svg>
       )
 
-    
-case "share":
-  return (
-    <svg {...common}>
-      <path d="m22 2-7 20-4-9-9-4Z" />
-      <path d="M22 2 11 13" />
-    </svg>
-  )
+    case "share":
+      return (
+        <svg {...common}>
+          <path d="m22 2-7 20-4-9-9-4Z" />
+          <path d="M22 2 11 13" />
+        </svg>
+      )
 
-case "send":
-  return (
-    <svg {...common}>
-      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z" />
-      <path d="M8 12h.01M12 12h.01M16 12h.01" />
-    </svg>
-  )
-      
+    case "send":
+      return (
+        <svg {...common}>
+          <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z" />
+          <path d="M8 12h.01M12 12h.01M16 12h.01" />
+        </svg>
+      )
 
     case "bookmark":
       return (
-        <svg
-          {...common}
-          fill={active ? "currentColor" : "none"}
-        >
+        <svg {...common} fill={active ? "currentColor" : "none"}>
           <path d="M6 3.8A1.8 1.8 0 0 1 7.8 2h8.4A1.8 1.8 0 0 1 18 3.8V22l-6-4-6 4Z" />
         </svg>
       )
@@ -245,6 +234,7 @@ case "send":
       return null
   }
 }
+
 function CommentAvatar({
   src,
   name,
@@ -273,1150 +263,6 @@ function CommentAvatar({
     </div>
   )
 }
-// PART 2 CONTINUES BELOW
-function PostCard({
-  post,
-  index,
-  currentUserId,
-  currentUserName,
-  onRefresh,
-  galleryRef,
-}: {
-  post: Post
-  index?: number
-  currentUserId: string | null
-  currentUserName: string
-  onRefresh: () => void
-  galleryRef?: React.RefObject<HTMLInputElement | null>
-}) {
-  const router = useRouter()
-
-  const [liked, setLiked] = useState(false)
-const [shareCount, setShareCount] = useState(0)
-  const [saved, setSaved] = useState(false)
-  const [followed, setFollowed] = useState(false)
-  const [likes, setLikes] = useState(0)
-  const [commentCount, setCommentCount] = useState(0)
-  const [comments, setComments] = useState<any[]>([])
-  const [commentText, setCommentText] = useState("")
-  const [showComments, setShowComments] = useState(false)
-
-  const [commentLikeCounts, setCommentLikeCounts] =
-    useState<Record<string, number>>({})
-  const [likedComments, setLikedComments] =
-    useState<Record<string, boolean>>({})
-
-  const [replyingTo, setReplyingTo] = useState<any | null>(null)
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
-  const [showShare, setShowShare] = useState(false)
-  const [showMore, setShowMore] = useState(false)
-
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState("")
-
-  const mediaUrl = fixR2Url(post)
-  const mediaType = getMediaType(post)
-  const avatarUrl = fixAvatarUrl(
-  post.avatar_url || post.avatar
-)
-
-
-const [avatarFailed, setAvatarFailed] = useState(false)
-const [avatarLoaded, setAvatarLoaded] = useState(false)
-
-useEffect(() => {
-  setAvatarFailed(false)
-  setAvatarLoaded(false)
-}, [avatarUrl, post.username])
-  
-  const isOwner =
-    !!currentUserId && currentUserId === post.user_id
-      const videoRef = useRef<HTMLVideoElement | null>(null)
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-          video.play().catch(() => {})
-        } else {
-          video.pause()
-        }
-      },
-      { threshold: [0, 0.6] }
-    )
-
-    observer.observe(video)
-
-    return () => {
-      observer.disconnect()
-      video.pause()
-    }
-  }, [mediaUrl])
-  // Load likes, saved status and follow status
-  useEffect(() => {
-    let cancelled = false
-
-    async function loadPostActions() {
-      const { count, error: countError } = await supabase
-        .from("post_likes")
-        .select("id", { count: "exact", head: true })
-        .eq("post_id", post.id)
-             if (!cancelled && !countError) {
-        setLikes(count || 0)
-             }
-            const { count: cmtCount, error: cmtError } = await supabase
-        .from("post_comments")
-        .select("id", { count: "exact", head: true })
-        .eq("post_id", post.id)
-
-      if (!cancelled && !cmtError) {
-        setCommentCount(cmtCount || 0)
-      }
-      
-const { count: shares, error: sharesError } = await supabase
-  .from("post_shares")
-  .select("id", { count: "exact", head: true })
-  .eq("post_id", post.id)
-   
-if (!cancelled && !sharesError) {
-  setShareCount(shares || 0)
-}
-      
-      if (!currentUserId) {
-        setLiked(false)
-        setSaved(false)
-        setFollowed(false)
-        return
-      }
-
-      const [likeResult, saveResult, followResult] =
-        await Promise.all([
-          supabase
-            .from("post_likes")
-            .select("id")
-            .eq("post_id", post.id)
-            .eq("user_id", currentUserId)
-            .maybeSingle(),
-
-          supabase
-            .from("saved_posts")
-            .select("id")
-            .eq("post_id", post.id)
-            .eq("user_id", currentUserId)
-            .maybeSingle(),
-
-          post.user_id
-            ? supabase
-                .from("user_follows")
-                .select("id")
-                .eq("follower_id", currentUserId)
-                .eq("following_id", post.user_id)
-                .maybeSingle()
-            : Promise.resolve({
-                data: null,
-                error: null,
-              }),
-        ])
-
-      if (cancelled) return
-
-      if (!likeResult.error) {
-        setLiked(!!likeResult.data)
-      }
-
-      if (!saveResult.error) {
-        setSaved(!!saveResult.data)
-      }
-
-      if (!followResult.error) {
-        setFollowed(!!followResult.data)
-      }
-    }
-
-    loadPostActions()
-
-    return () => {
-      cancelled = true
-    }
-  }, [currentUserId, post.id, post.user_id])
-
-  // LIKE POST
-  const handleLike = async () => {
-    if (!currentUserId) {
-      setMessage("Like cheyadaniki login avvali")
-      return
-    }
-
-    if (busy) return
-
-    setBusy(true)
-    setMessage("")
-
-    try {
-      if (!liked) {
-        const { error } = await supabase
-          .from("post_likes")
-          .insert({
-            post_id: post.id,
-            user_id: currentUserId,
-          })
-
-        if (error && error.code !== "23505") {
-          throw error
-        }
-
-        if (!error) {
-          setLikes(value => value + 1)
-        }
-
-        setLiked(true)
-      } else {
-        const { error } = await supabase
-          .from("post_likes")
-          .delete()
-          .eq("post_id", post.id)
-          .eq("user_id", currentUserId)
-
-        if (error) throw error
-
-        setLiked(false)
-        setLikes(value => Math.max(0, value - 1))
-      }
-    } catch (error: any) {
-      setMessage(error.message || "Like update failed")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  // SAVE POST
-  const handleSave = async () => {
-    if (!currentUserId) {
-      setMessage("Save cheyadaniki login avvali")
-      return
-    }
-
-    if (busy) return
-
-    setBusy(true)
-    setMessage("")
-
-    try {
-      if (!saved) {
-        const { error } = await supabase
-          .from("saved_posts")
-          .insert({
-            post_id: post.id,
-            user_id: currentUserId,
-          })
-
-        if (error && error.code !== "23505") {
-          throw error
-        }
-
-        setSaved(true)
-      } else {
-        const { error } = await supabase
-          .from("saved_posts")
-          .delete()
-          .eq("post_id", post.id)
-          .eq("user_id", currentUserId)
-
-        if (error) throw error
-
-        setSaved(false)
-      }
-    } catch (error: any) {
-      setMessage(error.message || "Save update failed")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  // FOLLOW CREATOR
-  const handleFollow = async () => {
-    if (!currentUserId) {
-      setMessage("Follow cheyadaniki login avvali")
-      return
-    }
-
-    if (!post.user_id || currentUserId === post.user_id) {
-      setMessage("Mee own profile ni follow cheyyaleru")
-      return
-    }
-
-    if (busy) return
-
-    setBusy(true)
-    setMessage("")
-
-    try {
-      if (!followed) {
-        const { error } = await supabase
-          .from("user_follows")
-          .insert({
-            follower_id: currentUserId,
-            following_id: post.user_id,
-          })
-
-        if (error && error.code !== "23505") {
-          throw error
-        }
-
-        setFollowed(true)
-      } else {
-        const { error } = await supabase
-          .from("user_follows")
-          .delete()
-          .eq("follower_id", currentUserId)
-          .eq("following_id", post.user_id)
-
-        if (error) throw error
-
-        setFollowed(false)
-      }
-    } catch (error: any) {
-      setMessage(error.message || "Follow update failed")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  // POST COMMENT OR REPLY
-  const handleComment = async () => {
-    const text = commentText.trim()
-
-    if (!text) {
-      setMessage("Comment type cheyyi bro")
-      return
-    }
-
-    if (!currentUserId) {
-      setMessage("Comment cheyadaniki login avvali")
-      return
-    }
-
-    if (busy) return
-
-    setBusy(true)
-    setMessage("")
-
-    try {
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser()
-
-      if (authError || !user) {
-        throw new Error("Malli login avvali")
-      }
-
-      const username =
-        user.user_metadata?.username ||
-        user.user_metadata?.full_name ||
-        user.email?.split("@")[0] ||
-        "ChitPix User"
-
-      const { data, error } = await supabase
-        .from("post_comments")
-        .insert({
-          post_id: post.id,
-          user_id: user.id,
-          username,
-          content: text,
-          parent_id: replyingTo?.id || null,
-        })
-        .select(
-          "id, post_id, user_id, username, content, created_at, parent_id"
-        )
-        .single()
-
-      if (error) throw error
-
-            setComments(previous => [
-        ...previous,
-        {
-          ...data,
-          avatar:
-            previous.find((c: any) => c.user_id === user.id)?.avatar || "",
-        },
-      ])
-      setCommentCount(previous => previous + 1)
-      setCommentText("")
-      setReplyingTo(null)
-      setShowEmojiPicker(false)
-
-      setMessage(
-        data.parent_id
-          ? "Reply posted successfully"
-          : "Comment posted successfully"
-      )
-    } catch (error: any) {
-      setMessage(error.message || "Comment save avvaledu")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  // LOAD COMMENTS AND COMMENT LIKES
-  const loadComments = async () => {
-    setShowComments(true)
-    setMessage("")
-
-    const { data, error } = await supabase
-      .from("post_comments")
-      .select(
-        "id, post_id, user_id, username, content, created_at, parent_id"
-      )
-      .eq("post_id", post.id)
-      .order("created_at", { ascending: true })
-
-    if (error) {
-      setMessage(error.message || "Comments load avvaledu")
-      return
-    }
-
-        const rows = data || []
-
-    const userIds = Array.from(
-      new Set(rows.map((r: any) => r.user_id).filter(Boolean))
-    )
-    const avatarMap: Record<string, string> = {}
-
-    if (userIds.length > 0) {
-      const { data: profs } = await supabase
-        .from("profiles")
-        .select("id, avatar_url")
-        .in("id", userIds)
-
-      ;(profs || []).forEach((p: any) => {
-        if (p.avatar_url) avatarMap[p.id] = fixAvatarUrl(p.avatar_url)
-      })
-    }
-
-    setCommentCount(rows.length)
-    setComments(
-      rows.map((r: any) => ({ ...r, avatar: avatarMap[r.user_id] || "" }))
-    )
-
-    if (rows.length === 0) {
-      setCommentLikeCounts({})
-      setLikedComments({})
-      return
-    }
-
-    const commentIds = rows.map((item: any) => item.id)
-
-    const { data: likeRows, error: likesError } = await supabase
-      .from("comment_likes")
-      .select("comment_id, user_id")
-      .in("comment_id", commentIds)
-
-    if (likesError) {
-      setMessage(likesError.message || "Comment likes load avvaledu")
-      return
-    }
-
-    const counts: Record<string, number> = {}
-    const mine: Record<string, boolean> = {}
-
-    ;(likeRows || []).forEach((like: any) => {
-      counts[like.comment_id] =
-        (counts[like.comment_id] || 0) + 1
-
-      if (
-        currentUserId &&
-        like.user_id === currentUserId
-      ) {
-        mine[like.comment_id] = true
-      }
-    })
-
-    setCommentLikeCounts(counts)
-    setLikedComments(mine)
-  }
-
-  // LIKE OR UNLIKE A COMMENT
-  const handleCommentLike = async (comment: any) => {
-    if (!currentUserId) {
-      setMessage("Comment like cheyadaniki login avvali")
-      return
-    }
-
-    if (busy) return
-
-    setBusy(true)
-    setMessage("")
-
-    try {
-      if (likedComments[comment.id]) {
-        const { error } = await supabase
-          .from("comment_likes")
-          .delete()
-          .eq("comment_id", comment.id)
-          .eq("user_id", currentUserId)
-
-        if (error) throw error
-
-        setLikedComments(previous => ({
-          ...previous,
-          [comment.id]: false,
-        }))
-
-        setCommentLikeCounts(previous => ({
-          ...previous,
-          [comment.id]: Math.max(
-            0,
-            (previous[comment.id] || 0) - 1
-          ),
-        }))
-      } else {
-        const { error } = await supabase
-          .from("comment_likes")
-          .insert({
-  comment_id: comment.id,
-  user_id: currentUserId,
-  username: currentUserName || "ChitPix User",
-})
-
-        if (error && error.code !== "23505") {
-          throw error
-        }
-
-        setLikedComments(previous => ({
-          ...previous,
-          [comment.id]: true,
-        }))
-
-        if (!error) {
-          setCommentLikeCounts(previous => ({
-            ...previous,
-            [comment.id]:
-              (previous[comment.id] || 0) + 1,
-          }))
-        }
-      }
-    } catch (error: any) {
-      setMessage(
-        error.message || "Comment like update failed"
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  // PART 3 CONTINUES BELOW
-          
-  // PART 3 - Post actions and UI
-
-  
-const handleShare = async () => {
-  const link = `${window.location.origin}/post/${post.id}`
-
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: "ChitPix",
-        text: post.caption || "Check out this post on ChitPix!",
-        url: link,
-      })
-    } else {
-      await navigator.clipboard.writeText(link)
-      setMessage("Post link copied!")
-    }
-
-    if (currentUserId) {
-      const { error } = await supabase
-        .from("post_shares")
-        .insert({
-          post_id: post.id,
-          user_id: currentUserId,
-        })
-
-      if (error) {
-        console.error("Share count save failed:", error)
-      } else {
-        setShareCount(value => value + 1)
-      }
-    }
-  } catch (error) {
-  }
-}
-  
-
-  const handleCopyLink = async () => {
-    try {
-      const link = `${window.location.origin}/post/${post.id}`
-      await navigator.clipboard.writeText(link)
-      setShowShare(false)
-      setMessage("Link copied successfully!")
-    } catch {
-      setMessage("Link copy failed")
-    }
-  }
-
-  const handleDM = () => {
-    const text = `Hi! Check this post on ChitPix: ${post.caption || ""} ${window.location.origin}/post/${post.id}`
-    window.open(
-      `https://wa.me/${WA}?text=${encodeURIComponent(text)}`,
-      "_blank"
-    )
-  }
-
-  const handleReport = async () => {
-    if (!currentUserId) {
-      setMessage("Please login to report this post")
-      return
-    }
-
-    const reason = window.prompt("Why are you reporting this post?")
-    if (!reason?.trim()) return
-
-    setBusy(true)
-
-    const { error } = await supabase.from("post_reports").insert({
-      post_id: post.id,
-      reporter_id: currentUserId,
-      reason: reason.trim(),
-    })
-
-    setBusy(false)
-
-    if (error) {
-      setMessage(error.message)
-    } else {
-      setShowMore(false)
-      setMessage("Report submitted. Thank you!")
-    }
-  }
-    const handleDelete = async () => {
-    if (!currentUserId || currentUserId !== post.user_id) {
-      setMessage("Mee post matrame delete cheyyagalaru")
-      return
-    }
-
-    const confirmed = window.confirm("Ee post ni delete cheyyala?")
-    if (!confirmed) return
-
-    setShowMore(false)
-    setBusy(true)
-    setMessage("")
-
-    try {
-      const { data, error } = await supabase
-        .from("posts")
-        .delete()
-        .eq("id", post.id)
-        .eq("user_id", currentUserId)
-        .select("id")
-
-      if (error) throw error
-
-      if (!data || data.length === 0) {
-        throw new Error("Post delete avvaledu, permission ledu")
-      }
-
-      onRefresh()
-    } catch (error: any) {
-      setMessage(error.message || "Post delete failed")
-    } finally {
-      setBusy(false)
-    }
-    }
-const handleProfile = () => {
-  if (!post.username) return
-
-  router.push(`/profile/${encodeURIComponent(post.username)}`)
-}
-
-
-  return (
-    <>
-      <article className="mb-5 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_5px_25px_rgba(15,23,42,0.06)]">
-        {/* POST HEADER */}
-        <div className="flex items-center gap-3 px-4 py-3">
-          <button
-            type="button"
-            onClick={handleProfile}
-            className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-fuchsia-500 via-pink-500 to-orange-400 p-[2px]"
-          >
-            <div className="h-full w-full overflow-hidden rounded-full bg-white">
-              
-{avatarUrl && !avatarFailed ? (
-  <img
-    src={avatarUrl}
-    alt={`${post.username || "User"} profile`}
-    className="h-full w-full rounded-full object-cover"
-    loading="eager"
-        onError={() => setAvatarFailed(true)}
-  />
-) : (
-  <div className="flex h-full w-full items-center justify-center text-sm font-bold text-slate-500">
-    {(post.username || "U").charAt(0).toUpperCase()}
-  </div>
-)}
-              
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleProfile}
-            className="min-w-0 flex-1 text-left"
-          >
-            <p className="truncate text-sm font-bold text-slate-900">
-              {post.username || "ChitPix User"}
-            </p>
-            <p className="truncate text-xs text-slate-500">
-              {post.location || "ChitPix"}
-            </p>
-          </button>
-
-          {!isOwner && (
-            <button
-              type="button"
-              onClick={handleFollow}
-              disabled={busy}
-              className={`rounded-full px-4 py-2 text-xs font-bold ${
-                followed
-                  ? "bg-slate-100 text-slate-700"
-                  : "bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white"
-              }`}
-            >
-              {followed ? "Following" : "Follow"}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setShowMore(!showMore)}
-            className="rounded-full p-2 text-slate-600 hover:bg-slate-100"
-            aria-label="More options"
-          >
-            <ChitIcon name="more" size={22} />
-          </button>
-        </div>
-
-        {showMore && (
-          <div className="mx-4 mb-3 rounded-2xl border border-slate-100 bg-white p-2 shadow-lg">
-            <button
-              type="button"
-              onClick={handleProfile}
-              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium hover:bg-slate-50"
-            >
-              View profile
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium hover:bg-slate-50"
-            >
-              Copy post link
-            </button>
-                        {isOwner ? (
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={busy}
-                className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
-              >
-                Delete post
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleReport}
-                className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50"
-              >
-                Report post
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowMore(false)}
-              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-500 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-          </div>
-        )}
-
-        {/* PHOTO OR VIDEO */}
-        {mediaUrl && (
-          <div className="relative w-full overflow-hidden bg-black">
-            {mediaType === "video" ? (
-              <video
-  ref={videoRef}
-  src={mediaUrl}
-  controls
-  playsInline
-  muted
-  loop
-  preload="metadata"
-  className="max-h-[620px] w-full object-contain"
-/>
-            ) : (
-              <img
-                src={mediaUrl}
-                alt={post.caption || "ChitPix post"}
-                loading={index !== undefined && index > 2 ? "lazy" : "eager"}
-                className="max-h-[620px] w-full object-contain"
-              />
-            )}
-
-            {post.price !== null &&
-              post.price !== undefined &&
-              String(post.price).trim() !== "" && (
-                <div className="absolute bottom-3 left-3 rounded-full bg-black/65 px-3 py-2 text-xs font-bold text-white backdrop-blur">
-                  ₹{post.price}
-                </div>
-              )}
-          </div>
-        )}
-
-        
-        
-        {/* ACTION BUTTONS */}
-        <div className="flex items-center gap-4 px-4 pt-4 pb-2">
-
-          {/* LIKE */}
-          <button
-            type="button"
-            onClick={handleLike}
-            disabled={busy}
-            className={`flex items-center gap-1 ${
-              liked ? "text-pink-600" : "text-slate-900"
-            }`}
-            aria-label="Like post"
-          >
-            <ChitIcon name="heart" size={26} active={liked} />
-            <span className="text-[16px] font-semibold">
-              {likes.toLocaleString("en-IN")}
-            </span>
-          </button>
-
-          {/* COMMENT */}
-          <button
-            type="button"
-            onClick={() => {
-              setShowComments(true)
-              loadComments()
-            }}
-            className="flex items-center gap-1 text-slate-900"
-            aria-label="Comments"
-          >
-            <ChitIcon name="comment" size={26} />
-            <span className="text-[16px] font-semibold">
-              {commentCount.toLocaleString("en-IN")}
-            </span>
-          </button>
-
-          {/* SHARE */}
-          <button
-            type="button"
-            onClick={handleShare}
-            className="flex items-center gap-1 text-slate-900"
-            aria-label="Share post"
-          >
-            <ChitIcon name="share" size={26} />
-            <span className="text-[16px] font-semibold">
-              {shareCount.toLocaleString("en-IN")}
-            </span>
-          </button>
-
-          {/* DM */}
-          <button
-            type="button"
-            onClick={handleDM}
-            className="text-slate-900"
-            aria-label="Send post"
-          >
-            <ChitIcon name="send" size={26} />
-          </button>
-
-          {/* SAVE */}
-          <button
-            type="button"
-            onClick={handleSave}
-            className={`ml-auto ${
-              saved ? "text-fuchsia-600" : "text-slate-900"
-            }`}
-            aria-label="Save post"
-          >
-            <ChitIcon name="bookmark" size={26} active={saved} />
-          </button>
-
-        </div>
-        
-
-        {/* POST DETAILS */}
-        <div className="px-4 pb-4 pt-3">
-          <p className="text-sm font-bold text-slate-900">
-            {likes.toLocaleString("en-IN")} likes
-          </p>
-
-          {post.caption && (
-            <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-800">
-              <button
-                type="button"
-                onClick={handleProfile}
-                className="mr-2 font-bold text-slate-900"
-              >
-                {post.username || "user"}
-              </button>
-              {post.caption}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setShowComments(true)
-              loadComments()
-            }}
-            className="mt-2 text-sm text-slate-500"
-          >
-            View all comments
-          </button>
-
-          {message && (
-            <p className="mt-2 text-xs font-medium text-fuchsia-600">
-              {message}
-            </p>
-          )}
-        </div>
-      </article>
-
-      {/* SHARE SHEET */}
-      {showShare && (
-        <div
-          className="fixed inset-0 z-[99998] flex items-end justify-center bg-black/50"
-          onClick={() => setShowShare(false)}
-        >
-          <div
-            className="w-full max-w-[480px] rounded-t-3xl bg-white p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-slate-300" />
-            <h3 className="mb-4 text-center text-lg font-bold text-slate-900">
-              Share post
-            </h3>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="mb-2 w-full rounded-2xl bg-slate-100 p-4 text-sm font-bold text-slate-800"
-            >
-              Copy link
-            </button>
-            <button
-              type="button"
-              onClick={handleDM}
-              className="w-full rounded-2xl bg-green-500 p-4 text-sm font-bold text-white"
-            >
-              Share with WhatsApp
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* COMMENTS BOTTOM SHEET */}
-      {showComments && (
-        <div
-          className="fixed inset-0 z-[100000] flex items-end justify-center bg-black/55"
-          onClick={() => {
-            setShowComments(false)
-            setShowEmojiPicker(false)
-            setReplyingTo(null)
-          }}
-        >
-          <section
-            className="flex h-[82dvh] max-h-[82dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* COMMENTS HEADER */}
-            <header className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Comments
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Join the ChitPix conversation
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowComments(false)}
-                className="rounded-full bg-slate-100 p-2 text-slate-700"
-                aria-label="Close comments"
-              >
-                <ChitIcon name="close" size={20} />
-              </button>
-            </header>
-
-            {/* SCROLLABLE COMMENTS LIST */}
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-              {comments.length === 0 ? (
-                <div className="flex h-full min-h-40 flex-col items-center justify-center text-center">
-                  <div className="mb-3 rounded-full bg-fuchsia-50 p-4 text-fuchsia-500">
-                    <ChitIcon name="comment" size={30} />
-                  </div>
-                  <p className="font-bold text-slate-800">No comments yet</p>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Be the first to comment!
-                  </p>
-                </div>
-              ) : (
-                comments.filter((c: any) => !c.parent_id).map((comment: any) => (
-                  <div key={comment.id} className="space-y-3">
-                    <div className="flex items-start gap-3">
-                      <CommentAvatar src={comment.avatar} name={comment.username} />
-
-                      <div className="min-w-0 flex-1">
-                        <p className="break-words text-sm text-slate-800">
-                          <span className="mr-2 font-bold text-slate-900">
-                            {comment.username || "user"}
-                          </span>
-                          {comment.content}
-                        </p>
-
-                        <div className="mt-2 flex items-center gap-4">
-                          <button
-                            type="button"
-                            onClick={() => handleCommentLike(comment)}
-                            className="text-xs font-semibold text-slate-500"
-                          >
-                            {likedComments[comment.id]
-  ? "Liked"
-  : "Like"}{" "}
-                            {commentLikeCounts[comment.id] || 0}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setReplyingTo(comment)
-                              setShowEmojiPicker(false)
-                            }}
-                            className="text-xs font-semibold text-slate-500"
-                          >
-                            Reply
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {comments
-                      .filter(
-                        (reply: any) => reply.parent_id === comment.id
-                      )
-                      .map((reply: any) => (
-                        <div
-                          key={reply.id}
-                          className="ml-11 flex items-start gap-2"
-                        >
-                          <CommentAvatar src={reply.avatar} name={reply.username} size={28} />
-                          <p className="break-words text-sm text-slate-700">
-                            <span className="mr-2 font-bold text-slate-900">
-                              {reply.username || "user"}
-                            </span>
-                            {reply.content}
-                          </p>
-                        </div>
-                      ))}
-                  </div>
-                ))
-              )}
-            </div>
-
-            {/* REPLY INDICATOR */}
-            {replyingTo && (
-              <div className="flex shrink-0 items-center justify-between border-t border-slate-100 bg-fuchsia-50 px-4 py-2">
-                <p className="text-xs text-slate-700">
-                  Replying to{" "}
-                  <span className="font-bold">
-                    {replyingTo.username || "user"}
-                  </span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setReplyingTo(null)}
-                  className="text-xs font-bold text-fuchsia-600"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-
-            {/* EMOJI PICKER */}
-            {showEmojiPicker && (
-              <div className="flex shrink-0 flex-wrap gap-3 border-t border-slate-100 px-4 py-3 text-2xl">
-                {["❤️", "😂", "😍", "🔥", "👏", "🥰", "👍", "🎉"].map(
-                  (emoji) => (
-                    <button
-                      type="button"
-                      key={emoji}
-                      onClick={() => {
-                        setCommentText((old) => old + emoji)
-                        setShowEmojiPicker(false)
-                      }}
-                    >
-                      {emoji}
-                    </button>
-                  )
-                )}
-              </div>
-            )}
-
-            
-{/* COMMENT INPUT - ALWAYS AT BOTTOM */}
-<form
-  onSubmit={(e) => {
-    e.preventDefault()
-    handleComment()
-  }}
-  className="sticky bottom-0 z-[100] flex min-h-[72px] w-full shrink-0 items-center gap-2 border-t border-slate-200 bg-white px-3 py-3 pb-[max(12px,env(safe-area-inset-bottom))]"
->
-  <button
-    type="button"
-    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-    className="shrink-0 rounded-full bg-slate-100 p-2 text-xl"
-    aria-label="Choose emoji"
-  >
-    😊
-  </button>
-
-  <input
-    type="text"
-    value={commentText}
-    onChange={(e) => setCommentText(e.target.value)}
-    placeholder={
-      replyingTo ? "Write a reply..." : "Add a comment..."
-    }
-    className="min-w-0 flex-1 rounded-full bg-slate-100 px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-fuchsia-300"
-  />
-
-  <button
-    type="submit"
-    disabled={!commentText.trim() || busy}
-    className="shrink-0 rounded-full bg-gradient-to-r from-fuchsia-600 to-pink-500 px-4 py-3 text-sm font-bold text-white disabled:opacity-40"
-  >
-    Post
-  </button>
-</form>
-          </section>
-        </div>
-      )}
-    </>
-  )
-
-}
-
-// PART 4 CONTINUES BELOW
-          
-// PART 4 - HOME PAGE LOGIC
-
 export default function HomePage() {
   const router = useRouter()
 
@@ -1448,11 +294,11 @@ export default function HomePage() {
   const [price, setPrice] = useState("")
 
   const fileInputRef = useRef<HTMLInputElement>(null)
-     // HIDE HEADER ON SCROLL DOWN, SHOW ON SCROLL UP
-  const [showHeader, setShowHeader] = useState(true)
-  const lastScrollY = useRef(0)
 
-    useEffect(() => {
+  // HIDE HEADER ON SCROLL DOWN, SHOW ON SCROLL UP
+  const [showHeader, setShowHeader] = useState(true)
+
+  useEffect(() => {
     const lastY = new WeakMap<object, number>()
 
     const onScroll = (e: Event) => {
@@ -1465,7 +311,7 @@ export default function HomePage() {
       } else {
         const el = target as HTMLElement
 
-        // popups, modals, horizontal rows ignore chey
+        // popups, modals, horizontal rows ignore
         if (getComputedStyle(el).position === "fixed") return
         if (el.scrollHeight <= el.clientHeight + 50) return
         if (el.clientHeight < window.innerHeight * 0.5) return
@@ -1495,6 +341,7 @@ export default function HomePage() {
     return () =>
       window.removeEventListener("scroll", onScroll, { capture: true })
   }, [])
+
   // LOGIN USER DETAILS
   useEffect(() => {
     let mounted = true
@@ -1544,8 +391,7 @@ export default function HomePage() {
       subscription.unsubscribe()
     }
   }, [])
-
-  // LOAD POSTS FROM SUPABASE
+    // LOAD POSTS FROM SUPABASE
   const loadPosts = async () => {
     setError("")
 
@@ -1561,102 +407,92 @@ export default function HomePage() {
       setLoading(false)
       return
     }
+
     const postRows = data || []
 
-
-const userIds = Array.from(
-  new Set(
-    postRows
-      .map((post: any) => post.user_id)
-      .filter(Boolean)
-  )
-)
-    
-
-
-const usernames = Array.from(
-  new Set(
-    postRows
-      .map((post: any) => post.username)
-      .filter(Boolean)
-  )
-)
-    
-
-let profiles: any[] = []
-
-if (userIds.length > 0) {
-  const { data: rows, error: profileError } = await supabase
-    .from("profiles")
-    
-.select("id, username, avatar_url")
-    .in("id", userIds)
-
-  if (profileError) {
-    console.error("Profile ID lookup error:", profileError)
-  } else {
-    profiles = rows || []
-  }
-}
-
-if (usernames.length > 0) {
-  const { data: rows, error: usernameError } = await supabase
-    .from("profiles")
-    .select("id, username, full_name, avatar_url")
-    .in("username", usernames)
-
-  if (usernameError) {
-    console.error("Profile username lookup error:", usernameError)
-  } else {
-    const existingIds = new Set(profiles.map((p: any) => p.id))
-    profiles = [
-      ...profiles,
-      ...(rows || []).filter((p: any) => !existingIds.has(p.id)),
-    ]
-  }
-}
-
-const profileById = new Map(
-  profiles.map((profile: any) => [profile.id, profile])
-)
-
-const profileByUsername = new Map(
-  profiles.map((profile: any) => [
-    String(profile.username || "").toLowerCase(),
-    profile,
-  ])
-)
-
-const formattedPosts: Post[] = postRows.map((post: any) => {
-  const profile: any =
-    profileById.get(post.user_id) ||
-    profileByUsername.get(
-      String(post.username || "").toLowerCase()
+    const userIds = Array.from(
+      new Set(
+        postRows
+          .map((post: any) => post.user_id)
+          .filter(Boolean)
+      )
     )
-  
-  
-  
-  const avatarUrl = fixAvatarUrl(
-    profile?.avatar_url ||
-    post.avatar_url ||
-    post.avatar ||
-    null
-  )
 
-  return {
-    ...post,
-    username:
-      profile?.username ||
-      post.username ||
-      profile?.full_name ||
-      "ChitPix User",
-    full_name: profile?.full_name || post.full_name || null,
-    avatar_url: avatarUrl,
-    avatar: avatarUrl,
-  }
-})
-    
-    
+    const usernames = Array.from(
+      new Set(
+        postRows
+          .map((post: any) => post.username)
+          .filter(Boolean)
+      )
+    )
+
+    let profiles: any[] = []
+
+    if (userIds.length > 0) {
+      const { data: rows, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, username, avatar_url")
+        .in("id", userIds)
+
+      if (profileError) {
+        console.error("Profile ID lookup error:", profileError)
+      } else {
+        profiles = rows || []
+      }
+    }
+
+    if (usernames.length > 0) {
+      const { data: rows, error: usernameError } = await supabase
+        .from("profiles")
+        .select("id, username, full_name, avatar_url")
+        .in("username", usernames)
+
+      if (usernameError) {
+        console.error("Profile username lookup error:", usernameError)
+      } else {
+        const existingIds = new Set(profiles.map((p: any) => p.id))
+        profiles = [
+          ...profiles,
+          ...(rows || []).filter((p: any) => !existingIds.has(p.id)),
+        ]
+      }
+    }
+
+    const profileById = new Map(
+      profiles.map((profile: any) => [profile.id, profile])
+    )
+
+    const profileByUsername = new Map(
+      profiles.map((profile: any) => [
+        String(profile.username || "").toLowerCase(),
+        profile,
+      ])
+    )
+
+    const formattedPosts: Post[] = postRows.map((post: any) => {
+      const profile: any =
+        profileById.get(post.user_id) ||
+        profileByUsername.get(String(post.username || "").toLowerCase())
+
+      const avatarUrl = fixAvatarUrl(
+        profile?.avatar_url ||
+          post.avatar_url ||
+          post.avatar ||
+          null
+      )
+
+      return {
+        ...post,
+        username:
+          profile?.username ||
+          post.username ||
+          profile?.full_name ||
+          "ChitPix User",
+        full_name: profile?.full_name || post.full_name || null,
+        avatar_url: avatarUrl,
+        avatar: avatarUrl,
+      }
+    })
 
     setPosts(formattedPosts)
     setLoading(false)
@@ -1715,11 +551,8 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
     setPrice("")
     setShowUpload(true)
   }
-
-  // SELECT PHOTO OR VIDEO
-  const handleFileSelect = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+    // SELECT PHOTO OR VIDEO
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
 
     if (!file) return
@@ -1749,10 +582,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
     setNotice("")
   }
 
-  // PART 5 CONTINUES BELOW
-    
-  // PART 5 - UPLOAD PHOTO / VIDEO TO R2
-
+  // UPLOAD PHOTO / VIDEO TO R2 AND SAVE POST
   const handleUpload = async (event?: React.FormEvent<HTMLFormElement>) => {
     event?.preventDefault()
 
@@ -1787,9 +617,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
       const presignData = await presignResponse.json()
 
       if (!presignResponse.ok) {
-        throw new Error(
-          presignData?.error || "R2 upload permission failed"
-        )
+        throw new Error(presignData?.error || "R2 upload permission failed")
       }
 
       const uploadUrl = presignData.uploadUrl || presignData.url
@@ -1874,8 +702,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
       setUploading(false)
     }
   }
-
-  // MIXED FEED FILTERING
+    // FEED FILTERING (SEARCH + TAB)
   const filteredPosts = posts.filter((post) => {
     const searchText = search.trim().toLowerCase()
 
@@ -1984,20 +811,16 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
   const unreadCount = notifications.filter(
     (item: any) => !item.read && !item.is_read
   ).length
-
-  // PART 6 CONTINUES BELOW
-    
-  // PART 6 - MAIN HOME UI
-
-  return (
-        <main className="min-h-screen bg-white pb-24 text-[#262626]">
+    return (
+    <main className="min-h-screen bg-white pb-24 text-[#262626]">
       {/* TOP HEADER */}
       <header
-  className={`sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl transition-transform duration-300 ${
-    showHeader ? "translate-y-0" : "-translate-y-full"
-  }`}
->
+        className={`sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl transition-transform duration-300 ${
+          showHeader ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
         <div className="mx-auto flex max-w-[600px] items-center justify-between px-4 py-3">
+          {/* LOGO */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -2016,7 +839,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
             </div>
           </button>
 
-                    <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             {/* NOTIFICATIONS (BELL) */}
             <button
               type="button"
@@ -2069,48 +892,10 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
       </header>
 
       <div className="mx-auto max-w-[600px]">
-        {/* SEARCH BAR */}
-        <div className="px-4 pb-3 pt-4">
-          <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-            <svg
-              width="21"
-              height="21"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="shrink-0 text-slate-400"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-4-4" />
-            </svg>
-
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search people, posts, products..."
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
-            />
-
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="text-xs font-bold text-fuchsia-600"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
-
         {/* STORIES */}
         <section className="mb-3 overflow-hidden border-y border-slate-100 bg-white py-3">
           <div className="mb-2 flex items-center justify-between px-4">
-            <h2 className="text-sm font-extrabold text-slate-900">
-              Stories
-            </h2>
+            <h2 className="text-sm font-extrabold text-slate-900">Stories</h2>
             <p className="text-[11px] font-medium text-slate-400">
               Moments from your people
             </p>
@@ -2122,9 +907,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
         {/* UPLOAD NOTICE */}
         {notice && (
           <div className="mx-4 mb-3 flex items-center justify-between rounded-2xl border border-fuchsia-100 bg-fuchsia-50 px-4 py-3">
-            <p className="text-sm font-medium text-fuchsia-700">
-              {notice}
-            </p>
+            <p className="text-sm font-medium text-fuchsia-700">{notice}</p>
             <button
               type="button"
               onClick={() => setNotice("")}
@@ -2135,7 +918,6 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
           </div>
         )}
 
-
         {/* FEED CONTENT */}
         <section className="px-3 pt-4">
           {loading && posts.length === 0 ? (
@@ -2143,25 +925,23 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
               {[1, 2].map((item) => (
                 <div
                   key={item}
-                  className="animate-pulse overflow-hidden rounded-3xl bg-white p-4"
+                  className="animate-pulse overflow-hidden bg-white p-4"
                 >
                   <div className="mb-4 flex items-center gap-3">
-                    <div className="h-11 w-11 rounded-full bg-slate-200" />
+                    <div className="h-8 w-8 rounded-full bg-slate-200" />
                     <div className="space-y-2">
                       <div className="h-3 w-28 rounded bg-slate-200" />
                       <div className="h-2 w-20 rounded bg-slate-100" />
                     </div>
                   </div>
-                  <div className="aspect-square rounded-2xl bg-slate-200" />
+                  <div className="aspect-square bg-slate-200" />
                   <div className="mt-4 h-3 w-2/3 rounded bg-slate-200" />
                 </div>
               ))}
             </div>
           ) : error && posts.length === 0 ? (
             <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
-              <p className="font-bold text-slate-800">
-                Feed load avvaledu
-              </p>
+              <p className="font-bold text-slate-800">Feed load avvaledu</p>
               <p className="mt-2 text-sm text-slate-500">{error}</p>
               <button
                 type="button"
@@ -2195,7 +975,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
               )}
             </div>
           ) : (
-            <div className="space-y-4">
+            <div>
               {filteredPosts.map((post, index) => (
                 <PostCard
                   key={post.id}
@@ -2204,16 +984,12 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
                   currentUserId={currentUserId}
                   currentUserName={currentUsername}
                   onRefresh={refreshFeed}
-                  galleryRef={fileInputRef}
                 />
               ))}
             </div>
           )}
         </section>
-
-        {/* PART 7 CONTINUES BELOW */}
-              
-        {/* HIDDEN FILE INPUT */}
+                {/* HIDDEN FILE INPUT */}
         <input
           ref={fileInputRef}
           type="file"
@@ -2238,9 +1014,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
 
               <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-black text-slate-900">
-                    Create post
-                  </h2>
+                  <h2 className="text-xl font-black text-slate-900">Create post</h2>
                   <p className="mt-1 text-xs text-slate-500">
                     Share your moment with ChitPix
                   </p>
@@ -2294,9 +1068,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
                       <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm">
                         📸
                       </div>
-                      <p className="font-bold text-slate-800">
-                        Add photo or video
-                      </p>
+                      <p className="font-bold text-slate-800">Add photo or video</p>
                       <p className="mt-1 text-xs text-slate-500">
                         Photos up to 15MB · Videos up to 100MB
                       </p>
@@ -2369,7 +1141,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
 
         {/* NOTIFICATIONS SCREEN */}
         {showNotif && (
-          <div className="fixed inset-0 z-[99995] overflow-y-auto bg-[#f5f5fa]">
+          <div className="fixed inset-0 z-[99995] overflow-y-auto bg-white">
             <div className="mx-auto min-h-screen max-w-[600px] bg-white">
               <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-4 backdrop-blur">
                 <div className="flex items-center gap-3">
@@ -2395,7 +1167,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
                   <button
                     type="button"
                     onClick={markAllNotificationsRead}
-                    className="text-xs font-bold text-fuchsia-600"
+                    className="text-xs font-bold text-[#0095F6]"
                   >
                     Mark all read
                   </button>
@@ -2427,113 +1199,101 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    
-{notifications.map((item: any) => (
-  <div
-    key={item.id}
-    className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left ${
-      item.read || item.is_read
-        ? "bg-white"
-        : "bg-fuchsia-50"
-    }`}
-  >
-    <button
-      type="button"
-      onClick={async () => {
-        await markNotificationRead(item)
+                    {notifications.map((item: any) => (
+                      <div
+                        key={item.id}
+                        className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left ${
+                          item.read || item.is_read ? "bg-white" : "bg-[#F5F9FF]"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await markNotificationRead(item)
 
-        const username =
-          item.actor_username || item.username
+                            const username =
+                              item.actor_username || item.username
 
-        if (username) {
-          setShowNotif(false)
-          router.push(
-            `/profile/${encodeURIComponent(username)}`
-          )
-        }
-      }}
-      className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-fuchsia-500 to-orange-400 text-white"
-      aria-label="Open user profile"
-    >
-      {item.actor_avatar ||
-      item.actor_avatar_url ||
-      item.avatar_url ? (
-        <img
-          src={
-            item.actor_avatar ||
-            item.actor_avatar_url ||
-            item.avatar_url
-          }
-          alt="User profile"
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <span className="font-bold">
-          {(item.actor_username || item.username || "C")
-            .charAt(0)
-            .toUpperCase()}
-        </span>
-      )}
-    </button>
+                            if (username) {
+                              setShowNotif(false)
+                              router.push(
+                                `/profile/${encodeURIComponent(username)}`
+                              )
+                            }
+                          }}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEFEF] text-[#262626]"
+                          aria-label="Open user profile"
+                        >
+                          {item.actor_avatar ||
+                          item.actor_avatar_url ||
+                          item.avatar_url ? (
+                            <img
+                              src={
+                                item.actor_avatar ||
+                                item.actor_avatar_url ||
+                                item.avatar_url
+                              }
+                              alt="User profile"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="font-bold">
+                              {(item.actor_username || item.username || "C")
+                                .charAt(0)
+                                .toUpperCase()}
+                            </span>
+                          )}
+                        </button>
 
-    <button
-      type="button"
-      onClick={async () => {
-        await markNotificationRead(item)
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await markNotificationRead(item)
 
-        const username =
-          item.actor_username || item.username
+                            const username =
+                              item.actor_username || item.username
 
-        if (username) {
-          setShowNotif(false)
-          router.push(
-            `/profile/${encodeURIComponent(username)}`
-          )
-        }
-      }}
-      className="min-w-0 flex-1 text-left"
-    >
-      <p className="break-words text-sm text-slate-800">
-        <span className="font-bold">
-          {item.actor_username ||
-            item.username ||
-            "ChitPix"}
-        </span>{" "}
-        {item.message ||
-          item.content ||
-          item.type ||
-          "sent you an update"}
-      </p>
+                            if (username) {
+                              setShowNotif(false)
+                              router.push(
+                                `/profile/${encodeURIComponent(username)}`
+                              )
+                            }
+                          }}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <p className="break-words text-sm text-slate-800">
+                            <span className="font-bold">
+                              {item.actor_username || item.username || "ChitPix"}
+                            </span>{" "}
+                            {item.message ||
+                              item.content ||
+                              item.type ||
+                              "sent you an update"}
+                          </p>
 
-      <p className="mt-1 text-[11px] text-slate-400">
-        {item.created_at
-          ? new Date(item.created_at).toLocaleString()
-          : ""}
-      </p>
-    </button>
+                          <p className="mt-1 text-[11px] text-slate-400">
+                            {item.created_at
+                              ? new Date(item.created_at).toLocaleString()
+                              : ""}
+                          </p>
+                        </button>
 
-    {!item.read && !item.is_read && (
-      <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-fuchsia-500" />
-    )}
-  </div>
-))}
-                    
+                        {!item.read && !item.is_read && (
+                          <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#0095F6]" />
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
             </div>
           </div>
         )}
-
-        {/* PART 8 CONTINUES BELOW */}
-        
-        {/* HOME CONTENT CONTAINER CLOSE */}
-      </div>
+              </div>
 
       {/* BOTTOM NAVIGATION */}
       <BottomNav />
     </main>
   )
 }
-
-// HOME PAGE END
