@@ -899,7 +899,40 @@ const handleShare = async () => {
       setMessage("Report submitted. Thank you!")
     }
   }
- 
+    const handleDelete = async () => {
+    if (!currentUserId || currentUserId !== post.user_id) {
+      setMessage("Mee post matrame delete cheyyagalaru")
+      return
+    }
+
+    const confirmed = window.confirm("Ee post ni delete cheyyala?")
+    if (!confirmed) return
+
+    setShowMore(false)
+    setBusy(true)
+    setMessage("")
+
+    try {
+      const { data, error } = await supabase
+        .from("posts")
+        .delete()
+        .eq("id", post.id)
+        .eq("user_id", currentUserId)
+        .select("id")
+
+      if (error) throw error
+
+      if (!data || data.length === 0) {
+        throw new Error("Post delete avvaledu, permission ledu")
+      }
+
+      onRefresh()
+    } catch (error: any) {
+      setMessage(error.message || "Post delete failed")
+    } finally {
+      setBusy(false)
+    }
+    }
 const handleProfile = () => {
   if (!post.username) return
 
@@ -996,7 +1029,16 @@ const handleProfile = () => {
             >
               Copy post link
             </button>
-            {!isOwner && (
+                        {isOwner ? (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={busy}
+                className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+              >
+                Delete post
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={handleReport}
