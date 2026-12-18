@@ -327,12 +327,6 @@ const [avatarLoaded, setAvatarLoaded] = useState(false)
 useEffect(() => {
   setAvatarFailed(false)
   setAvatarLoaded(false)
-
-  console.log("AVATAR CHECK:", {
-    username: post.username,
-    avatarUrl,
-    hasAvatar: !!avatarUrl,
-  })
 }, [avatarUrl, post.username])
   
   const isOwner =
@@ -849,7 +843,6 @@ const handleShare = async () => {
       }
     }
   } catch (error) {
-    console.log("Share cancelled or unavailable:", error)
   }
 }
   
@@ -958,13 +951,7 @@ const handleProfile = () => {
     alt={`${post.username || "User"} profile`}
     className="h-full w-full rounded-full object-cover"
     loading="eager"
-    onLoad={() => {
-      console.log("HOME DP LOADED:", post.username, avatarUrl)
-    }}
-    onError={() => {
-      console.error("HOME DP FAILED:", post.username, avatarUrl)
-      setAvatarFailed(true)
-    }}
+        onError={() => setAvatarFailed(true)}
   />
 ) : (
   <div className="flex h-full w-full items-center justify-center text-sm font-bold text-slate-500">
@@ -1646,17 +1633,6 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
     profileByUsername.get(
       String(post.username || "").toLowerCase()
     )
-   
-
-
-console.log("DP DEBUG:", {
-  postUsername: post.username,
-  postUserId: post.user_id,
-  profileFound: !!profile,
-  profileId: profile?.id,
-  profileUsername: profile?.username,
-  profileAvatar: profile?.avatar_url,
-})
   
   
   
