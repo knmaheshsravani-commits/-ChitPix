@@ -1990,7 +1990,7 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
   // PART 6 - MAIN HOME UI
 
   return (
-    <main className="min-h-screen bg-[#f5f5fa] pb-24 text-slate-900">
+        <main className="min-h-screen bg-white pb-24 text-[#262626]">
       {/* TOP HEADER */}
       <header
   className={`sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl transition-transform duration-300 ${
@@ -2016,15 +2016,27 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
             </div>
           </button>
 
-          <div className="flex items-center gap-2">
-            {/* NOTIFICATIONS */}
+                    <div className="flex items-center gap-2">
+            {/* NOTIFICATIONS (BELL) */}
             <button
               type="button"
               onClick={openNotifications}
               className="relative flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700"
               aria-label="Notifications"
             >
-              <ChitIcon name="heart" size={23} />
+              <svg
+                width="23"
+                height="23"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+              </svg>
               {unreadCount > 0 && (
                 <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
@@ -2032,33 +2044,25 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
               )}
             </button>
 
-            {/* MESSAGES */}
+            {/* SEARCH */}
             <button
               type="button"
-              onClick={openMessages}
+              onClick={() => router.push("/search")}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700"
-              aria-label="Messages"
+              aria-label="Search"
             >
-              <ChitIcon name="send" size={22} />
-            </button>
-            {/* AI PHOTO STUDIO */}
-<button
-  type="button"
-  onClick={() => router.push("/ai-studio")}
-  className="flex h-10 items-center gap-1 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 px-3 text-xs font-bold text-white shadow-md"
->
-  <span>✨</span>
-  Studio
-</button>
-
-            {/* CREATE POST */}
-            <button
-              type="button"
-              onClick={openUpload}
-              className="flex h-10 items-center gap-1.5 rounded-full bg-gradient-to-r from-fuchsia-600 to-pink-500 px-4 text-sm font-bold text-white shadow-md shadow-pink-200"
-            >
-              <span className="text-xl leading-none">+</span>
-              Post
+              <svg
+                width="23"
+                height="23"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
             </button>
           </div>
         </div>
@@ -2131,58 +2135,6 @@ const formattedPosts: Post[] = postRows.map((post: any) => {
           </div>
         )}
 
-        {/* FEED INTRO */}
-        <section className="px-4 pb-3 pt-2">
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-600">
-                Discover
-              </p>
-              <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">
-                Your daily feed
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={refreshFeed}
-              disabled={loading}
-              className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 shadow-sm disabled:opacity-50"
-            >
-              {loading ? "Loading..." : "↻ Refresh"}
-            </button>
-          </div>
-        </section>
-
-        {/* FEED FILTER TABS */}
-        <div
-  className={`sticky z-30 border-y border-slate-100 bg-[#f5f5fa]/95 px-4 py-3 backdrop-blur-xl transition-all duration-300 ${
-    showHeader ? "top-[64px]" : "top-0"
-  }`}
->
-          <div className="flex gap-2 overflow-x-auto">
-            {(["For You", "Photos", "Videos", "Shop"] as const).map(
-              (tab) => (
-                <button
-                  type="button"
-                  key={tab}
-                  onClick={() => setActiveFeed(tab)}
-                  className={`shrink-0 rounded-full px-5 py-2.5 text-xs font-bold transition ${
-                    activeFeed === tab
-                      ? "bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-md shadow-pink-200"
-                      : "border border-slate-200 bg-white text-slate-600"
-                  }`}
-                >
-                  {tab === "For You" && "✨ "}
-                  {tab === "Photos" && "📸 "}
-                  {tab === "Videos" && "▶ "}
-                  {tab === "Shop" && "🛍️ "}
-                  {tab}
-                </button>
-              )
-            )}
-          </div>
-        </div>
 
         {/* FEED CONTENT */}
         <section className="px-3 pt-4">
