@@ -792,7 +792,7 @@ export default function PostCard({
           </button>
 
           <button type="button" onClick={handleProfile} className="min-w-0 flex-1 text-left">
-            <p className="truncate text-[13px] font-semibold text-[#262626]">
+                        <p className="truncate text-[13px] font-bold text-[#262626]">
               {post.username || "ChitPix User"}
             </p>
             {post.location && (
@@ -870,11 +870,7 @@ export default function PostCard({
 
         {/* MEDIA */}
         {mediaUrl && (
-          <div
-            className={`relative w-full overflow-hidden ${
-              mediaType === "video" ? "bg-black" : "bg-[#FAFAFA]"
-            }`}
-          >
+                    <div className="relative w-full overflow-hidden bg-white">
             {mediaType === "video" ? (
               <video
                 ref={videoRef}
@@ -884,14 +880,14 @@ export default function PostCard({
                 muted
                 loop
                 preload="metadata"
-                className="max-h-[620px] w-full object-contain"
+                                className="aspect-[4/5] w-full object-cover"
               />
             ) : (
               <img
                 src={mediaUrl}
                 alt={post.caption || "ChitPix post"}
                 loading={index !== undefined && index > 2 ? "lazy" : "eager"}
-                className="max-h-[620px] w-full object-contain"
+                                className="aspect-[4/5] w-full object-cover"
               />
             )}
 
@@ -927,9 +923,6 @@ export default function PostCard({
             <ChitIcon name="share" size={24} />
           </button>
 
-          <button type="button" onClick={handleDM} className="text-[#262626]" aria-label="Send post">
-            <ChitIcon name="send" size={24} />
-          </button>
 
           <button
             type="button"
