@@ -844,7 +844,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={openNotifications}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700"
+              relative flex h-10 w-10 items-center justify-center text-[#262626]
               aria-label="Notifications"
             >
               <svg
@@ -871,7 +871,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => router.push("/search")}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-700"
+              flex h-10 w-10 items-center justify-center text-[#262626]
               aria-label="Search"
             >
               <svg
@@ -919,7 +919,7 @@ export default function HomePage() {
         )}
 
         {/* FEED CONTENT */}
-        <section className="px-3 pt-4">
+                <section className="pt-2">
           {loading && posts.length === 0 ? (
             <div className="space-y-4">
               {[1, 2].map((item) => (
