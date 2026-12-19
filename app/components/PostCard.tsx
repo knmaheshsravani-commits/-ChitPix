@@ -854,11 +854,12 @@ export default function PostCard({
     }
   }
 
-  const handleProfile = () => {
+    const handleProfile = () => {
     if (!post.username) return
     router.push(`/profile/${encodeURIComponent(post.username)}`)
-    }
-    return (
+  }
+
+  return (
     <>
       <article className="border-b border-[#EFEFEF] bg-white">
         {/* HEADER */}
