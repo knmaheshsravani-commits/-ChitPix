@@ -1283,7 +1283,7 @@ export default function PostCard({
                                   </div>
                                 ))}
 
-                              {isOpen && (
+                               {isOpen && (
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -1297,7 +1297,10 @@ export default function PostCard({
                                   <span className="h-px w-6 bg-[#DBDBDB]" />
                                   Hide replies
                                 </button>
-                                                      })()}
+                              )}
+                            </div>
+                          )
+                        })()}
                         </div>
                       ))}
                     </div>
