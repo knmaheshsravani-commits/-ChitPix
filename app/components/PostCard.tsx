@@ -249,7 +249,7 @@ export default function PostCard({
   const [replyingTo, setReplyingTo] = useState<any | null>(null)
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
   const [showMore, setShowMore] = useState(false)
-
+    const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
 
@@ -1206,7 +1206,7 @@ export default function PostCard({
 
                               {(commentLikeCounts[comment.id] || 0) > 0 && (
                                 <span className="font-semibold">
-                                  {commentLikeCounts[comment.id]} likes
+                                  {commentLikeCounts[comment.id]} {commentLikeCounts[comment.id] === 1 ? "like" : "likes"}
                                 </span>
                               )}
 
@@ -1235,31 +1235,72 @@ export default function PostCard({
                           </button>
                         </div>
 
-                        {/* REPLIES */}
-                        {comments
-                          .filter((reply: any) => reply.parent_id === comment.id)
-                          .map((reply: any) => (
-                            <div key={reply.id} className="ml-12 mt-3 flex items-start gap-3">
-                              <CommentAvatar src={reply.avatar} name={reply.username} size={24} />
+                                                {/* REPLIES */}
+                        {(() => {
+                          const replies = comments.filter(
+                            (reply: any) => reply.parent_id === comment.id
+                          )
 
-                              <div className="min-w-0 flex-1">
-                                <p className="break-words text-[14px] leading-snug text-[#262626]">
-                                  <span className="mr-1.5 font-semibold">
-                                    {reply.username || "user"}
-                                  </span>
-                                  {reply.content}
-                                </p>
-                                <div className="mt-1 text-xs text-[#8E8E8E]">
-                                  {timeAgo(reply.created_at)}
-                                </div>
-                              </div>
+                          if (replies.length === 0) return null
+
+                          const isOpen = !!expandedReplies[comment.id]
+
+                          return (
+                            <div className="ml-12 mt-3 space-y-3">
+                              {!isOpen && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedReplies((prev) => ({
+                                      ...prev,
+                                      [comment.id]: true,
+                                    }))
+                                  }
+                                  className="flex items-center gap-2 text-xs font-semibold text-[#8E8E8E]"
+                                >
+                                  <span className="h-px w-6 bg-[#DBDBDB]" />
+                                  View {replies.length} more{" "}
+                                  {replies.length === 1 ? "reply" : "replies"}
+                                </button>
+                              )}
+
+                              {isOpen &&
+                                replies.map((reply: any) => (
+                                  <div key={reply.id} className="flex items-start gap-3">
+                                    <CommentAvatar src={reply.avatar} name={reply.username} size={24} />
+
+                                    <div className="min-w-0 flex-1">
+                                      <p className="break-words text-[14px] leading-snug text-[#262626]">
+                                        <span className="mr-1.5 font-semibold">
+                                          {reply.username || "user"}
+                                        </span>
+                                        {reply.content}
+                                      </p>
+                                      <div className="mt-1 text-xs text-[#8E8E8E]">
+                                        {timeAgo(reply.created_at)}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+
+                              {isOpen && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedReplies((prev) => ({
+                                      ...prev,
+                                      [comment.id]: false,
+                                    }))
+                                  }
+                                  className="flex items-center gap-2 text-xs font-semibold text-[#8E8E8E]"
+                                >
+                                  <span className="h-px w-6 bg-[#DBDBDB]" />
+                                  Hide replies
+                                </button>
+                              )}
                             </div>
-                          ))}
-                      </div>
-                    ))}
-                </div>
-              )}
-            </div>
+                          )
+                        })()}
 
             {/* REPLYING TO */}
             {replyingTo && (
