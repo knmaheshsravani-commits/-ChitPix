@@ -1317,9 +1317,10 @@ export default function PostCard({
               >
                 Post
               </button>
-            </form>
+                        </form>
           </section>
         </div>
       )}
+    </>
   )
 }
