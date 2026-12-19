@@ -343,7 +343,79 @@ export default function PostCard({
       cancelled = true
     }
   }, [currentUserId, post.id, post.user_id])
+     // LOAD REPOSTS
+  useEffect(() => {
+    let cancelled = false
 
+    async function loadReposts() {
+      const { count } = await supabase
+        .from("post_reposts")
+        .select("id", { count: "exact", head: true })
+        .eq("post_id", post.id)
+
+      if (!cancelled) setRepostCount(count || 0)
+
+      if (!currentUserId) {
+        setReposted(false)
+        return
+      }
+
+      const { data } = await supabase
+        .from("post_reposts")
+        .select("id")
+        .eq("post_id", post.id)
+        .eq("user_id", currentUserId)
+        .maybeSingle()
+
+      if (!cancelled) setReposted(!!data)
+    }
+
+    loadReposts()
+
+    return () => {
+      cancelled = true
+    }
+  }, [currentUserId, post.id])
+
+  // REPOST / UNREPOST
+  const handleRepost = async () => {
+    if (!currentUserId) {
+      setMessage("Repost cheyadaniki login avvali")
+      return
+    }
+    if (busy) return
+
+    setBusy(true)
+    setMessage("")
+
+    try {
+      if (!reposted) {
+        const { error } = await supabase
+          .from("post_reposts")
+          .insert({ post_id: post.id, user_id: currentUserId })
+
+        if (error && error.code !== "23505") throw error
+
+        setReposted(true)
+        setRepostCount((value) => value + 1)
+      } else {
+        const { error } = await supabase
+          .from("post_reposts")
+          .delete()
+          .eq("post_id", post.id)
+          .eq("user_id", currentUserId)
+
+        if (error) throw error
+
+        setReposted(false)
+        setRepostCount((value) => Math.max(0, value - 1))
+      }
+    } catch (error: any) {
+      setMessage(error.message || "Repost failed")
+    } finally {
+      setBusy(false)
+    }
+  }
   // LIKE
   const handleLike = async () => {
     if (!currentUserId) {
