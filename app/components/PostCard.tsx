@@ -825,48 +825,74 @@ export default function PostCard({
           </button>
         </div>
 
-        {/* 3-DOT MENU */}
+                {/* 3-DOT BOTTOM SHEET */}
         {showMore && (
-          <div className="mx-3 mb-2 rounded-2xl border border-[#EFEFEF] bg-white p-2 shadow-lg">
-            <button
-              type="button"
-              onClick={handleProfile}
-              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#262626] hover:bg-[#FAFAFA]"
+          <div
+            className="fixed inset-0 z-[100001] flex items-end justify-center bg-black/50"
+            onClick={() => setShowMore(false)}
+          >
+            <div
+              className="w-full max-w-[480px] rounded-t-3xl bg-white px-2 pb-8 pt-3 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
             >
-              View profile
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#262626] hover:bg-[#FAFAFA]"
-            >
-              Copy post link
-            </button>
-            {isOwner ? (
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#DBDBDB]" />
+
               <button
                 type="button"
-                onClick={handleDelete}
-                disabled={busy}
-                className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                onClick={handleProfile}
+                className="w-full rounded-xl px-4 py-3.5 text-left text-[15px] text-[#262626] hover:bg-[#FAFAFA]"
               >
-                Delete post
+                View profile
               </button>
-            ) : (
+
               <button
                 type="button"
-                onClick={handleReport}
-                className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                onClick={handleCopyLink}
+                className="w-full rounded-xl px-4 py-3.5 text-left text-[15px] text-[#262626] hover:bg-[#FAFAFA]"
               >
-                Report post
+                Copy link
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowMore(false)}
-              className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#8E8E8E] hover:bg-[#FAFAFA]"
-            >
-              Cancel
-            </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMore(false)
+                  handleShare()
+                }}
+                className="w-full rounded-xl px-4 py-3.5 text-left text-[15px] text-[#262626] hover:bg-[#FAFAFA]"
+              >
+                Share to...
+              </button>
+
+              <div className="my-2 border-t border-[#EFEFEF]" />
+
+              {isOwner ? (
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={busy}
+                  className="w-full rounded-xl px-4 py-3.5 text-left text-[15px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                >
+                  Delete post
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleReport}
+                  className="w-full rounded-xl px-4 py-3.5 text-left text-[15px] font-semibold text-red-600 hover:bg-red-50"
+                >
+                  Report
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowMore(false)}
+                className="w-full rounded-xl px-4 py-3.5 text-left text-[15px] text-[#8E8E8E] hover:bg-[#FAFAFA]"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         )}
 
