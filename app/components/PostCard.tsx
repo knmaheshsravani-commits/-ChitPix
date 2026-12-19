@@ -214,6 +214,8 @@ export default function PostCard({
 
   const [liked, setLiked] = useState(false)
   const [shareCount, setShareCount] = useState(0)
+    const [reposted, setReposted] = useState(false)
+  const [repostCount, setRepostCount] = useState(0)
   const [saved, setSaved] = useState(false)
   const [followed, setFollowed] = useState(false)
   const [likes, setLikes] = useState(0)
@@ -929,7 +931,7 @@ export default function PostCard({
           </div>
         )}
 
-                {/* ACTIONS */}
+                        {/* ACTIONS */}
         <div className="flex items-center px-3 pb-1 pt-2.5">
           <div className="flex items-center gap-4">
             <button
@@ -942,6 +944,7 @@ export default function PostCard({
               <ChitIcon name="heart" size={26} active={liked} />
               {likes > 0 && (
                 <span className="text-sm font-semibold text-[#262626]">
+                  {likes.toLocaleString("en-IN")}
                 </span>
               )}
             </button>
@@ -959,6 +962,37 @@ export default function PostCard({
               {commentCount > 0 && (
                 <span className="text-sm font-semibold text-[#262626]">
                   {commentCount.toLocaleString("en-IN")}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRepost}
+              disabled={busy}
+              className={`flex items-center gap-1.5 ${
+                reposted ? "text-[#0095F6]" : "text-[#262626]"
+              }`}
+              aria-label="Repost"
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m17 2 4 4-4 4" />
+                <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                <path d="m7 22-4-4 4-4" />
+                <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+              </svg>
+              {repostCount > 0 && (
+                <span className="text-sm font-semibold">
+                  {repostCount.toLocaleString("en-IN")}
                 </span>
               )}
             </button>
