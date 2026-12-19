@@ -1297,10 +1297,13 @@ export default function PostCard({
                                   <span className="h-px w-6 bg-[#DBDBDB]" />
                                   Hide replies
                                 </button>
-                              )}
-                            </div>
-                          )
-                        })()}
+                                                      })()}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
 
             {/* REPLYING TO */}
             {replyingTo && (
