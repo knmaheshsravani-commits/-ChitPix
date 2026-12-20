@@ -68,7 +68,7 @@ export function NotificationsModal({
   const [loading, setLoading] = useState(false)
   const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({})
 
-  const { storyRingUserIds } = useStoryRingUsers() // optional - story ring kosam
+  const storyRingUserIds = useStoryRingUsers() // Set<string> return avuthundi
 
   const syncUnreadCount = useCallback(
     (list: NotificationItem[]) => {
@@ -235,7 +235,7 @@ export function NotificationsModal({
                           src={avatarSrc}
                           username={actorName}
                           size={44}
-                          hasStory={storyRingUserIds?.includes(item.actor_id)}
+                          hasStory={storyRingUserIds?.has(item.actor_id)}
                         />
                       </div>
 
