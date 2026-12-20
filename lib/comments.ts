@@ -1,21 +1,19 @@
 import { supabase } from "./supabase";
 import type { CommentData } from "../app/components/CommentItem";
 
-type ProfileRow = {
-  id: string;
-  username: string;
-  avatar_url: string | null;
-};
-
 type CommentRow = {
   id: string;
   post_id: string;
   user_id: string;
-  text: string;
+  username: string | null;
+  content: string;
   parent_id: string | null;
-  gif_url: string | null;
   created_at: string;
-  profiles: ProfileRow | null;
+};
+
+type ProfileRow = {
+  id: string;
+  avatar_url: string | null;
 };
 
 type LikeRow = {
@@ -23,35 +21,46 @@ type LikeRow = {
   user_id: string;
 };
 
-const COMMENT_SELECT = "*, profiles:user_id(id, username, avatar_url)";
-
-// Post ki unna comments + likes anni fetch chesi CommentData ga map chestundi
+// Post ki unna comments + avatars + likes anni fetch chesi CommentData ga map chestundi
 export async function fetchComments(
   postId: string,
   currentUserId: string,
   postOwnerId: string
 ): Promise<CommentData[]> {
   const { data: rows, error } = await supabase
-    .from("comments")
-    .select(COMMENT_SELECT)
+    .from("post_comments")
+    .select("id, post_id, user_id, username, content, created_at, parent_id")
     .eq("post_id", postId)
     .order("created_at", { ascending: true });
 
   if (error) throw error;
-  const comments = (rows ?? []) as unknown as CommentRow[];
+  const comments = (rows ?? []) as CommentRow[];
   if (comments.length === 0) return [];
 
-  const ids = comments.map((c) => c.id);
+  // Avatars
+  const userIds = Array.from(new Set(comments.map((c) => c.user_id)));
+  const { data: profs } = await supabase
+    .from("profiles")
+    .select("id, avatar_url")
+    .in("id", userIds);
 
+  const avatarMap: Record<string, string | null> = {};
+  ((profs ?? []) as ProfileRow[]).forEach((p) => {
+    avatarMap[p.id] = p.avatar_url;
+  });
+
+  // Likes
   const { data: likeRows, error: likesError } = await supabase
     .from("comment_likes")
     .select("comment_id, user_id")
-    .in("comment_id", ids);
+    .in(
+      "comment_id",
+      comments.map((c) => c.id)
+    );
 
   if (likesError) throw likesError;
   const likes = (likeRows ?? []) as LikeRow[];
 
-  // Count, liked by me, liked by creator ni precompute chestham
   const likesCount: Record<string, number> = {};
   const likedByMe = new Set<string>();
   const likedByCreator = new Set<string>();
@@ -62,47 +71,54 @@ export async function fetchComments(
     if (like.user_id === postOwnerId) likedByCreator.add(like.comment_id);
   }
 
-  return comments.map((c) => mapRow(c, {
+  return comments.map((c) => ({
+    id: c.id,
+    text: c.content,
+    created_at: c.created_at,
+    parent_id: c.parent_id,
+    user: {
+      id: c.user_id,
+      username: c.username || "user",
+      avatar_url: avatarMap[c.user_id] ?? null,
+    },
     likes_count: likesCount[c.id] ?? 0,
     liked_by_me: likedByMe.has(c.id),
     liked_by_creator: likedByCreator.has(c.id),
   }));
 }
 
-// New comment or reply insert chestundi
-// Sheet lo user, likes, liked_by_creator anni client side lo add avthay
+// New comment or reply insert
 export async function addComment(input: {
   postId: string;
   userId: string;
+  username: string;
   text: string;
   parentId: string | null;
-  gifUrl?: string | null;
 }) {
   const { data, error } = await supabase
-    .from("comments")
+    .from("post_comments")
     .insert({
       post_id: input.postId,
       user_id: input.userId,
-      text: input.text,
+      username: input.username,
+      content: input.text,
       parent_id: input.parentId,
-      gif_url: input.gifUrl ?? null,
     })
-    .select("id, post_id, user_id, text, parent_id, gif_url, created_at")
+    .select("id, content, created_at, parent_id")
     .single();
 
   if (error) throw error;
 
-  const row = data as Omit<CommentRow, "profiles">;
+  const row = data as { id: string; content: string; created_at: string; parent_id: string | null };
   return {
     id: row.id,
-    text: row.text,
+    text: row.content,
     created_at: row.created_at,
     parent_id: row.parent_id,
-    gif_url: row.gif_url,
   };
 }
 
-// Like add/remove. Duplicate like error (23505) ignore chestham.
+// Comment like add/remove. Duplicate like (23505) ignore chestham.
 export async function toggleCommentLike(
   commentId: string,
   userId: string,
@@ -126,32 +142,13 @@ export async function toggleCommentLike(
   if (error) throw error;
 }
 
-// Own comment matrame delete cheyyali (RLS lo kuda check cheyyali)
+// Own comment matrame delete
 export async function deleteComment(commentId: string, userId: string) {
   const { error } = await supabase
-    .from("comments")
+    .from("post_comments")
     .delete()
     .eq("id", commentId)
     .eq("user_id", userId);
 
   if (error) throw error;
-}
-
-function mapRow(
-  row: CommentRow,
-  meta: { likes_count: number; liked_by_me: boolean; liked_by_creator: boolean }
-): CommentData {
-  return {
-    id: row.id,
-    text: row.text,
-    created_at: row.created_at,
-    parent_id: row.parent_id,
-    gif_url: row.gif_url,
-    user: {
-      id: row.user_id,
-      username: row.profiles?.username ?? "user",
-      avatar_url: row.profiles?.avatar_url ?? null,
-    },
-    ...meta,
-  };
 }
