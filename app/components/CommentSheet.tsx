@@ -102,9 +102,10 @@ export default function CommentSheet({
       // Flat structure: reply to a reply still attaches to the top-level parent
       const parentId = replyTarget ? replyTarget.parent_id ?? replyTarget.id : null;
 
-      const created = await addComment({
+            const created = await addComment({
         postId,
         userId: currentUser.id,
+        username: currentUser.username,
         text,
         parentId,
       });
