@@ -15,6 +15,7 @@ export type CommentData = {
   liked_by_me: boolean;
   liked_by_creator?: boolean;
   parent_id?: string | null;
+  gif_url?: string | null;
 };
 
 type CommentItemProps = {
