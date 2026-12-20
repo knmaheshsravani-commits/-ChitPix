@@ -1331,7 +1331,10 @@ export default function PostCard({
                 <button
                   type="button"
                   key={emoji}
-                  onClick={() => setCommentText((old) => old + emoji)}
+                    onClick={() => {
+                    setCommentText(emoji)
+                    handleComment()
+                  }}
                   className="active:scale-90"
                 >
                   {emoji}
