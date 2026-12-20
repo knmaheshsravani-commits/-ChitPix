@@ -233,7 +233,6 @@ export function NotificationsModal({
                       <div className="shrink-0">
                         <AvatarRing
                           src={avatarSrc}
-                          username={actorName}
                           size={44}
                           hasStory={storyRingUserIds?.has(item.actor_id)}
                         />
