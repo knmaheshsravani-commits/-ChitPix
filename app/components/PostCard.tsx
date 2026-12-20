@@ -556,8 +556,8 @@ export default function PostCard({
   }
 
   // COMMENT OR REPLY
-  const handleComment = async () => {
-    const text = commentText.trim()
+    const handleComment = async (override?: string) => {
+    const text = (override ?? commentText).trim()
 
     if (!text) {
       setMessage("Comment type cheyyi bro")
