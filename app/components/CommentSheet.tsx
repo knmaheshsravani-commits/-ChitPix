@@ -9,7 +9,7 @@ import {
   fetchComments,
   addComment,
   toggleCommentLike,
-} from "@/lib/comments";
+ } from "../../lib/comments";
 
 type CurrentUser = {
   id: string;
