@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import AvatarRing from "./AvatarRing"
-import { useStoryRingUsers } from "../../lib/storyRing";
+import { useStoryRingUsers } from "../../lib/storyRing"
+
 export interface NotificationItem {
   id: string
   recipient_id: string
@@ -43,15 +44,15 @@ function groupItems(list: NotificationItem[]) {
   const day = 24 * 60 * 60 * 1000
   const groups: { label: string; rows: NotificationItem[] }[] = [
     { label: "Today", rows: [] },
+    { label: "Yesterday", rows: [] },
     { label: "Last 7 days", rows: [] },
-    { label: "Last 30 days", rows: [] },
     { label: "Earlier", rows: [] },
   ]
   list.forEach((n) => {
     const age = now - new Date(n.created_at).getTime()
     if (age < day) groups[0].rows.push(n)
-    else if (age < 7 * day) groups[1].rows.push(n)
-    else if (age < 30 * day) groups[2].rows.push(n)
+    else if (age < 2 * day) groups[1].rows.push(n)
+    else if (age < 7 * day) groups[2].rows.push(n)
     else groups[3].rows.push(n)
   })
   return groups.filter((g) => g.rows.length > 0)
@@ -65,6 +66,9 @@ export function NotificationsModal({
   const router = useRouter()
   const [items, setItems] = useState<NotificationItem[]>([])
   const [loading, setLoading] = useState(false)
+  const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({})
+
+  const { storyRingUserIds } = useStoryRingUsers() // optional - story ring kosam
 
   const syncUnreadCount = useCallback(
     (list: NotificationItem[]) => {
@@ -98,7 +102,6 @@ export function NotificationsModal({
     if (isOpen) loadNotifications()
   }, [isOpen, loadNotifications])
 
-  // Username repeat avvakunda action text clean cheyyi
   const getActionText = (item: NotificationItem) => {
     const actorName = (item.actor_username || "").trim()
     let text = (item.action_text || item.message || "").trim()
@@ -146,28 +149,39 @@ export function NotificationsModal({
       router.push("/reels")
     } else if (item.type === "story") {
       router.push("/")
+    } else if (item.type === "follow") {
+      router.push(`/${item.actor_username}`)
     }
+  }
+
+  const handleFollowClick = (e: React.MouseEvent, actorId: string) => {
+    e.stopPropagation()
+    setFollowingMap((prev) => ({
+      ...prev,
+      [actorId]: !prev[actorId],
+    }))
+    // Ikkada real follow API call cheyyachu future lo
   }
 
   if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 sm:items-center sm:justify-center">
-      <div className="flex h-full w-full max-w-md flex-col overflow-hidden bg-white sm:h-[82vh] sm:rounded-2xl">
-        {/* HEADER: back, title, settings-style right action */}
-        <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
-          <div className="flex items-center gap-4">
+      <div className="flex h-full w-full max-w-md flex-col overflow-hidden bg-white sm:h-[85vh] sm:rounded-2xl shadow-xl">
+        
+        {/* HEADER */}
+        <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3 sticky top-0 bg-white z-10">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onClose}
-              aria-label="Back"
-              className="text-2xl leading-none text-zinc-900"
+              className="text-2xl leading-none text-zinc-900 p-1"
             >
               ←
             </button>
-            <h2 className="text-[22px] font-bold tracking-tight text-zinc-900">
-              Notifications
-            </h2>
+            <div>
+              <h2 className="text-[20px] font-bold text-zinc-900">Notifications</h2>
+            </div>
           </div>
           <button
             type="button"
@@ -182,22 +196,18 @@ export function NotificationsModal({
         {/* LIST */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <p className="py-16 text-center text-sm text-zinc-400">
-              Loading...
-            </p>
+            <p className="py-20 text-center text-sm text-zinc-400">Loading...</p>
           ) : items.length === 0 ? (
-            <div className="px-6 py-20 text-center">
-              <p className="text-base font-semibold text-zinc-900">
-                No notifications yet
-              </p>
+            <div className="px-6 py-24 text-center">
+              <p className="text-base font-semibold text-zinc-900">No notifications yet</p>
               <p className="mt-1 text-sm text-zinc-500">
-                Activity from people you follow will show up here.
+                When people interact with you, it will show up here.
               </p>
             </div>
           ) : (
             groupItems(items).map((group) => (
               <section key={group.label}>
-                <h3 className="px-4 pb-2 pt-4 text-[16px] font-bold text-zinc-900">
+                <h3 className="px-4 pb-2 pt-5 text-[15px] font-bold text-zinc-900">
                   {group.label}
                 </h3>
 
@@ -209,48 +219,59 @@ export function NotificationsModal({
                     item.avatar_url ||
                     "/icon-192.png"
                   const text = getActionText(item)
+                  const isFollowing = followingMap[item.actor_id]
 
                   return (
                     <div
                       key={item.id}
                       onClick={() => openItem(item)}
-                      className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 transition ${
-                        item.is_read ? "bg-white" : "bg-blue-50/60"
+                      className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition active:bg-zinc-50 ${
+                        item.is_read ? "bg-white" : "bg-blue-50/50"
                       }`}
                     >
-                      <img
-                        src={avatarSrc}
-                        alt={actorName}
-                        className="h-11 w-11 shrink-0 rounded-full object-cover"
-                      />
-
-                      <p className="min-w-0 flex-1 text-[14px] leading-snug text-zinc-900">
-                        <span className="font-semibold">{actorName}</span>{" "}
-                        <span>{text}</span>{" "}
-                        <span className="text-zinc-400">
-                          {timeAgo(item.created_at)}
-                        </span>
-                      </p>
-
-                      {/* Post thumbnail (API lo thumb_url return cheyyali) */}
-                      {item.thumb_url && (
-                        <img
-                          src={item.thumb_url}
-                          alt=""
-                          className="h-11 w-11 shrink-0 rounded-md object-cover"
+                      {/* Avatar with optional story ring */}
+                      <div className="shrink-0">
+                        <AvatarRing
+                          src={avatarSrc}
+                          username={actorName}
+                          size={44}
+                          hasStory={storyRingUserIds?.includes(item.actor_id)}
                         />
-                      )}
+                      </div>
 
-                      {/* Follow type notifications kosam (future) */}
-                      {item.type === "follow" && !item.thumb_url && (
-                        <button
-                          type="button"
-                          onClick={(e) => e.stopPropagation()}
-                          className="shrink-0 rounded-lg bg-blue-500 px-4 py-1.5 text-[13px] font-semibold text-white"
-                        >
-                          Follow
-                        </button>
-                      )}
+                      {/* Text */}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[14px] leading-snug text-zinc-900">
+                          <span className="font-semibold">{actorName}</span>{" "}
+                          <span className="font-normal">{text}</span>{" "}
+                          <span className="text-zinc-400 text-[13px]">
+                            {timeAgo(item.created_at)}
+                          </span>
+                        </p>
+                      </div>
+
+                      {/* Right side */}
+                      <div className="shrink-0 flex items-center">
+                        {item.thumb_url ? (
+                          <img
+                            src={item.thumb_url}
+                            alt=""
+                            className="h-11 w-11 rounded-md object-cover"
+                          />
+                        ) : item.type === "follow" ? (
+                          <button
+                            type="button"
+                            onClick={(e) => handleFollowClick(e, item.actor_id)}
+                            className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold transition ${
+                              isFollowing
+                                ? "bg-zinc-200 text-zinc-900"
+                                : "bg-blue-500 text-white hover:bg-blue-600"
+                            }`}
+                          >
+                            {isFollowing ? "Following" : "Follow"}
+                          </button>
+                        ) : null}
+                      </div>
                     </div>
                   )
                 })}
@@ -263,6 +284,7 @@ export function NotificationsModal({
   )
 }
 
+// --- Keep these exports as they are ---
 export async function notifyFollowersOfContent(
   type: "post" | "reel" | "story",
   contentId: string | number
