@@ -1,5 +1,5 @@
-import { supabase } from "@/lib/supabase";
-import type { CommentData } from "@/app/components/CommentItem";
+import { supabase } from "./supabase";
+import type { CommentData } from "../app/components/CommentItem";
 
 type ProfileRow = {
   id: string;
