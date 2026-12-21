@@ -62,7 +62,15 @@ export default function CommentItem({ comment, isReply = false, onLike, onReply 
           <span className="font-semibold">{comment.user.username}</span>{" "}
           <span className="text-neutral-800">{comment.text}</span>
         </p>
-
+                 {comment.gif_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={comment.gif_url}
+            alt="GIF"
+            loading="lazy"
+            className="mt-2 max-h-48 rounded-xl object-cover"
+          />
+        )}
         <div className="mt-1 flex items-center gap-3 text-xs text-neutral-500">
           <span>{timeAgo(comment.created_at)}</span>
           {comment.likes_count > 0 && (
