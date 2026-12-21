@@ -255,6 +255,8 @@ export async function GET() {
 
       return {
         ...n,
+        is_following_back: followingBackSet.has(String(n.actor_id)),
+        thumb_url: thumbMap[String(n.content_id)] || null,
         actor_id: n.actor_id,
         actor_username: actorUsername,
         actor_avatar: actor?.avatar_url || null,
