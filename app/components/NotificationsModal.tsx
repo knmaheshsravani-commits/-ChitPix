@@ -19,6 +19,7 @@ export interface NotificationItem {
   action_text?: string
   thumb_url?: string | null
   is_read: boolean
+  is_following_back?: boolean
   created_at: string
 }
 
@@ -37,6 +38,33 @@ function timeAgo(iso: string) {
   const days = Math.floor(hrs / 24)
   if (days < 7) return `${days}d`
   return `${Math.floor(days / 7)}w`
+}
+
+// Type batti fixed text. Message lo username undadu, so duplicate name raadu.
+function getActionText(item: NotificationItem) {
+  switch (item.type) {
+    case "post":
+      return "shared a new post"
+    case "reel":
+      return "shared a new reel"
+    case "story":
+      return "added to their story"
+    case "follow":
+      return "started following you"
+    default:
+      return "sent you a notification"
+  }
+}
+
+// Same actor + type + content ki okkate row chupinchali
+function dedupeItems(list: NotificationItem[]) {
+  const seen = new Set<string>()
+  return list.filter((n) => {
+    const key = `${n.actor_id}|${n.type}|${n.content_id}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 function groupItems(list: NotificationItem[]) {
@@ -68,7 +96,7 @@ export function NotificationsModal({
   const [loading, setLoading] = useState(false)
   const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({})
 
-  const storyRingUserIds = useStoryRingUsers() // Set<string> return avuthundi
+  const storyRingUserIds = useStoryRingUsers() // Set<string>
 
   const syncUnreadCount = useCallback(
     (list: NotificationItem[]) => {
@@ -88,7 +116,9 @@ export function NotificationsModal({
       })
       if (!res.ok) return
       const data = await res.json()
-      const list: NotificationItem[] = Array.isArray(data) ? data : []
+      const list: NotificationItem[] = Array.isArray(data)
+        ? dedupeItems(data)
+        : []
       setItems(list)
       syncUnreadCount(list)
     } catch (err) {
@@ -101,18 +131,6 @@ export function NotificationsModal({
   useEffect(() => {
     if (isOpen) loadNotifications()
   }, [isOpen, loadNotifications])
-
-  const getActionText = (item: NotificationItem) => {
-    const actorName = (item.actor_username || "").trim()
-    let text = (item.action_text || item.message || "").trim()
-    while (
-      actorName &&
-      text.toLowerCase().startsWith(actorName.toLowerCase())
-    ) {
-      text = text.slice(actorName.length).trim()
-    }
-    return text || "shared an update"
-  }
 
   const markAllRead = async () => {
     const res = await fetch("/api/notifications", {
@@ -154,21 +172,32 @@ export function NotificationsModal({
     }
   }
 
-  const handleFollowClick = (e: React.MouseEvent, actorId: string) => {
+  const handleFollowClick = async (
+    e: React.MouseEvent,
+    actorId: string,
+    currentState: boolean
+  ) => {
     e.stopPropagation()
-    setFollowingMap((prev) => ({
-      ...prev,
-      [actorId]: !prev[actorId],
-    }))
-    // Ikkada real follow API call cheyyachu future lo
-  }
+    // Optimistic update
+    setFollowingMap((prev) => ({ ...prev, [actorId]: !currentState }))
 
-  if (!isOpen) return null
+    try {
+      const res = await fetch("/api/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ following: actorId }),
+      })
+      if (!res.ok) throw new Error("Follow failed")
+    } catch {
+      // Error vasthe revert
+      setFollowingMap((prev) => ({ ...prev, [actorId]: currentState }))
+    }
+  }
+    if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 sm:items-center sm:justify-center">
       <div className="flex h-full w-full max-w-md flex-col overflow-hidden bg-white sm:h-[85vh] sm:rounded-2xl shadow-xl">
-        
         {/* HEADER */}
         <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-3">
@@ -180,7 +209,9 @@ export function NotificationsModal({
               ←
             </button>
             <div>
-              <h2 className="text-[20px] font-bold text-zinc-900">Notifications</h2>
+              <h2 className="text-[20px] font-bold text-zinc-900">
+                Notifications
+              </h2>
             </div>
           </div>
           <button
@@ -199,7 +230,9 @@ export function NotificationsModal({
             <p className="py-20 text-center text-sm text-zinc-400">Loading...</p>
           ) : items.length === 0 ? (
             <div className="px-6 py-24 text-center">
-              <p className="text-base font-semibold text-zinc-900">No notifications yet</p>
+              <p className="text-base font-semibold text-zinc-900">
+                No notifications yet
+              </p>
               <p className="mt-1 text-sm text-zinc-500">
                 When people interact with you, it will show up here.
               </p>
@@ -219,7 +252,8 @@ export function NotificationsModal({
                     item.avatar_url ||
                     "/icon-192.png"
                   const text = getActionText(item)
-                  const isFollowing = followingMap[item.actor_id]
+                  const isFollowing =
+                    followingMap[item.actor_id] ?? !!item.is_following_back
 
                   return (
                     <div
@@ -229,7 +263,7 @@ export function NotificationsModal({
                         item.is_read ? "bg-white" : "bg-blue-50/50"
                       }`}
                     >
-                      {/* Avatar with optional story ring */}
+                      {/* Avatar */}
                       <div className="shrink-0">
                         <AvatarRing
                           src={avatarSrc}
@@ -260,14 +294,16 @@ export function NotificationsModal({
                         ) : item.type === "follow" ? (
                           <button
                             type="button"
-                            onClick={(e) => handleFollowClick(e, item.actor_id)}
+                            onClick={(e) =>
+                              handleFollowClick(e, item.actor_id, isFollowing)
+                            }
                             className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold transition ${
                               isFollowing
                                 ? "bg-zinc-200 text-zinc-900"
                                 : "bg-blue-500 text-white hover:bg-blue-600"
                             }`}
                           >
-                            {isFollowing ? "Following" : "Follow"}
+                            {isFollowing ? "Following" : "Follow back"}
                           </button>
                         ) : null}
                       </div>
