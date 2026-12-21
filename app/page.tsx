@@ -263,6 +263,44 @@ function CommentAvatar({
     </div>
   )
 }
+
+// NOTIFICATION HELPERS
+function getNotificationText(item: any): string {
+  switch (item.type) {
+    case "post":
+      return "shared a new post"
+    case "reel":
+      return "shared a new reel"
+    case "story":
+      return "added to their story"
+    case "follow":
+      return "started following you"
+    default:
+      return "sent you a notification"
+  }
+}
+
+function notificationTimeAgo(iso?: string): string {
+  if (!iso) return ""
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+  if (mins < 1) return "now"
+  if (mins < 60) return `${mins}m`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h`
+  const days = Math.floor(hrs / 24)
+  if (days < 7) return `${days}d`
+  return `${Math.floor(days / 7)}w`
+}
+
+function dedupeNotifications(list: any[]): any[] {
+  const seen = new Set<string>()
+  return list.filter((n) => {
+    const key = `${n.actor_id}|${n.type}|${n.content_id}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
 export default function HomePage() {
   const router = useRouter()
 
@@ -391,7 +429,8 @@ export default function HomePage() {
       subscription.unsubscribe()
     }
   }, [])
-    // LOAD POSTS FROM SUPABASE
+
+  // LOAD POSTS FROM SUPABASE
   const loadPosts = async () => {
     setError("")
 
@@ -503,7 +542,7 @@ export default function HomePage() {
     loadPosts()
   }, [])
 
-  // LOAD NOTIFICATIONS
+  // LOAD NOTIFICATIONS (dedupe applied)
   const loadNotifications = async () => {
     setNotifLoading(true)
     setNotifError("")
@@ -524,7 +563,7 @@ export default function HomePage() {
         ? result
         : result?.notifications || result?.data || []
 
-      setNotifications(items)
+      setNotifications(dedupeNotifications(items))
     } catch (err: any) {
       console.error("Notification error:", err)
       setNotifError(err.message || "Notifications load failed")
@@ -532,8 +571,7 @@ export default function HomePage() {
       setNotifLoading(false)
     }
   }
-
-  // REFRESH FEED
+    // REFRESH FEED
   const refreshFeed = async () => {
     setLoading(true)
     await loadPosts()
@@ -551,7 +589,8 @@ export default function HomePage() {
     setPrice("")
     setShowUpload(true)
   }
-    // SELECT PHOTO OR VIDEO
+
+  // SELECT PHOTO OR VIDEO
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
 
@@ -702,7 +741,8 @@ export default function HomePage() {
       setUploading(false)
     }
   }
-    // FEED FILTERING (SEARCH + TAB)
+
+  // FEED FILTERING (SEARCH + TAB)
   const filteredPosts = posts.filter((post) => {
     const searchText = search.trim().toLowerCase()
 
@@ -733,8 +773,7 @@ export default function HomePage() {
     // FOR YOU = mixed photo + video feed
     return true
   })
-
-  // OPEN NOTIFICATIONS
+    // OPEN NOTIFICATIONS
   const openNotifications = async () => {
     setShowNotif(true)
     await loadNotifications()
@@ -807,11 +846,41 @@ export default function HomePage() {
     }
   }
 
+  // FOLLOW BACK FROM NOTIFICATION
+  const toggleFollowBack = async (item: any) => {
+    const wasFollowing = !!item.is_following_back
+
+    const setFollowState = (value: boolean) =>
+      setNotifications((old) =>
+        old.map((n) =>
+          n.actor_id === item.actor_id && n.type === "follow"
+            ? { ...n, is_following_back: value }
+            : n
+        )
+      )
+
+    // Optimistic update
+    setFollowState(!wasFollowing)
+
+    try {
+      const res = await fetch("/api/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ following: item.actor_id }),
+      })
+      if (!res.ok) throw new Error("Follow failed")
+    } catch {
+      // Error vasthe revert
+      setFollowState(wasFollowing)
+    }
+  }
+
   // UNREAD NOTIFICATION COUNT
   const unreadCount = notifications.filter(
     (item: any) => !item.read && !item.is_read
   ).length
-    return (
+
+  return (
     <main className="min-h-screen bg-white pb-24 text-[#262626]">
       {/* TOP HEADER */}
       <header
@@ -842,11 +911,11 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             {/* NOTIFICATIONS (BELL) */}
             <button
-  type="button"
-  onClick={openNotifications}
-  className="relative flex h-10 w-10 items-center justify-center text-[#262626]"
-  aria-label="Notifications"
->
+              type="button"
+              onClick={openNotifications}
+              className="relative flex h-10 w-10 items-center justify-center text-[#262626]"
+              aria-label="Notifications"
+            >
               <svg
                 width="23"
                 height="23"
@@ -868,12 +937,12 @@ export default function HomePage() {
             </button>
 
             {/* SEARCH */}
-             <button
-  type="button"
-  onClick={() => router.push("/search")}
-  className="flex h-10 w-10 items-center justify-center text-[#262626]"
-  aria-label="Search"
->
+            <button
+              type="button"
+              onClick={() => router.push("/search")}
+              className="flex h-10 w-10 items-center justify-center text-[#262626]"
+              aria-label="Search"
+            >
               <svg
                 width="23"
                 height="23"
@@ -890,8 +959,7 @@ export default function HomePage() {
           </div>
         </div>
       </header>
-
-      <div className="mx-auto max-w-[600px]">
+            <div className="mx-auto max-w-[600px]">
         {/* STORIES */}
         <section className="mb-3 overflow-hidden border-y border-slate-100 bg-white py-3">
           <div className="mb-2 flex items-center justify-between px-4">
@@ -919,7 +987,7 @@ export default function HomePage() {
         )}
 
         {/* FEED CONTENT */}
-                <section className="pt-2">
+        <section className="pt-2">
           {loading && posts.length === 0 ? (
             <div className="space-y-4">
               {[1, 2].map((item) => (
@@ -989,7 +1057,8 @@ export default function HomePage() {
             </div>
           )}
         </section>
-                {/* HIDDEN FILE INPUT */}
+
+        {/* HIDDEN FILE INPUT */}
         <input
           ref={fileInputRef}
           type="file"
@@ -1138,8 +1207,7 @@ export default function HomePage() {
             </section>
           </div>
         )}
-
-        {/* NOTIFICATIONS SCREEN */}
+                      {/* NOTIFICATIONS SCREEN */}
         {showNotif && (
           <div className="fixed inset-0 z-[99995] overflow-y-auto bg-white">
             <div className="mx-auto min-h-screen max-w-[600px] bg-white">
@@ -1202,7 +1270,7 @@ export default function HomePage() {
                     {notifications.map((item: any) => (
                       <div
                         key={item.id}
-                        className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left ${
+                        className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left ${
                           item.read || item.is_read ? "bg-white" : "bg-[#F5F9FF]"
                         }`}
                       >
@@ -1266,21 +1334,30 @@ export default function HomePage() {
                             <span className="font-bold">
                               {item.actor_username || item.username || "ChitPix"}
                             </span>{" "}
-                            {item.message ||
-                              item.content ||
-                              item.type ||
-                              "sent you an update"}
+                            {getNotificationText(item)}
                           </p>
 
                           <p className="mt-1 text-[11px] text-slate-400">
-                            {item.created_at
-                              ? new Date(item.created_at).toLocaleString()
-                              : ""}
+                            {notificationTimeAgo(item.created_at)}
                           </p>
                         </button>
 
+                        {item.type === "follow" && (
+                          <button
+                            type="button"
+                            onClick={() => toggleFollowBack(item)}
+                            className={`shrink-0 rounded-lg px-4 py-1.5 text-[13px] font-semibold ${
+                              item.is_following_back
+                                ? "bg-zinc-200 text-zinc-900"
+                                : "bg-[#0095F6] text-white"
+                            }`}
+                          >
+                            {item.is_following_back ? "Following" : "Follow back"}
+                          </button>
+                        )}
+
                         {!item.read && !item.is_read && (
-                          <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#0095F6]" />
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0095F6]" />
                         )}
                       </div>
                     ))}
@@ -1290,10 +1367,11 @@ export default function HomePage() {
             </div>
           </div>
         )}
-              </div>
+      </div>
 
       {/* BOTTOM NAVIGATION */}
       <BottomNav />
     </main>
   )
 }
+  
