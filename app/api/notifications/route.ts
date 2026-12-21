@@ -113,13 +113,16 @@ export async function POST(req: Request) {
       actor_id: user.id,
       type,
       content_id: contentId.trim(),
-      message: `${username} ${actionMap[type]}`,
+            message: actionMap[type],
       is_read: false,
     }))
 
-    const { error: insertError } = await supabaseAdmin
+        const { error: insertError } = await supabaseAdmin
       .from("notifications")
-      .insert(rows)
+      .upsert(rows, {
+        onConflict: "recipient_id,actor_id,type,content_id",
+        ignoreDuplicates: true,
+      })
 
     if (insertError) {
       console.error("Notification insert error:", insertError)
@@ -221,6 +224,18 @@ export async function GET() {
         )
         if (url) thumbMap[String(p.id)] = url.trim()
       })
+    }
+        const followingBackSet = new Set<string>()
+    if (actorIds.length > 0) {
+      const { data: followBackRows } = await supabaseAdmin
+        .from("user_follows")
+        .select("following_id")
+        .eq("follower_id", user.id)
+        .in("following_id", actorIds)
+
+      ;(followBackRows || []).forEach((r: any) =>
+        followingBackSet.add(String(r.following_id))
+      )
     }
     const result = dedupedNotifications.map((n: any) => {
       const actor = profiles.find((p: any) => p.id === n.actor_id)
