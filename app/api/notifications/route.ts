@@ -205,7 +205,9 @@ export async function GET() {
         const postIds = Array.from(
       new Set(
         dedupedNotifications
-          .filter((n: any) => n.type === "post" || n.type === "reel")
+                    .filter((n: any) =>
+            ["post", "reel", "like", "comment"].includes(n.type)
+          )
           .map((n: any) => String(n.content_id))
           .filter(Boolean)
       )
