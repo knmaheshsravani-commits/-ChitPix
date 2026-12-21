@@ -1,36 +1,164 @@
-import { S3Client, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3"
-const R2 = new S3Client({ region:'auto', endpoint:`https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`, credentials:{ accessKeyId:process.env.R2_ACCESS_KEY_ID!, secretAccessKey:process.env.R2_SECRET_ACCESS_KEY! } })
-const BUCKET = process.env.R2_BUCKET_NAME || 'chitpix'
-const KEY = "data/follows.json"
-async function getFollows(){ try{ const r=await R2.send(new GetObjectCommand({Bucket:BUCKET, Key:KEY})); const t=await r.Body?.transformToString(); return t?JSON.parse(t):[] }catch{return[]} }
-export async function POST(req:Request){
-  const {follower, following} = await req.json()
-  const follows = await getFollows()
-  const exists = follows.find((f:any)=>f.follower===follower && f.following===following)
-  let action='followed'
-  if(exists){
-    const filtered = follows.filter((f:any)=>!(f.follower===follower && f.following===following))
-    await R2.send(new PutObjectCommand({Bucket:BUCKET, Key:KEY, Body:JSON.stringify(filtered), ContentType:"application/json"}))
-    action='unfollowed'
-  } else {
-    follows.push({follower, following, created_at:new Date().toISOString()})
-    await R2.send(new PutObjectCommand({Bucket:BUCKET, Key:KEY, Body:JSON.stringify(follows), ContentType:"application/json"}))
-    // Notification create - R2
-    await fetch(`${process.env.NEXT_PUBLIC_BASE_URL||''}/api/notifications`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({toUser:following, fromUser:follower, type:'follow', message:`${follower} started following you`})}).catch(async()=>{
-      // Direct R2 fallback
-      try{
-        let notifs:any[]=[]; try{ const r=await R2.send(new GetObjectCommand({Bucket:BUCKET, Key:"data/notifications.json"})); const t=await r.Body?.transformToString(); notifs=t?JSON.parse(t):[] }catch{}
-        notifs.unshift({id:Date.now().toString(), toUser:following, fromUser:follower, type:'follow', message:`${follower} started following you`, read:false, created_at:new Date().toISOString()})
-        await R2.send(new PutObjectCommand({Bucket:BUCKET, Key:"data/notifications.json", Body:JSON.stringify(notifs.slice(0,100)), ContentType:"application/json"}))
-      }catch{}
-    })
-  }
-  return Response.json({success:true, action})
+import { NextResponse } from "next/server"
+import { createServerClient } from "@supabase/ssr"
+import { cookies } from "next/headers"
+import { supabaseAdmin } from "../../../lib/supabaseAdmin"
+
+export const runtime = "nodejs"
+
+async function getAuthenticatedUser() {
+  const cookieStore = await cookies()
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll() {},
+      },
+    }
+  )
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser()
+  if (error || !user) return null
+  return user
 }
-export async function GET(req:Request){
-  const {searchParams} = new URL(req.url)
-  const user = searchParams.get('user')
-  const follows = await getFollows()
-  if(user) return Response.json(follows.filter((f:any)=>f.follower===user || f.following===user))
-  return Response.json(follows)
+
+// FOLLOW / UNFOLLOW TOGGLE
+export async function POST(req: Request) {
+  try {
+    const user = await getAuthenticatedUser()
+    if (!user) {
+      return NextResponse.json(
+        { success: false, error: "Please login first" },
+        { status: 401 }
+      )
+    }
+
+    const body = await req.json()
+    const following = typeof body?.following === "string" ? body.following.trim() : ""
+
+    if (!following || following === user.id) {
+      return NextResponse.json(
+        { success: false, error: "Invalid user" },
+        { status: 400 }
+      )
+    }
+
+    const { data: existing } = await supabaseAdmin
+      .from("user_follows")
+      .select("follower_id")
+      .eq("follower_id", user.id)
+      .eq("following_id", following)
+      .maybeSingle()
+
+    if (existing) {
+      const { error } = await supabaseAdmin
+        .from("user_follows")
+        .delete()
+        .eq("follower_id", user.id)
+        .eq("following_id", following)
+
+      if (error) {
+        return NextResponse.json(
+          { success: false, error: "Could not unfollow" },
+          { status: 500 }
+        )
+      }
+
+      // Unfollow ayithe follow notification kuda remove
+      await supabaseAdmin
+        .from("notifications")
+        .delete()
+        .eq("recipient_id", following)
+        .eq("actor_id", user.id)
+        .eq("type", "follow")
+
+      return NextResponse.json({ success: true, action: "unfollowed" })
+    }
+
+    const { error: insertError } = await supabaseAdmin
+      .from("user_follows")
+      .insert({ follower_id: user.id, following_id: following })
+
+    if (insertError) {
+      return NextResponse.json(
+        { success: false, error: "Could not follow" },
+        { status: 500 }
+      )
+    }
+
+    // Follow notification direct DB lo save (HTTP call avasaram ledu)
+    const { error: notifError } = await supabaseAdmin
+      .from("notifications")
+      .upsert(
+        {
+          recipient_id: following,
+          actor_id: user.id,
+          type: "follow",
+          content_id: user.id,
+          message: "started following you",
+          is_read: false,
+        },
+        {
+          onConflict: "recipient_id,actor_id,type,content_id",
+          ignoreDuplicates: true,
+        }
+      )
+
+    if (notifError) {
+      console.error("Follow notification error:", notifError)
+    }
+
+    return NextResponse.json({ success: true, action: "followed" })
+  } catch (error) {
+    console.error("Follow POST error:", error)
+    return NextResponse.json(
+      { success: false, error: "Server error" },
+      { status: 500 }
+    )
+  }
+}
+
+// GET FOLLOWS (?user=<id> ఇస్తే ఆ user కి సంబంధించినవి)
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url)
+    const userId = searchParams.get("user")
+
+    let query = supabaseAdmin
+      .from("user_follows")
+      .select("follower_id, following_id, created_at")
+
+    if (userId) {
+      query = query.or(`follower_id.eq.${userId},following_id.eq.${userId}`)
+    }
+
+    const { data, error } = await query
+
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: "Could not load follows" },
+        { status: 500 }
+      )
+    }
+
+    // Old frontend format kuda work avvali
+    const result = (data || []).map((f: any) => ({
+      follower: f.follower_id,
+      following: f.following_id,
+      created_at: f.created_at,
+    }))
+
+    return NextResponse.json(result)
+  } catch (error) {
+    console.error("Follow GET error:", error)
+    return NextResponse.json(
+      { success: false, error: "Server error" },
+      { status: 500 }
+    )
+  }
 }
