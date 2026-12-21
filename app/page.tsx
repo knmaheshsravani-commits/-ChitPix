@@ -275,6 +275,10 @@ function getNotificationText(item: any): string {
       return "added to their story"
     case "follow":
       return "started following you"
+          case "like":
+      return "liked your post"
+    case "comment":
+      return "commented on your post"
     default:
       return "sent you a notification"
   }
