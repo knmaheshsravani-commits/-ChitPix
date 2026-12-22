@@ -305,6 +305,24 @@ function dedupeNotifications(list: any[]): any[] {
     return true
   })
 }
+function groupNotifications(list: any[]) {
+  const now = Date.now()
+  const day = 24 * 60 * 60 * 1000
+  const groups = [
+    { label: "Today", rows: [] as any[] },
+    { label: "Yesterday", rows: [] as any[] },
+    { label: "Last 7 days", rows: [] as any[] },
+    { label: "Earlier", rows: [] as any[] },
+  ]
+  list.forEach((n) => {
+    const age = now - new Date(n.created_at).getTime()
+    if (age < day) groups[0].rows.push(n)
+    else if (age < 2 * day) groups[1].rows.push(n)
+    else if (age < 7 * day) groups[2].rows.push(n)
+    else groups[3].rows.push(n)
+  })
+  return groups.filter((g) => g.rows.length > 0)
+}
 export default function HomePage() {
   const router = useRouter()
 
@@ -1211,161 +1229,156 @@ export default function HomePage() {
             </section>
           </div>
         )}
-                      {/* NOTIFICATIONS SCREEN */}
+                              {/* NOTIFICATIONS SCREEN (Instagram style) */}
         {showNotif && (
           <div className="fixed inset-0 z-[99995] overflow-y-auto bg-white">
             <div className="mx-auto min-h-screen max-w-[600px] bg-white">
-              <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-4 backdrop-blur">
-                <div className="flex items-center gap-3">
+              <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 py-4">
+                <div className="flex items-center gap-4">
                   <button
                     type="button"
                     onClick={() => setShowNotif(false)}
-                    className="rounded-full bg-slate-100 p-2"
                     aria-label="Back"
+                    className="p-1 text-[#262626]"
                   >
-                    <ChitIcon name="close" size={20} />
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
                   </button>
-                  <div>
-                    <h2 className="text-lg font-black text-slate-900">
-                      Notifications
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Your ChitPix activity
-                    </p>
-                  </div>
+                  <h2 className="text-[20px] font-bold text-[#262626]">
+                    Notifications
+                  </h2>
                 </div>
 
                 {unreadCount > 0 && (
                   <button
                     type="button"
                     onClick={markAllNotificationsRead}
-                    className="text-xs font-bold text-[#0095F6]"
+                    className="text-xs font-semibold text-[#0095F6]"
                   >
                     Mark all read
                   </button>
                 )}
               </header>
 
-              <div className="p-4">
+              <div className="pb-10">
                 {notifError && (
-                  <p className="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">
+                  <p className="mx-4 mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">
                     {notifError}
                   </p>
                 )}
 
                 {notifLoading ? (
-                  <div className="py-16 text-center text-sm text-slate-500">
+                  <div className="py-16 text-center text-sm text-[#8E8E8E]">
                     Loading notifications...
                   </div>
                 ) : notifications.length === 0 ? (
                   <div className="py-20 text-center">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-fuchsia-50 text-3xl">
-                      🔔
-                    </div>
-                    <h3 className="font-bold text-slate-900">
+                    <h3 className="font-bold text-[#262626]">
                       No notifications yet
                     </h3>
-                    <p className="mt-2 text-sm text-slate-500">
-                      Your activity updates will appear here.
+                    <p className="mt-2 text-sm text-[#8E8E8E]">
+                      When people interact with you, it will show up here.
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    {notifications.map((item: any) => (
-                      <div
-                        key={item.id}
-                        className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left ${
-                          item.read || item.is_read ? "bg-white" : "bg-[#F5F9FF]"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await markNotificationRead(item)
+                  groupNotifications(notifications).map((group) => (
+                    <section key={group.label}>
+                      <h3 className="px-4 pb-2 pt-4 text-[16px] font-bold text-[#262626]">
+                        {group.label}
+                      </h3>
 
-                            const username =
-                              item.actor_username || item.username
-
-                            if (username) {
-                              setShowNotif(false)
-                              router.push(
-                                `/profile/${encodeURIComponent(username)}`
-                              )
-                            }
-                          }}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEFEF] text-[#262626]"
-                          aria-label="Open user profile"
-                        >
-                          {item.actor_avatar ||
+                      {group.rows.map((item: any) => {
+                        const unread = !item.read && !item.is_read
+                        const name =
+                          item.actor_username || item.username || "ChitPix"
+                        const avatar =
+                          item.actor_avatar ||
                           item.actor_avatar_url ||
-                          item.avatar_url ? (
-                            <img
-                              src={
-                                item.actor_avatar ||
-                                item.actor_avatar_url ||
-                                item.avatar_url
-                              }
-                              alt="User profile"
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <span className="font-bold">
-                              {(item.actor_username || item.username || "C")
-                                .charAt(0)
-                                .toUpperCase()}
-                            </span>
-                          )}
-                        </button>
+                          item.avatar_url
 
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await markNotificationRead(item)
+                        const openProfile = async () => {
+                          await markNotificationRead(item)
+                          if (item.actor_username || item.username) {
+                            setShowNotif(false)
+                            router.push(
+                              `/profile/${encodeURIComponent(
+                                item.actor_username || item.username
+                              )}`
+                            )
+                          }
+                        }
 
-                            const username =
-                              item.actor_username || item.username
-
-                            if (username) {
-                              setShowNotif(false)
-                              router.push(
-                                `/profile/${encodeURIComponent(username)}`
-                              )
-                            }
-                          }}
-                          className="min-w-0 flex-1 text-left"
-                        >
-                          <p className="break-words text-sm text-slate-800">
-                            <span className="font-bold">
-                              {item.actor_username || item.username || "ChitPix"}
-                            </span>{" "}
-                            {getNotificationText(item)}
-                          </p>
-
-                          <p className="mt-1 text-[11px] text-slate-400">
-                            {notificationTimeAgo(item.created_at)}
-                          </p>
-                        </button>
-
-                        {item.type === "follow" && (
-                          <button
-                            type="button"
-                            onClick={() => toggleFollowBack(item)}
-                            className={`shrink-0 rounded-lg px-4 py-1.5 text-[13px] font-semibold ${
-                              item.is_following_back
-                                ? "bg-zinc-200 text-zinc-900"
-                                : "bg-[#0095F6] text-white"
+                        return (
+                          <div
+                            key={item.id}
+                            className={`flex items-center gap-3 px-4 py-3 ${
+                              unread ? "bg-[#EFF8FF]" : "bg-white"
                             }`}
                           >
-                            {item.is_following_back ? "Following" : "Follow back"}
-                          </button>
-                        )}
+                            <button
+                              type="button"
+                              onClick={openProfile}
+                              className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                            >
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEFEF] text-[#262626]">
+                                {avatar ? (
+                                  <img
+                                    src={avatar}
+                                    alt={name}
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="font-bold">
+                                    {name.charAt(0).toUpperCase()}
+                                  </span>
+                                )}
+                              </div>
 
-                        {!item.read && !item.is_read && (
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0095F6]" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                              <p className="min-w-0 text-[14px] leading-snug text-[#262626]">
+                                <span className="font-semibold">{name}</span>{" "}
+                                {getNotificationText(item)}{" "}
+                                <span className="text-[#8E8E8E]">
+                                  {notificationTimeAgo(item.created_at)}
+                                </span>
+                              </p>
+                            </button>
+
+                            {item.type === "follow" ? (
+                              <button
+                                type="button"
+                                onClick={() => toggleFollowBack(item)}
+                                className={`shrink-0 rounded-lg px-4 py-1.5 text-[13px] font-semibold ${
+                                  item.is_following_back
+                                    ? "bg-[#EFEFEF] text-[#262626]"
+                                    : "bg-[#0095F6] text-white"
+                                }`}
+                              >
+                                {item.is_following_back
+                                  ? "Following"
+                                  : "Follow back"}
+                              </button>
+                            ) : item.thumb_url ? (
+                              <img
+                                src={item.thumb_url}
+                                alt=""
+                                className="h-11 w-11 shrink-0 rounded-md object-cover"
+                              />
+                            ) : null}
+                          </div>
+                        )
+                      })}
+                    </section>
+                  ))
                 )}
               </div>
             </div>
