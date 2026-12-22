@@ -1367,12 +1367,22 @@ export default function HomePage() {
                                   ? "Following"
                                   : "Follow back"}
                               </button>
-                            ) : item.thumb_url ? (
-                              <img
-                                src={item.thumb_url}
-                                alt=""
-                                className="h-11 w-11 shrink-0 rounded-md object-cover"
-                              />
+                                                        ) : item.thumb_url ? (
+                              /\.(mp4|webm|mov|m4v)(\?|$)/i.test(item.thumb_url) ? (
+                                <video
+                                  src={item.thumb_url}
+                                  muted
+                                  playsInline
+                                  preload="metadata"
+                                  className="h-11 w-11 shrink-0 rounded-md object-cover"
+                                />
+                              ) : (
+                                <img
+                                  src={item.thumb_url}
+                                  alt=""
+                                  className="h-11 w-11 shrink-0 rounded-md object-cover"
+                                />
+                              )
                             ) : null}
                           </div>
                         )
