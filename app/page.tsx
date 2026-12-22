@@ -348,7 +348,8 @@ export default function HomePage() {
   const [notifications, setNotifications] = useState<any[]>([])
   const [notifLoading, setNotifLoading] = useState(false)
   const [notifError, setNotifError] = useState("")
-
+    const [suggestions, setSuggestions] = useState<any[]>([])
+  const [suggestFollowMap, setSuggestFollowMap] = useState<Record<string, boolean>>({})
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [caption, setCaption] = useState("")
   const [price, setPrice] = useState("")
@@ -796,10 +797,10 @@ export default function HomePage() {
     return true
   })
     // OPEN NOTIFICATIONS
-  const openNotifications = async () => {
+    const openNotifications = async () => {
     setShowNotif(true)
-    await loadNotifications()
-  }
+    await Promise.all([loadNotifications(), loadSuggestions()])
+    }
 
   // OPEN MESSAGES
   const openMessages = () => {
@@ -896,7 +897,34 @@ export default function HomePage() {
       setFollowState(wasFollowing)
     }
   }
+    // LOAD SUGGESTIONS
+  const loadSuggestions = async () => {
+    try {
+      const res = await fetch("/api/suggestions", { cache: "no-store" })
+      if (!res.ok) return
+      const data = await res.json()
+      setSuggestions(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error("Suggestions error:", err)
+    }
+  }
 
+  // FOLLOW FROM SUGGESTIONS
+  const toggleSuggestion = async (userId: string) => {
+    const wasFollowing = !!suggestFollowMap[userId]
+    setSuggestFollowMap((prev) => ({ ...prev, [userId]: !wasFollowing }))
+
+    try {
+      const res = await fetch("/api/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ following: userId }),
+      })
+      if (!res.ok) throw new Error("Follow failed")
+    } catch {
+      setSuggestFollowMap((prev) => ({ ...prev, [userId]: wasFollowing }))
+    }
+  }
   // UNREAD NOTIFICATION COUNT
   const unreadCount = notifications.filter(
     (item: any) => !item.read && !item.is_read
@@ -1293,6 +1321,61 @@ export default function HomePage() {
                 ) : (
                   groupNotifications(notifications).map((group) => (
                     <section key={group.label}>
+                                      {suggestions.length > 0 && (
+                  <section>
+                    <h3 className="px-4 pb-2 pt-5 text-[16px] font-bold text-[#262626]">
+                      Suggested for you
+                    </h3>
+
+                    {suggestions.map((s: any) => {
+                      const followed = !!suggestFollowMap[s.id]
+                      const sName = s.username || "user"
+                      const avatarSrc = fixAvatarUrl(s.avatar_url)
+
+                      return (
+                        <div
+                          key={s.id}
+                          className="flex items-center gap-3 px-4 py-3"
+                        >
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEFEF] text-[#262626]">
+                            {avatarSrc ? (
+                              <img
+                                src={avatarSrc}
+                                alt={sName}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <span className="font-bold">
+                                {sName.charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[14px] font-semibold text-[#262626]">
+                              {sName}
+                            </p>
+                            <p className="truncate text-[12px] text-[#8E8E8E]">
+                              {s.full_name || "Suggested for you"}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleSuggestion(s.id)}
+                            className={`shrink-0 rounded-lg px-4 py-1.5 text-[13px] font-semibold ${
+                              followed
+                                ? "bg-[#EFEFEF] text-[#262626]"
+                                : "bg-[#0095F6] text-white"
+                            }`}
+                          >
+                            {followed ? "Following" : "Follow"}
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </section>
+                )}
                       <h3 className="px-4 pb-2 pt-4 text-[16px] font-bold text-[#262626]">
                         {group.label}
                       </h3>
