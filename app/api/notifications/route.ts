@@ -213,20 +213,37 @@ export async function GET() {
       )
     )
 
-    const thumbMap: Record<string, string> = {}
+        const thumbMap: Record<string, string> = {}
+    const existingPostIds = new Set<string>()
+    let postLookupOk = true
+
     if (postIds.length > 0) {
-      const { data: postRows } = await supabaseAdmin
+      const { data: postRows, error: postError } = await supabaseAdmin
         .from("posts")
         .select("id, image_url, r2_url")
         .in("id", postIds)
 
+      if (postError) {
+        postLookupOk = false
+        console.error("Notification post lookup error:", postError)
+      }
+
       ;(postRows || []).forEach((p: any) => {
+        existingPostIds.add(String(p.id))
         const url = [p.image_url, p.r2_url].find(
           (u: any) => typeof u === "string" && /^https?:\/\//i.test(u.trim())
         )
         if (url) thumbMap[String(p.id)] = url.trim()
       })
     }
+
+    const POST_TYPES = ["post", "reel", "like", "comment"]
+    const visibleNotifications = dedupedNotifications.filter(
+      (n: any) =>
+        !POST_TYPES.includes(n.type) ||
+        !postLookupOk ||
+        existingPostIds.has(String(n.content_id))
+    )
         const followingBackSet = new Set<string>()
     if (actorIds.length > 0) {
       const { data: followBackRows } = await supabaseAdmin
@@ -239,7 +256,7 @@ export async function GET() {
         followingBackSet.add(String(r.following_id))
       )
     }
-    const result = dedupedNotifications.map((n: any) => {
+        const result = visibleNotifications.map((n: any) => {
       const actor = profiles.find((p: any) => p.id === n.actor_id)
       const actorUsername = actor?.username || "ChitPix User"
 
