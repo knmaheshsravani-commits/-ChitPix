@@ -555,7 +555,7 @@ export default function HomePage() {
     if (usernames.length > 0) {
       const { data: rows, error: usernameError } = await supabase
         .from("profiles")
-        .select("id, username, full_name, avatar_url")
+                .select("id, username, avatar_url")
         .in("username", usernames)
 
       if (usernameError) {
