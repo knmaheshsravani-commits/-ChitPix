@@ -343,16 +343,17 @@ function groupNotifications(list: any[]) {
   const now = Date.now()
   const day = 24 * 60 * 60 * 1000
   const groups = [
-    { label: "Today", rows: [] as any[] },
-    { label: "Yesterday", rows: [] as any[] },
+    { label: "Featured", rows: [] as any[] },
     { label: "Last 7 days", rows: [] as any[] },
+    { label: "Last 30 days", rows: [] as any[] },
     { label: "Earlier", rows: [] as any[] },
   ]
   list.forEach((n) => {
     const age = now - new Date(n.created_at).getTime()
-    if (age < day) groups[0].rows.push(n)
-    else if (age < 2 * day) groups[1].rows.push(n)
-    else if (age < 7 * day) groups[2].rows.push(n)
+    const unread = !n.read && !n.is_read
+    if (unread && age < day) groups[0].rows.push(n)
+    else if (age < 7 * day) groups[1].rows.push(n)
+    else if (age < 30 * day) groups[2].rows.push(n)
     else groups[3].rows.push(n)
   })
   return groups.filter((g) => g.rows.length > 0)
@@ -1311,8 +1312,8 @@ export default function HomePage() {
         {showNotif && (
           <div className="fixed inset-0 z-[99995] overflow-y-auto bg-white">
             <div className="mx-auto min-h-screen max-w-[600px] bg-white">
-              <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 py-4">
-                <div className="flex items-center gap-4">
+                            <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 py-5">
+                <div className="flex items-center gap-6">
                   <button
                     type="button"
                     onClick={() => setShowNotif(false)}
@@ -1320,8 +1321,8 @@ export default function HomePage() {
                     className="p-1 text-[#262626]"
                   >
                     <svg
-                      width="24"
-                      height="24"
+                      width="26"
+                      height="26"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -1332,7 +1333,7 @@ export default function HomePage() {
                       <path d="M19 12H5M12 19l-7-7 7-7" />
                     </svg>
                   </button>
-                  <h2 className="text-[20px] font-bold text-[#262626]">
+                  <h2 className="text-[22px] font-bold text-[#262626]">
                     Notifications
                   </h2>
                 </div>
@@ -1341,7 +1342,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={markAllNotificationsRead}
-                    className="text-xs font-semibold text-[#0095F6]"
+                    className="text-[15px] font-medium text-[#0095F6]"
                   >
                     Mark all read
                   </button>
