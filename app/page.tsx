@@ -630,7 +630,13 @@ export default function HomePage() {
         ? result
         : result?.notifications || result?.data || []
 
-      setNotifications(dedupeNotifications(items))
+            const DAY = 24 * 60 * 60 * 1000
+      const visible = items.filter(
+        (n: any) =>
+          n.type !== "story" ||
+          Date.now() - new Date(n.created_at).getTime() < DAY
+      )
+      setNotifications(dedupeNotifications(visible))
     } catch (err: any) {
       console.error("Notification error:", err)
       setNotifError(err.message || "Notifications load failed")
