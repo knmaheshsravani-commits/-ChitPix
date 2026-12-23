@@ -275,7 +275,7 @@ function getNotificationText(item: any): string {
       return "added to their story"
     case "follow":
       return "started following you"
-          case "like":
+    case "like":
       return "liked your post"
     case "comment":
       return "commented on your post"
@@ -295,6 +295,7 @@ function notificationTimeAgo(iso?: string): string {
   if (days < 7) return `${days}d`
   return `${Math.floor(days / 7)}w`
 }
+
 function RingAvatar({
   src,
   name,
@@ -330,6 +331,7 @@ function RingAvatar({
     </div>
   )
 }
+
 function dedupeNotifications(list: any[]): any[] {
   const seen = new Set<string>()
   return list.filter((n) => {
@@ -339,6 +341,7 @@ function dedupeNotifications(list: any[]): any[] {
     return true
   })
 }
+
 function groupNotifications(list: any[]) {
   const now = Date.now()
   const day = 24 * 60 * 60 * 1000
@@ -383,7 +386,7 @@ export default function HomePage() {
   const [notifications, setNotifications] = useState<any[]>([])
   const [notifLoading, setNotifLoading] = useState(false)
   const [notifError, setNotifError] = useState("")
-    
+
   const storyRingUsers = useStoryRingUsers()
 
   const hasStoryRing = (id: string) => {
@@ -393,7 +396,8 @@ export default function HomePage() {
     if (Array.isArray(s)) return s.includes(id)
     return false
   }
-    const [suggestions, setSuggestions] = useState<any[]>([])
+
+  const [suggestions, setSuggestions] = useState<any[]>([])
   const [suggestFollowMap, setSuggestFollowMap] = useState<Record<string, boolean>>({})
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [caption, setCaption] = useState("")
@@ -601,7 +605,7 @@ export default function HomePage() {
       }
     })
 
-        setPosts(formattedPosts.filter((p: any) => profileById.has(p.user_id)))
+    setPosts(formattedPosts.filter((p: any) => profileById.has(p.user_id)))
     setLoading(false)
   }
 
@@ -610,7 +614,7 @@ export default function HomePage() {
     loadPosts()
   }, [])
 
-  // LOAD NOTIFICATIONS (dedupe applied)
+  // LOAD NOTIFICATIONS (dedupe + expired stories hidden)
   const loadNotifications = async () => {
     setNotifLoading(true)
     setNotifError("")
@@ -631,7 +635,7 @@ export default function HomePage() {
         ? result
         : result?.notifications || result?.data || []
 
-            const DAY = 24 * 60 * 60 * 1000
+      const DAY = 24 * 60 * 60 * 1000
       const visible = items.filter(
         (n: any) =>
           n.type !== "story" ||
@@ -848,10 +852,10 @@ export default function HomePage() {
     return true
   })
     // OPEN NOTIFICATIONS
-    const openNotifications = async () => {
+  const openNotifications = async () => {
     setShowNotif(true)
     await Promise.all([loadNotifications(), loadSuggestions()])
-    }
+  }
 
   // OPEN MESSAGES
   const openMessages = () => {
@@ -948,7 +952,8 @@ export default function HomePage() {
       setFollowState(wasFollowing)
     }
   }
-    // LOAD SUGGESTIONS
+
+  // LOAD SUGGESTIONS
   const loadSuggestions = async () => {
     try {
       const res = await fetch("/api/suggestions", { cache: "no-store" })
@@ -976,6 +981,7 @@ export default function HomePage() {
       setSuggestFollowMap((prev) => ({ ...prev, [userId]: wasFollowing }))
     }
   }
+
   // UNREAD NOTIFICATION COUNT
   const unreadCount = notifications.filter(
     (item: any) => !item.read && !item.is_read
@@ -1308,11 +1314,11 @@ export default function HomePage() {
             </section>
           </div>
         )}
-                              {/* NOTIFICATIONS SCREEN (Instagram style) */}
+                      {/* NOTIFICATIONS SCREEN (Instagram style) */}
         {showNotif && (
           <div className="fixed inset-0 z-[99995] overflow-y-auto bg-white">
             <div className="mx-auto min-h-screen max-w-[600px] bg-white">
-                            <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 py-5">
+              <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 py-5">
                 <div className="flex items-center gap-6">
                   <button
                     type="button"
@@ -1372,7 +1378,97 @@ export default function HomePage() {
                 ) : (
                   groupNotifications(notifications).map((group) => (
                     <section key={group.label}>
-                                      {suggestions.length > 0 && (
+                      <h3 className="px-4 pb-2 pt-4 text-[16px] font-bold text-[#262626]">
+                        {group.label}
+                      </h3>
+
+                      {group.rows.map((item: any) => {
+                        const unread = !item.read && !item.is_read
+                        const name =
+                          item.actor_username || item.username || "ChitPix"
+                        const avatar =
+                          item.actor_avatar ||
+                          item.actor_avatar_url ||
+                          item.avatar_url
+
+                        const openProfile = async () => {
+                          await markNotificationRead(item)
+                          if (item.actor_username || item.username) {
+                            setShowNotif(false)
+                            router.push(
+                              `/profile/${encodeURIComponent(
+                                item.actor_username || item.username
+                              )}`
+                            )
+                          }
+                        }
+
+                        return (
+                          <div
+                            key={item.id}
+                            className={`flex items-center gap-3 px-4 py-3 ${
+                              unread ? "bg-[#EFF8FF]" : "bg-white"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={openProfile}
+                              className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                            >
+                              <RingAvatar
+                                src={avatar}
+                                name={name}
+                                hasStory={hasStoryRing(item.actor_id)}
+                              />
+
+                              <p className="min-w-0 text-[14px] leading-snug text-[#262626]">
+                                <span className="font-semibold">{name}</span>{" "}
+                                {getNotificationText(item)}{" "}
+                                <span className="text-[#8E8E8E]">
+                                  {notificationTimeAgo(item.created_at)}
+                                </span>
+                              </p>
+                            </button>
+
+                            {item.type === "follow" ? (
+                              <button
+                                type="button"
+                                onClick={() => toggleFollowBack(item)}
+                                className={`shrink-0 rounded-lg px-4 py-1.5 text-[13px] font-semibold ${
+                                  item.is_following_back
+                                    ? "bg-[#EFEFEF] text-[#262626]"
+                                    : "bg-[#0095F6] text-white"
+                                }`}
+                              >
+                                {item.is_following_back
+                                  ? "Following"
+                                  : "Follow back"}
+                              </button>
+                            ) : item.thumb_url ? (
+                              /\.(mp4|webm|mov|m4v)(\?|$)/i.test(item.thumb_url) ? (
+                                <video
+                                  src={item.thumb_url}
+                                  muted
+                                  playsInline
+                                  preload="metadata"
+                                  className="h-11 w-11 shrink-0 rounded-md object-cover"
+                                />
+                              ) : (
+                                <img
+                                  src={item.thumb_url}
+                                  alt=""
+                                  className="h-11 w-11 shrink-0 rounded-md object-cover"
+                                />
+                              )
+                            ) : null}
+                          </div>
+                        )
+                      })}
+                    </section>
+                  ))
+                )}
+
+                {suggestions.length > 0 && (
                   <section>
                     <h3 className="px-4 pb-2 pt-5 text-[16px] font-bold text-[#262626]">
                       Suggested for you
@@ -1420,96 +1516,6 @@ export default function HomePage() {
                   </section>
                 )}
               </div>
-                      <h3 className="px-4 pb-2 pt-4 text-[16px] font-bold text-[#262626]">
-                        {group.label}
-                      </h3>
-
-                      {group.rows.map((item: any) => {
-                        const unread = !item.read && !item.is_read
-                        const name =
-                          item.actor_username || item.username || "ChitPix"
-                        const avatar =
-                          item.actor_avatar ||
-                          item.actor_avatar_url ||
-                          item.avatar_url
-
-                        const openProfile = async () => {
-                          await markNotificationRead(item)
-                          if (item.actor_username || item.username) {
-                            setShowNotif(false)
-                            router.push(
-                              `/profile/${encodeURIComponent(
-                                item.actor_username || item.username
-                              )}`
-                            )
-                          }
-                        }
-
-                        return (
-                          <div
-                            key={item.id}
-                            className={`flex items-center gap-3 px-4 py-3 ${
-                              unread ? "bg-[#EFF8FF]" : "bg-white"
-                            }`}
-                          >
-                            <button
-                              type="button"
-                              onClick={openProfile}
-                              className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                            >
-                                                            <RingAvatar
-                                src={avatar}
-                                name={name}
-                                hasStory={hasStoryRing(item.actor_id)}
-                              />
-
-                              <p className="min-w-0 text-[14px] leading-snug text-[#262626]">
-                                <span className="font-semibold">{name}</span>{" "}
-                                {getNotificationText(item)}{" "}
-                                <span className="text-[#8E8E8E]">
-                                  {notificationTimeAgo(item.created_at)}
-                                </span>
-                              </p>
-                            </button>
-
-                            {item.type === "follow" ? (
-                              <button
-                                type="button"
-                                onClick={() => toggleFollowBack(item)}
-                                className={`shrink-0 rounded-lg px-4 py-1.5 text-[13px] font-semibold ${
-                                  item.is_following_back
-                                    ? "bg-[#EFEFEF] text-[#262626]"
-                                    : "bg-[#0095F6] text-white"
-                                }`}
-                              >
-                                {item.is_following_back
-                                  ? "Following"
-                                  : "Follow back"}
-                              </button>
-                                                        ) : item.thumb_url ? (
-                              /\.(mp4|webm|mov|m4v)(\?|$)/i.test(item.thumb_url) ? (
-                                <video
-                                  src={item.thumb_url}
-                                  muted
-                                  playsInline
-                                  preload="metadata"
-                                  className="h-11 w-11 shrink-0 rounded-md object-cover"
-                                />
-                              ) : (
-                                <img
-                                  src={item.thumb_url}
-                                  alt=""
-                                  className="h-11 w-11 shrink-0 rounded-md object-cover"
-                                />
-                              )
-                            ) : null}
-                          </div>
-                        )
-                      })}
-                    </section>
-                  ))
-                )}
-              </div>
             </div>
           </div>
         )}
@@ -1520,4 +1526,3 @@ export default function HomePage() {
     </main>
   )
 }
-  
