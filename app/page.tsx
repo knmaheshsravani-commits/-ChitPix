@@ -1372,6 +1372,8 @@ export default function HomePage() {
                 ) : (
                   groupNotifications(notifications).map((group) => (
                     <section key={group.label}>
+                                      ))
+                )}
                                       {suggestions.length > 0 && (
                   <section>
                     <h3 className="px-4 pb-2 pt-5 text-[16px] font-bold text-[#262626]">
@@ -1388,7 +1390,7 @@ export default function HomePage() {
                           key={s.id}
                           className="flex items-center gap-3 px-4 py-3"
                         >
-                                                    <RingAvatar
+                          <RingAvatar
                             src={avatarSrc}
                             name={sName}
                             hasStory={hasStoryRing(s.id)}
@@ -1419,6 +1421,7 @@ export default function HomePage() {
                     })}
                   </section>
                 )}
+              </div>
                       <h3 className="px-4 pb-2 pt-4 text-[16px] font-bold text-[#262626]">
                         {group.label}
                       </h3>
