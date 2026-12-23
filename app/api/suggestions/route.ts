@@ -47,7 +47,7 @@ export async function GET() {
 
     const { data: profiles, error } = await supabaseAdmin
       .from("profiles")
-      .select("id, username, full_name, avatar_url")
+            .select("id, username, avatar_url")
       .not("username", "is", null)
       .limit(60)
 
@@ -62,7 +62,6 @@ export async function GET() {
       .map((p: any) => ({
         id: p.id,
         username: p.username,
-        full_name: p.full_name,
         avatar_url: p.avatar_url,
       }))
 
