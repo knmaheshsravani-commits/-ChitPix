@@ -6,7 +6,7 @@ import BottomNav from "./components/BottomNav"
 import Stories from "./components/Stories"
 import PostCard from "./components/PostCard"
 import { supabase } from "../lib/supabase"
-
+import { useStoryRingUsers } from "../lib/storyRing"
 export const dynamic = "force-dynamic"
 
 const R2_PUBLIC =
@@ -285,6 +285,41 @@ function getNotificationText(item: any): string {
 }
 
 function notificationTimeAgo(iso?: string): string {
+  function RingAvatar({
+  src,
+  name,
+  hasStory,
+}: {
+  src?: string | null
+  name: string
+  hasStory?: boolean
+}) {
+  const [failed, setFailed] = useState(false)
+  const initial = (name || "U").charAt(0).toUpperCase()
+
+  return (
+    <div
+      className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full p-[2.5px] ${
+        hasStory
+          ? "bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5]"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#EFEFEF] text-[#262626]">
+        {src && !failed ? (
+          <img
+            src={src}
+            alt={name}
+            onError={() => setFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <span className="font-bold">{initial}</span>
+        )}
+      </div>
+    </div>
+  )
+  }
   if (!iso) return ""
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
   if (mins < 1) return "now"
@@ -348,6 +383,16 @@ export default function HomePage() {
   const [notifications, setNotifications] = useState<any[]>([])
   const [notifLoading, setNotifLoading] = useState(false)
   const [notifError, setNotifError] = useState("")
+    
+  const storyRingUsers = useStoryRingUsers()
+
+  const hasStoryRing = (id: string) => {
+    const s: any = storyRingUsers
+    if (!s) return false
+    if (typeof s.has === "function") return s.has(id)
+    if (Array.isArray(s)) return s.includes(id)
+    return false
+  }
     const [suggestions, setSuggestions] = useState<any[]>([])
   const [suggestFollowMap, setSuggestFollowMap] = useState<Record<string, boolean>>({})
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -1337,19 +1382,11 @@ export default function HomePage() {
                           key={s.id}
                           className="flex items-center gap-3 px-4 py-3"
                         >
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEFEF] text-[#262626]">
-                            {avatarSrc ? (
-                              <img
-                                src={avatarSrc}
-                                alt={sName}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <span className="font-bold">
-                                {sName.charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                          </div>
+                                                    <RingAvatar
+                            src={avatarSrc}
+                            name={sName}
+                            hasStory={hasStoryRing(s.id)}
+                          />
 
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-[14px] font-semibold text-[#262626]">
@@ -1413,19 +1450,11 @@ export default function HomePage() {
                               onClick={openProfile}
                               className="flex min-w-0 flex-1 items-center gap-3 text-left"
                             >
-                              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEFEF] text-[#262626]">
-                                {avatar ? (
-                                  <img
-                                    src={avatar}
-                                    alt={name}
-                                    className="h-full w-full object-cover"
-                                  />
-                                ) : (
-                                  <span className="font-bold">
-                                    {name.charAt(0).toUpperCase()}
-                                  </span>
-                                )}
-                              </div>
+                                                            <RingAvatar
+                                src={avatar}
+                                name={name}
+                                hasStory={hasStoryRing(item.actor_id)}
+                              />
 
                               <p className="min-w-0 text-[14px] leading-snug text-[#262626]">
                                 <span className="font-semibold">{name}</span>{" "}
