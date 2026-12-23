@@ -1372,8 +1372,6 @@ export default function HomePage() {
                 ) : (
                   groupNotifications(notifications).map((group) => (
                     <section key={group.label}>
-                                      ))
-                )}
                                       {suggestions.length > 0 && (
                   <section>
                     <h3 className="px-4 pb-2 pt-5 text-[16px] font-bold text-[#262626]">
