@@ -600,7 +600,7 @@ export default function HomePage() {
       }
     })
 
-    setPosts(formattedPosts)
+        setPosts(formattedPosts.filter((p: any) => profileById.has(p.user_id)))
     setLoading(false)
   }
 
