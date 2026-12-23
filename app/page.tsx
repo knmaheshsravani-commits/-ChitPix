@@ -285,7 +285,17 @@ function getNotificationText(item: any): string {
 }
 
 function notificationTimeAgo(iso?: string): string {
-  function RingAvatar({
+  if (!iso) return ""
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+  if (mins < 1) return "now"
+  if (mins < 60) return `${mins}m`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h`
+  const days = Math.floor(hrs / 24)
+  if (days < 7) return `${days}d`
+  return `${Math.floor(days / 7)}w`
+}
+function RingAvatar({
   src,
   name,
   hasStory,
@@ -319,18 +329,7 @@ function notificationTimeAgo(iso?: string): string {
       </div>
     </div>
   )
-  }
-  if (!iso) return ""
-  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
-  if (mins < 1) return "now"
-  if (mins < 60) return `${mins}m`
-  const hrs = Math.floor(mins / 60)
-  if (hrs < 24) return `${hrs}h`
-  const days = Math.floor(hrs / 24)
-  if (days < 7) return `${days}d`
-  return `${Math.floor(days / 7)}w`
 }
-
 function dedupeNotifications(list: any[]): any[] {
   const seen = new Set<string>()
   return list.filter((n) => {
