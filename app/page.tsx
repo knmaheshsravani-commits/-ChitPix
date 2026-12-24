@@ -363,8 +363,6 @@ function groupNotifications(list: any[]) {
   })
   return groups.filter((g) => g.rows.length > 0)
 }
-  return groups.filter((g) => g.rows.length > 0)
-}
 export default function HomePage() {
   const router = useRouter()
 
