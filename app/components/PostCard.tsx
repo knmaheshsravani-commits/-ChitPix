@@ -455,6 +455,27 @@ export default function PostCard({
         if (error && error.code !== "23505") throw error
 
         if (!error) setLikes(value => value + 1)
+                if (!error && post.user_id && post.user_id !== currentUserId) {
+          supabase
+            .from("notifications")
+            .upsert(
+              {
+                recipient_id: post.user_id,
+                actor_id: currentUserId,
+                type: "like",
+                content_id: post.id,
+                message: "liked your post",
+                is_read: false,
+              },
+              {
+                onConflict: "recipient_id,actor_id,type,content_id",
+                ignoreDuplicates: true,
+              }
+            )
+            .then(({ error: notifError }) => {
+              if (notifError) console.warn("Like notification failed:", notifError)
+            })
+                }
         setLiked(true)
       } else {
         const { error } = await supabase
@@ -462,9 +483,18 @@ export default function PostCard({
           .delete()
           .eq("post_id", post.id)
           .eq("user_id", currentUserId)
-
+       
         if (error) throw error
-
+                supabase
+          .from("notifications")
+          .delete()
+          .eq("recipient_id", post.user_id)
+          .eq("actor_id", currentUserId)
+          .eq("type", "like")
+          .eq("content_id", post.id)
+          .then(({ error: notifError }) => {
+            if (notifError) console.warn("Like notification remove failed:", notifError)
+          })
         setLiked(false)
         setLikes(value => Math.max(0, value - 1))
       }
