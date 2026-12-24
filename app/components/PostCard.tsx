@@ -629,7 +629,27 @@ export default function PostCard({
         .single()
 
       if (error) throw error
-
+            // Post owner ki comment notification (self-comment kaadu)
+      if (post.user_id && post.user_id !== user.id) {
+        supabase
+          .from("notifications")
+          .upsert(
+            {
+              recipient_id: post.user_id,
+              actor_id: user.id,
+              type: "comment",
+              content_id: post.id,
+              message: "commented on your post",
+              is_read: false,
+            },
+            {
+              onConflict: "recipient_id,actor_id,type,content_id",
+            }
+          )
+          .then(({ error: notifError }) => {
+            if (notifError) console.warn("Comment notification failed:", notifError)
+          })
+      }
       setComments(previous => [
         ...previous,
         {
