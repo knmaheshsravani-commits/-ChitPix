@@ -346,6 +346,7 @@ function groupNotifications(list: any[]) {
   const now = Date.now()
   const day = 24 * 60 * 60 * 1000
   const groups = [
+    { label: "New followers", rows: [] as any[] },
     { label: "Featured", rows: [] as any[] },
     { label: "Last 7 days", rows: [] as any[] },
     { label: "Last 30 days", rows: [] as any[] },
@@ -354,11 +355,14 @@ function groupNotifications(list: any[]) {
   list.forEach((n) => {
     const age = now - new Date(n.created_at).getTime()
     const unread = !n.read && !n.is_read
-    if (unread && age < day) groups[0].rows.push(n)
-    else if (age < 7 * day) groups[1].rows.push(n)
-    else if (age < 30 * day) groups[2].rows.push(n)
-    else groups[3].rows.push(n)
+    if (n.type === "follow" && age < 7 * day) groups[0].rows.push(n)
+    else if (unread && age < day) groups[1].rows.push(n)
+    else if (age < 7 * day) groups[2].rows.push(n)
+    else if (age < 30 * day) groups[3].rows.push(n)
+    else groups[4].rows.push(n)
   })
+  return groups.filter((g) => g.rows.length > 0)
+}
   return groups.filter((g) => g.rows.length > 0)
 }
 export default function HomePage() {
