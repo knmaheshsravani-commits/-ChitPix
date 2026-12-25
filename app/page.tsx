@@ -7,6 +7,7 @@ import Stories from "./components/Stories"
 import PostCard from "./components/PostCard"
 import { supabase } from "../lib/supabase"
 import { useStoryRingUsers } from "../lib/storyRing"
+import { getBlockedUserIds } from "../lib/blocks"
 import { useSwipeNav } from "../lib/useSwipeNav"
 export const dynamic = "force-dynamic"
 
@@ -374,7 +375,7 @@ export default function HomePage() {
   const [posts, setPosts] = useState<Post[]>([])
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [currentUsername, setCurrentUsername] = useState("")
-
+    const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
 
@@ -478,7 +479,9 @@ export default function HomePage() {
       }
 
       setCurrentUserId(user.id)
-
+            getBlockedUserIds(user.id).then((ids) => {
+        if (mounted) setBlockedIds(ids)
+      })
       const { data: profile } = await supabase
         .from("profiles")
         .select("username, full_name")
@@ -838,7 +841,7 @@ export default function HomePage() {
       String(post.price || "").toLowerCase().includes(searchText)
 
     if (!matchesSearch) return false
-
+        if (blockedIds.has(String(post.user_id))) return false
     if (activeFeed === "Photos") {
       return getMediaType(post) === "image"
     }
