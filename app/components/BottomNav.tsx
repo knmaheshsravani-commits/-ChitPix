@@ -243,7 +243,7 @@ export default function BottomNav({
             : "translate-y-0 opacity-100 pointer-events-auto"
         }`}
       >
-        <div className="mx-auto flex h-[62px] max-w-[600px] items-center justify-around px-2">
+                <div className="mx-auto flex h-[62px] max-w-[600px] items-center justify-around px-2">
 
           {/* 1. HOME */}
           <button
@@ -253,13 +253,42 @@ export default function BottomNav({
             aria-label="Home"
           >
             <svg width="25" height="25" viewBox="0 0 24 24" {...stroke}>
-              <path d="m3 10 9-7 9 7" />
-              <path d="M5 9v11h14V9" />
-              <path d="M9 20v-7h6v7" />
+              <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
             </svg>
           </button>
 
-          {/* 2. SEARCH */}
+          {/* 2. REELS */}
+          <button
+            type="button"
+            onClick={() => goTo("/reels", "reels")}
+            className={buttonClass(isReels)}
+            aria-label="Reels"
+          >
+            <svg width="25" height="25" viewBox="0 0 24 24" {...stroke}>
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <path d="M10 8.5v7l5.5-3.5z" />
+            </svg>
+          </button>
+
+          {/* 3. DM */}
+          <button
+            type="button"
+            onClick={() => goTo("/messages", "dm")}
+            className={`${buttonClass(isDM)} relative`}
+            aria-label="Messages"
+          >
+            <svg width="25" height="25" viewBox="0 0 24 24" {...stroke}>
+              <path d="M22 2 11 13" />
+              <path d="M22 2 15 22l-4-9-9-4 20-7z" />
+            </svg>
+            {dmUnread > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                {dmUnread > 9 ? "9+" : dmUnread}
+              </span>
+            )}
+          </button>
+
+          {/* 4. SEARCH */}
           <button
             type="button"
             onClick={() => goTo("/search", "search")}
@@ -272,53 +301,7 @@ export default function BottomNav({
             </svg>
           </button>
 
-          {/* 3. CREATE (+) */}
-          <button
-            type="button"
-            onClick={() => setShowCreate(true)}
-            className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-md active:scale-95"
-            aria-label="Create"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-
-          {/* 4. REELS */}
-          <button
-            type="button"
-            onClick={() => goTo("/reels", "reels")}
-            className={buttonClass(isReels)}
-            aria-label="Reels"
-          >
-            <svg width="25" height="25" viewBox="0 0 24 24" {...stroke}>
-              <rect x="3" y="3" width="18" height="18" rx="4" />
-              <path d="m10 8 6 4-6 4Z" />
-              <path d="m3 8 18 0" />
-              <path d="m8 3 4 5" />
-              <path d="m15 3 4 5" />
-            </svg>
-          </button>
-
-          {/* 5. DM */}
-          <button
-            type="button"
-            onClick={() => goTo("/messages", "dm")}
-            className={`${buttonClass(isDM)} relative`}
-            aria-label="Messages"
-          >
-            <svg width="25" height="25" viewBox="0 0 24 24" {...stroke}>
-              <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z" />
-              <path d="M8 12h.01M12 12h.01M16 12h.01" />
-            </svg>
-            {dmUnread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                {dmUnread > 9 ? "9+" : dmUnread}
-              </span>
-            )}
-          </button>
-
-          {/* 6. PROFILE */}
+          {/* 5. PROFILE */}
           <button
             type="button"
             onClick={() => goTo("/profile", "profile")}
