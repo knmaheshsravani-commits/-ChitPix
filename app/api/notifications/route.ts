@@ -206,7 +206,7 @@ export async function GET() {
       new Set(
         dedupedNotifications
                     .filter((n: any) =>
-            ["post", "reel", "like", "comment"].includes(n.type)
+                        ["post", "reel", "like", "comment", "reply"].includes(n.type)
           )
           .map((n: any) => String(n.content_id))
           .filter(Boolean)
@@ -237,7 +237,7 @@ export async function GET() {
       })
     }
 
-    const POST_TYPES = ["post", "reel", "like", "comment"]
+        const POST_TYPES = ["post", "reel", "like", "comment", "reply"]
     const visibleNotifications = dedupedNotifications.filter(
       (n: any) =>
         !POST_TYPES.includes(n.type) ||
