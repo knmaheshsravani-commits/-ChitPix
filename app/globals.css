@@ -52,11 +52,17 @@ body {
 }
 /* REELS LIGHT THEME */
 .reels-light video {
-  object-fit: contain !important;
+  object-fit: cover !important;
+}
+
+.reels-light .text-\[\#262626\] {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .reels-light .text-white {
-  color: #262626 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .reels-light .fixed .text-white {
