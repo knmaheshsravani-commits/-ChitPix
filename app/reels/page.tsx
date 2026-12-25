@@ -1739,7 +1739,7 @@ const sendReelToDM = async () => {
               Reels load avvaledu bro
             </p>
 
-            <p className="mt-2 text-sm "text-[#262626]">
+                        <p className="mt-2 text-sm text-[#262626]">
               {reelsError}
             </p>
 
@@ -2619,7 +2619,7 @@ const sendReelToDM = async () => {
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold "text-[#262626]"">
+                                                <p className="truncate text-sm font-bold text-[#262626]">
                           {audioPost.audio_title ||
                             audioPost.audio_name ||
                             "Original audio"}
