@@ -1878,9 +1878,10 @@ const sendReelToDM = async () => {
   const video = event.currentTarget
   const errorCode = video.error?.code || 0
     if (errorCode === 3 || errorCode === 4) {
-    const container = containerRef.current
-    if (container) container.scrollBy({ top: container.clientHeight, behavior: "smooth" })
+          markNotInterested(String(postId))
+    return
     }
+    
   const errorReasons: Record<number, string> = {
     1: "Video loading cancelled",
     2: "Network error",
