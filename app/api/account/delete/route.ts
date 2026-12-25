@@ -35,24 +35,58 @@ export async function POST() {
     }
 
     const userId = user.id
+    const db = supabaseAdmin
 
-    // Child data first (foreign keys valla order important)
-    await supabaseAdmin.from("notifications").delete().or(`recipient_id.eq.${userId},actor_id.eq.${userId}`)
-    await supabaseAdmin.from("user_follows").delete().or(`follower_id.eq.${userId},following_id.eq.${userId}`)
-    await supabaseAdmin.from("user_blocks").delete().or(`blocker_id.eq.${userId},blocked_id.eq.${userId}`)
-    await supabaseAdmin.from("comment_likes").delete().eq("user_id", userId)
-    await supabaseAdmin.from("post_likes").delete().eq("user_id", userId)
-    await supabaseAdmin.from("post_comments").delete().eq("user_id", userId)
-    await supabaseAdmin.from("post_reposts").delete().eq("user_id", userId)
-    await supabaseAdmin.from("saved_posts").delete().eq("user_id", userId)
-    await supabaseAdmin.from("posts").delete().eq("user_id", userId)
-    await supabaseAdmin.from("user_settings").delete().eq("user_id", userId)
-    await supabaseAdmin.from("profiles").delete().eq("id", userId)
+    // 1) Mee posts ki sambandhinchina rows (others' comments/likes kuda)
+    const { data: myPosts } = await db.from("posts").select("id").eq("user_id", userId)
+    const postIds = (myPosts || []).map((p: any) => p.id)
 
-    const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(userId)
+    // 2) Mee comments
+    const { data: myComments } = await db.from("post_comments").select("id").eq("user_id", userId)
+    const myCommentIds = (myComments || []).map((c: any) => c.id)
+
+    if (myCommentIds.length > 0) {
+      await db.from("comment_likes").delete().in("comment_id", myCommentIds)
+    }
+    await db.from("comment_likes").delete().eq("user_id", userId)
+
+    if (postIds.length > 0) {
+      await db.from("post_comments").delete().in("post_id", postIds)
+      await db.from("post_likes").delete().in("post_id", postIds)
+      await db.from("post_reposts").delete().in("post_id", postIds)
+      await db.from("saved_posts").delete().in("post_id", postIds)
+    }
+
+    await db.from("post_comments").delete().eq("user_id", userId)
+    await db.from("post_likes").delete().eq("user_id", userId)
+    await db.from("post_reposts").delete().eq("user_id", userId)
+    await db.from("saved_posts").delete().eq("user_id", userId)
+    await db.from("posts").delete().eq("user_id", userId)
+
+    // 3) Notifications, follows, blocks, settings
+    await db.from("notifications").delete().eq("recipient_id", userId)
+    await db.from("notifications").delete().eq("actor_id", userId)
+    await db.from("user_follows").delete().eq("follower_id", userId)
+    await db.from("user_follows").delete().eq("following_id", userId)
+    await db.from("user_blocks").delete().eq("user_id", userId)
+    await db.from("user_blocks").delete().eq("target_id", userId)
+    await db.from("user_settings").delete().eq("user_id", userId)
+
+    // 4) Profile delete
+    const { error: profileError } = await db.from("profiles").delete().eq("id", userId)
+    if (profileError) {
+      console.error("Profile delete error:", profileError)
+      return NextResponse.json(
+        { error: "Profile delete avvaledu: " + profileError.message },
+        { status: 500 }
+      )
+    }
+
+    // 5) Auth user delete
+    const { error: authError } = await db.auth.admin.deleteUser(userId)
     if (authError) {
       console.error("Auth delete error:", authError)
-      return NextResponse.json({ error: "Account delete avvaledu" }, { status: 500 })
+      return NextResponse.json({ error: "Auth delete avvaledu" }, { status: 500 })
     }
 
     return NextResponse.json({ success: true })
