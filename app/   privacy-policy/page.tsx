@@ -1,50 +1,62 @@
-export default function PrivacyPolicy() {
+import Link from "next/link"
+
+export default function PrivacyPolicyPage() {
   return (
-    <div style={{minHeight:'100vh', background:'black', color:'white', padding:'24px', lineHeight:'1.7'}}>
-      <div style={{maxWidth:'768px', margin:'0 auto'}}>
-        <h1 style={{fontSize:'28px', fontWeight:'bold'}}>Privacy Policy - ChitPix</h1>
-        <p style={{color:'gray', marginBottom:'24px'}}>Last Updated: May 13, 2026 | Effective: May 13, 2026</p>
+    <main className="mx-auto min-h-screen max-w-[600px] bg-white px-5 py-6 text-[#262626]">
+      <Link href="/" className="text-sm font-semibold text-[#0095F6]">
+        Back
+      </Link>
 
-        <p>At ChitPix, we respect your privacy. This policy explains how we collect, use, and protect your data.</p>
+      <h1 className="mt-4 text-2xl font-bold">Privacy Policy</h1>
+      <p className="mt-1 text-xs text-gray-500">Last updated: December 2026</p>
 
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>1. Data We Collect</h2>
-        <ul style={{listStyle:'disc', paddingLeft:'20px', color:'#d1d5db'}}>
-          <li><b>Account:</b> Name, email, profile photo via Google Login (Supabase Auth)</li>
-          <li><b>Content:</b> Photos, videos, captions, likes, comments you post (Stored securely in Cloudflare R2 & Supabase)</li>
-          <li><b>Device:</b> Advertising ID for ads, device info, crash logs</li>
-          <li><b>Usage:</b> How you use feed, reels to improve app</li>
-        </ul>
+      <div className="mt-6 space-y-5 text-sm leading-6">
+        <section>
+          <h2 className="font-bold">1. Information we collect</h2>
+          <p>
+            Account details (email, username, name), profile details (photo, bio,
+            link), content you post (photos, videos, captions, comments), and
+            basic usage data needed to run the app.
+          </p>
+        </section>
 
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>2. How We Use Data</h2>
-        <p style={{color:'#d1d5db'}}>To provide social feed, reels, profiles, secure login, improve app, and show ads to keep ChitPix free. We never sell your personal data to third parties.</p>
+        <section>
+          <h2 className="font-bold">2. How we use information</h2>
+          <p>
+            To provide and improve ChitPix, show your content to others as per
+            your privacy settings, send notifications you have enabled, and keep
+            the app safe.
+          </p>
+        </section>
 
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>3. Storage & Security</h2>
-        <p style={{color:'#d1d5db'}}>Your data is stored encrypted on Supabase (Postgres) and Cloudflare R2 (US/EU). We use industry-standard security. However no method is 100% secure.</p>
+        <section>
+          <h2 className="font-bold">3. Sharing</h2>
+          <p>
+            Public content is visible to everyone. We do not sell your personal
+            data. We share data only with service providers needed to run ChitPix
+            (hosting, database, storage) or when required by law.
+          </p>
+        </section>
 
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>4. Third-Party Services</h2>
-        <ul style={{listStyle:'disc', paddingLeft:'20px', color:'#d1d5db'}}>
-          <li>Google Sign-In - Authentication</li>
-          <li>Supabase - Database & Auth</li>
-          <li>Cloudflare R2 - Media Storage</li>
-          <li>Google AdMob - Ads (may use Advertising ID for personalized ads)</li>
-          <li>Vercel - Hosting</li>
-        </ul>
+        <section>
+          <h2 className="font-bold">4. Your controls</h2>
+          <p>
+            You can edit your profile, change privacy settings, block or restrict
+            accounts, mute content, and delete your account from Settings and
+            privacy. Deleting your account removes your profile and content.
+          </p>
+        </section>
 
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>5. Ads & Opt-Out</h2>
-        <p style={{color:'#d1d5db'}}>We use Google AdMob. AdMob may collect Advertising ID. You can opt-out of personalized ads: Google Settings &gt; Ads &gt; Opt out of Ads Personalization.</p>
+        <section>
+          <h2 className="font-bold">5. Children</h2>
+          <p>ChitPix is intended for users aged 13 and above.</p>
+        </section>
 
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>6. Your Rights & Data Deletion</h2>
-        <p style={{color:'#d1d5db'}}>You can: Access, update, delete your data anytime.<br/><b>Delete Account:</b> Go to ChitPix &gt; Settings &gt; Delete Account. This permanently deletes all your posts, profile, and data from R2 & Supabase within 7 days. Or email us at support@chitpix.com to request deletion.</p>
-
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>7. Children's Privacy</h2>
-        <p style={{color:'#d1d5db'}}>ChitPix is not for children under 13. We do not knowingly collect data from children under 13.</p>
-
-        <h2 style={{fontSize:'20px', fontWeight:'600', marginTop:'28px'}}>8. Contact & Changes</h2>
-        <p style={{color:'#d1d5db'}}>If we change this policy, we will update this page. For questions:<br/>Email: support@chitpix.com<br/>Website: https://www.chitpix.com<br/>Address: ChitPix, Hyderabad, India</p>
-
-        <br/><br/>
-        <a href="/" style={{color:'#a855f7', border:'1px solid #a855f7', padding:'8px 16px', borderRadius:'8px', textDecoration:'none'}}>Back to ChitPix</a>
+        <section>
+          <h2 className="font-bold">6. Contact</h2>
+          <p>Questions ki: support@chitpix.com</p>
+        </section>
       </div>
-    </div>
+    </main>
   )
 }
