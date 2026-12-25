@@ -995,81 +995,58 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen bg-white pb-24 text-[#262626]">
-      {/* TOP HEADER */}
+            {/* TOP HEADER */}
       <header
-        className={`sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl transition-transform duration-300 ${
+        className={`sticky top-0 z-40 border-b border-slate-100 bg-white transition-transform duration-300 ${
           showHeader ? "translate-y-0" : "-translate-y-full"
         }`}
       >
-        <div className="mx-auto flex max-w-[600px] items-center justify-between px-4 py-3">
-          {/* LOGO */}
+        <div className="mx-auto grid max-w-[600px] grid-cols-3 items-center px-4 py-3">
+          {/* CREATE POST (+) */}
+          <button
+            type="button"
+            onClick={openUpload}
+            aria-label="Create post"
+            className="flex h-9 w-9 items-center justify-start text-[#262626]"
+          >
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+
+          {/* CHITPIX NAME */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-2"
+            className="justify-self-center"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-600 via-pink-500 to-orange-400 text-xl font-black text-white shadow-md">
-              C
-            </div>
-            <div className="text-left">
-              <h1 className="bg-gradient-to-r from-fuchsia-600 to-orange-500 bg-clip-text text-xl font-black tracking-tight text-transparent">
-                ChitPix
-              </h1>
-              <p className="-mt-1 text-[9px] font-semibold tracking-[2px] text-slate-400">
-                SHARE YOUR WORLD
-              </p>
-            </div>
+            <h1 className="bg-gradient-to-r from-fuchsia-600 to-orange-500 bg-clip-text text-2xl font-black tracking-tight text-transparent">
+              ChitPix
+            </h1>
           </button>
 
-          <div className="flex items-center gap-2">
-            {/* NOTIFICATIONS (BELL) */}
-            <button
-              type="button"
-              onClick={openNotifications}
-              className="relative flex h-10 w-10 items-center justify-center text-[#262626]"
-              aria-label="Notifications"
-            >
-              <svg
-                width="23"
-                height="23"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-              </svg>
-              {unreadCount > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              )}
-            </button>
-
-            {/* SEARCH */}
-            <button
-              type="button"
-              onClick={() => router.push("/search")}
-              className="flex h-10 w-10 items-center justify-center text-[#262626]"
-              aria-label="Search"
-            >
-              <svg
-                width="23"
-                height="23"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-            </button>
-          </div>
+          {/* NOTIFICATIONS (HEART) */}
+          <button
+            type="button"
+            onClick={openNotifications}
+            aria-label="Notifications"
+            className="relative ml-auto flex h-9 w-9 items-center justify-end text-[#262626]"
+          >
+            <ChitIcon name="heart" size={26} />
+            {unreadCount > 0 && (
+              <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </button>
         </div>
       </header>
             <div className="mx-auto max-w-[600px]">
