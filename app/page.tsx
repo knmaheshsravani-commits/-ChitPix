@@ -279,6 +279,8 @@ function getNotificationText(item: any): string {
       return "liked your post"
     case "comment":
       return "commented on your post"
+          case "reply":
+      return "replied to your comment"
     default:
       return "sent you a notification"
   }
