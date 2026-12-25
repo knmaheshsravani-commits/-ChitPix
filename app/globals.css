@@ -50,6 +50,7 @@ body {
   overscroll-behavior-x: none;
   -webkit-text-size-adjust: 100%;
 }
+
 /* REELS LIGHT THEME */
 .reels-light video {
   object-fit: cover !important;
@@ -85,4 +86,11 @@ body {
 
 .reels-light .bg-gradient-to-t {
   background-image: none !important;
+}
+
+/* Bottom nav icons always dark on reels */
+.reels-light nav,
+.reels-light nav * {
+  color: #262626 !important;
+  text-shadow: none !important;
 }
