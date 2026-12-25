@@ -1692,12 +1692,9 @@ const sendReelToDM = async () => {
   // PART 5A - MAIN REELS SCREEN
   // =====================================
 
-    return (
-      className="relative h-[100dvh] w-full overflow-hidden bg-[#05070B] text-white"
-      style={{
-        background:
-          "radial-gradient(circle at 50% 20%, #071A35 0%, #05070B 48%, #000000 100%)",
-      }}
+      return (
+    <main
+      className="relative h-[100dvh] w-full overflow-hidden bg-white text-[#262626]"
     >
 
       {/* REELS FEED */}
