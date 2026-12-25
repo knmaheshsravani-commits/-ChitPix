@@ -1196,14 +1196,6 @@ async function loadConnections(type: "followers" | "following") {
 
           {/* SETTINGS */}
 
-          <button
-            type="button"
-            onClick={() => openSettingsSection("main")}
-            aria-label="ChitPix Settings"
-            className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-gray-100 active:scale-95"
-          >
-            <Settings size={24} strokeWidth={1.8} />
-          </button>
 
           {/* CHITPIX MENU */}
 
