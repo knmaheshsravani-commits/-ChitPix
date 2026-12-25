@@ -1877,7 +1877,10 @@ const sendReelToDM = async () => {
                       onError={(event) => {
   const video = event.currentTarget
   const errorCode = video.error?.code || 0
-
+    if (errorCode === 3 || errorCode === 4) {
+    const container = containerRef.current
+    if (container) container.scrollBy({ top: container.clientHeight, behavior: "smooth" })
+    }
   const errorReasons: Record<number, string> = {
     1: "Video loading cancelled",
     2: "Network error",
@@ -2093,16 +2096,18 @@ const sendReelToDM = async () => {
       @{username}
     </button>
 
-    <button
-      onClick={() => toggleFollow(String(post.user_id || ""))}
-      className={`rounded-md border px-3 py-1 text-xs font-bold ${
-        isFollowed
-          ? "border-white/50 bg-black/30 text-white"
-          : "border-blue-400 bg-blue-600 text-white"
-      }`}
-    >
-      {isFollowed ? "Following" : "Follow"}
-    </button>
+        {post.user_id !== currentUserId && (
+      <button
+        onClick={() => toggleFollow(String(post.user_id || ""))}
+        className={`rounded-md border px-3 py-1 text-xs font-bold ${
+          isFollowed
+            ? "border-white/50 bg-black/30 text-white"
+            : "border-blue-400 bg-blue-600 text-white"
+        }`}
+      >
+        {isFollowed ? "Following" : "Follow"}
+      </button>
+    )}
   </div>
 
   {/* CAPTION */}
