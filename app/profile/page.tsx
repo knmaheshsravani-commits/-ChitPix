@@ -2453,7 +2453,13 @@ async function loadConnections(type: "followers" | "following") {
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-white p-3">
+                                <div
+                  onClick={() => {
+                    setShowFollowers(true)
+                    loadConnections("followers")
+                  }}
+                  className="cursor-pointer rounded-lg bg-white p-3"
+                >
                   <Users size={20} />
                   <p className="mt-2 text-xl font-bold">
                     {followers}
@@ -2463,7 +2469,13 @@ async function loadConnections(type: "followers" | "following") {
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-white p-3">
+                                <div
+                  onClick={() => {
+                    setShowFollowing(true)
+                    loadConnections("following")
+                  }}
+                  className="cursor-pointer rounded-lg bg-white p-3"
+                >
                   <UserPlus size={20} />
                   <p className="mt-2 text-xl font-bold">
                     {following}
