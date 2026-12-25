@@ -671,6 +671,42 @@ export default function PostCard({
             if (notifError) console.warn("Reply notification failed:", notifError)
           })
       }
+            // @mentions ni notify cheyyali (self-mention kaadu)
+      const mentionNames = Array.from(
+        new Set(
+          (text.match(/@([A-Za-z0-9_.]+)/g) || []).map((m: string) => m.slice(1))
+        )
+      )
+
+      if (mentionNames.length > 0) {
+        const { data: mentioned } = await supabase
+          .from("profiles")
+          .select("id, username")
+          .in("username", mentionNames)
+
+        ;(mentioned || [])
+          .filter((p: any) => p.id !== user.id)
+          .forEach((p: any) => {
+            supabase
+              .from("notifications")
+              .upsert(
+                {
+                  recipient_id: p.id,
+                  actor_id: user.id,
+                  type: "mention",
+                  content_id: post.id,
+                  message: "mentioned you in a comment",
+                  is_read: false,
+                },
+                {
+                  onConflict: "recipient_id,actor_id,type,content_id",
+                }
+              )
+              .then(({ error: notifError }) => {
+                if (notifError) console.warn("Mention notification failed:", notifError)
+              })
+          })
+      }
       setComments(previous => [
         ...previous,
         {
