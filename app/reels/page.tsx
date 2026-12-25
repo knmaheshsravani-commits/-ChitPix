@@ -191,7 +191,8 @@ const [dmLoading, setDmLoading] = useState(false)
   const [showCollections, setShowCollections] = useState(false)
     const [showSaved, setShowSaved] = useState(false)
   const [showSpeedMenu, setShowSpeedMenu] = useState(false)
-
+    const [showPlayback, setShowPlayback] = useState(false)
+  const [autoScroll, setAutoScroll] = useState(false)
   // =====================================
   // COMMENTS
   // =====================================
@@ -1047,6 +1048,22 @@ const [dmLoading, setDmLoading] = useState(false)
     setShowSpeedMenu(false)
     setFeatureMessage(`Playback speed: ${speed}x`)
   }
+    const goNextReel = () => {
+    const container = containerRef.current
+    if (!container) return
+    container.scrollTo({
+      top: (currentIndex + 1) * container.clientHeight,
+      behavior: "smooth",
+    })
+  }
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.()
+    } else {
+      document.documentElement.requestFullscreen?.()
+    }
+  }
   // =====================================
 // LOAD DM FRIENDS
 // =====================================
@@ -1840,6 +1857,9 @@ const sendReelToDM = async () => {
                       className="absolute inset-0 h-full w-full object-cover"
                       playsInline
                       loop={loopEnabled}
+                                            onEnded={() => {
+                        if (autoScroll) goNextReel()
+                      }}
                       muted={muted}
                       preload="metadata"
                       onClick={togglePlayback}
@@ -2347,111 +2367,222 @@ const sendReelToDM = async () => {
         </div>
       )}
 
-      {/* MORE OPTIONS MODAL */}
-      {showMore && (
+           {showMore && currentReel && (
         <div
-          className="fixed inset-0 z-[110] flex items-end justify-center bg-black/75"
-          onClick={() =>setShowMore(false)}
+          className="fixed inset-0 z-[110] flex items-end justify-center bg-black/40"
+          onClick={() => setShowMore(false)}
         >
           <div
-            className="w-full max-w-xl rounded-t-3xl border-t border-blue-500/30 bg-[#080D18] p-4"
+            className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white pb-6 pt-3"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-gray-600" />
+            <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-[#DBDBDB]" />
 
-            <h3 className="mb-4 text-center text-lg font-bold text-white">
-              Reel Options
+            <h3 className="px-5 pb-2 text-base font-bold text-[#262626]">
+              About this reel
             </h3>
+            {currentReel.caption && (
+              <p className="px-5 pb-4 text-sm leading-6 text-[#262626]">
+                {currentReel.caption}
+              </p>
+            )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => {
-                  setShowMore(false);
-                  toggleSave(currentReel.id);
-                }}
-                className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
-              >
-                <Bookmark size={20} className="text-blue-400" />
-                Save Reel
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowMore(false);
-                  setLoopEnabled((value) => !value);
-                }}
-                className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
-              >
-                <Repeat2 size={20} className="text-blue-400" />
-                Loop Reel
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowMore(false);
-                  setAutoCaptions((value) => !value);
-                }}
-                className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
-              >
-                <Captions size={20} className="text-blue-400" />
-                Captions
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowMore(false);
-                  useAsReference();
-                }}
-                className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
-              >
-                <Link2 size={20} className="text-blue-400" />
-                Use Reference
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowMore(false);
-                  openReelDetail(currentReel);
-                }}
-                className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
-              >
-                <BarChart3 size={20} className="text-blue-400" />
-                Reel Details
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowMore(false);
-                  reportCurrentReel();
-                }}
-                className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
-              >
-                <Flag size={20} className="text-red-400" />
-                Report
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowMore(false);
-                  setFeatureMessage("Reel marked as not interested");
-                }}
-                className="col-span-2 flex items-center gap-3 rounded-xl bg-white/5 p-4 text-sm text-white"
-              >
-                <Eye size={20} className="text-blue-400" />
-                Not Interested
-              </button>
+            <div className="flex items-center gap-3 px-5 pb-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#EFEFEF] text-[#262626]">
+                <Music2 size={22} />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[#262626]">
+                  {currentReel.audio_title ||
+                    currentReel.audio_name ||
+                    `Original audio • ${currentReel.username || "ChitPix"}`}
+                </p>
+                <p className="text-xs text-[#8E8E8E]">Audio</p>
+              </div>
             </div>
 
             <button
-              onClick={() => setShowMore(false)}
-              className="mt-4 w-full rounded-xl bg-white/10 py-3 text-sm font-bold text-white"
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                startRemix()
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
             >
-              Cancel
+              <Repeat2 size={24} />
+              Remix and sequence
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                useAsReference()
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <Copy size={24} />
+              Use as reference
+            </button>
+
+            <div className="my-1 border-t border-[#EFEFEF]" />
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                setShowSpeedMenu(true)
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <Play size={24} />
+              Playback
+            </button>
+
+            <div className="my-1 border-t border-[#EFEFEF]" />
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                setFeatureMessage(
+                  "Ee reel mee follow chesina users and mee interests batti vachindi"
+                )
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <Eye size={24} />
+              Why you're seeing this post
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                setFeatureMessage("Thanks! Mee interest save ayindi")
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <Heart size={24} />
+              Interested
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                markNotInterested(currentReel.id)
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <X size={24} />
+              Not interested
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                reportCurrentReel()
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] font-semibold text-red-600"
+            >
+              <Flag size={24} />
+              Report
             </button>
           </div>
         </div>
       )}
+            {showPlayback && (
+        <div
+          className="fixed inset-0 z-[110] flex items-end justify-center bg-black/40"
+          onClick={() => setShowPlayback(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-t-3xl bg-white pb-6 pt-3"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-[#DBDBDB]" />
 
+            <button
+              type="button"
+              onClick={() => {
+                setShowPlayback(false)
+                toggleFullscreen()
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <Video size={24} />
+              View fullscreen
+            </button>
+
+            <div className="flex items-center gap-4 px-5 py-3.5 text-[15px] text-[#262626]">
+              <Play size={24} />
+              <span className="flex-1">Speed</span>
+              <div className="flex rounded-full bg-[#EFEFEF] p-1">
+                {[0.5, 1, 1.5, 2].map((speed) => (
+                  <button
+                    key={speed}
+                    type="button"
+                    onClick={() => changePlaybackSpeed(speed)}
+                    className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                      playbackSpeed === speed
+                        ? "bg-[#262626] text-white"
+                        : "text-[#262626]"
+                    }`}
+                  >
+                    {speed === 0.5 ? ".5x" : `${speed}x`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !autoScroll
+                setAutoScroll(next)
+                setLoopEnabled(!next)
+              }}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <ListVideo size={24} />
+              <span className="flex-1">Auto scroll</span>
+              <span
+                className={`relative h-6 w-11 rounded-full transition-colors ${
+                  autoScroll ? "bg-[#0095F6]" : "bg-[#DBDBDB]"
+                }`}
+              >
+                <span
+                  className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
+                    autoScroll ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAutoCaptions((value) => !value)}
+              className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
+            >
+              <Captions size={24} />
+              <span className="flex-1">Closed Captions</span>
+              <span
+                className={`relative h-6 w-11 rounded-full transition-colors ${
+                  autoCaptions ? "bg-[#0095F6]" : "bg-[#DBDBDB]"
+                }`}
+              >
+                <span
+                  className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
+                    autoCaptions ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
       {/* PART 7 CONTINUES BELOW */}
             {/* AUDIO LIBRARY MODAL */}
       {showAudioPanel && (
