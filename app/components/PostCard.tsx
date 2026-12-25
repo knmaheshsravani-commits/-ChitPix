@@ -650,6 +650,27 @@ export default function PostCard({
             if (notifError) console.warn("Comment notification failed:", notifError)
           })
       }
+            // Reply ayithe, mee comment owner ki reply notification (self-reply kaadu)
+      if (replyingTo?.user_id && replyingTo.user_id !== user.id) {
+        supabase
+          .from("notifications")
+          .upsert(
+            {
+              recipient_id: replyingTo.user_id,
+              actor_id: user.id,
+              type: "reply",
+              content_id: post.id,
+              message: "replied to your comment",
+              is_read: false,
+            },
+            {
+              onConflict: "recipient_id,actor_id,type,content_id",
+            }
+          )
+          .then(({ error: notifError }) => {
+            if (notifError) console.warn("Reply notification failed:", notifError)
+          })
+      }
       setComments(previous => [
         ...previous,
         {
