@@ -1693,7 +1693,6 @@ const sendReelToDM = async () => {
   // =====================================
 
     return (
-    <main
       className="relative h-[100dvh] w-full overflow-hidden bg-[#05070B] text-white"
       style={{
         background:
