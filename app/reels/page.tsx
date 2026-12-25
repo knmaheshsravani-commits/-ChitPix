@@ -8,7 +8,7 @@ import {
   useState,
 } from "react"
 import { useRouter } from "next/navigation"
-
+import { useSwipeNav } from "../../lib/useSwipeNav"
 import {
   Heart,
   MessageCircle,
@@ -105,6 +105,7 @@ const DARK = "#05070B"
 
 export default function ReelsPage() {
   const router = useRouter()
+    useSwipeNav(undefined, "/")
   const R2_PUBLIC =
   process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
   "https://pub-62904f82f9ea4d4ebf8da6283b4e5e65.r2.dev"
