@@ -7,6 +7,7 @@ import Stories from "./components/Stories"
 import PostCard from "./components/PostCard"
 import { supabase } from "../lib/supabase"
 import { useStoryRingUsers } from "../lib/storyRing"
+import { useSwipeNav } from "../lib/useSwipeNav"
 export const dynamic = "force-dynamic"
 
 const R2_PUBLIC =
@@ -369,7 +370,7 @@ function groupNotifications(list: any[]) {
 }
 export default function HomePage() {
   const router = useRouter()
-
+    useSwipeNav("/reels", undefined)
   const [posts, setPosts] = useState<Post[]>([])
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [currentUsername, setCurrentUsername] = useState("")
@@ -1051,7 +1052,7 @@ export default function HomePage() {
       </header>
             <div className="mx-auto max-w-[600px]">
         {/* STORIES */}
-        <section className="mb-3 overflow-hidden border-y border-slate-100 bg-white py-3">
+                <section data-noswipe className="mb-3 overflow-hidden border-y border-slate-100 bg-white py-3">
           <div className="mb-2 flex items-center justify-between px-4">
             <h2 className="text-sm font-extrabold text-slate-900">Stories</h2>
             <p className="text-[11px] font-medium text-slate-400">
