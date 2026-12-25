@@ -994,11 +994,6 @@ async function loadConnections(type: "followers" | "following") {
 
   const profileMenuItems = [
     {
-      label: "Settings and privacy",
-      icon: Settings,
-            action: () => openSettingsSection("main"),
-    },
-    {
       label: "Your activity",
       icon: Activity,
       action: () => setShowActivity(true),
