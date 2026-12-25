@@ -1694,7 +1694,7 @@ const sendReelToDM = async () => {
 
       return (
     <main
-      className="relative h-[100dvh] w-full overflow-hidden bg-white text-[#262626]"
+            className="reels-light relative h-[100dvh] w-full overflow-hidden bg-white text-[#262626]"
     >
 
       {/* REELS FEED */}
