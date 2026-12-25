@@ -1833,8 +1833,16 @@ async function loadConnections(type: "followers" | "following") {
 
               <div className="mb-5 rounded-xl bg-gray-50 p-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-200">
-                    <UserRound size={25} />
+                                    <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gray-200">
+                    {photo ? (
+                      <img
+                        src={photo}
+                        alt={username}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <UserRound size={25} />
+                    )}
                   </div>
 
                   <div>
