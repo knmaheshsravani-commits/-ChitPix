@@ -50,3 +50,33 @@ body {
   overscroll-behavior-x: none;
   -webkit-text-size-adjust: 100%;
 }
+/* REELS LIGHT THEME */
+.reels-light video {
+  object-fit: contain !important;
+}
+
+.reels-light .text-white {
+  color: #262626 !important;
+}
+
+.reels-light .fixed .text-white {
+  color: #ffffff !important;
+}
+
+.reels-light .bg-blue-600,
+.reels-light .bg-red-600 {
+  color: #ffffff !important;
+}
+
+.reels-light .bg-black\/50,
+.reels-light .bg-black\/30 {
+  background-color: #efefef !important;
+}
+
+.reels-light .bg-white\/30 {
+  background-color: #dbdbdb !important;
+}
+
+.reels-light .bg-gradient-to-t {
+  background-image: none !important;
+}
