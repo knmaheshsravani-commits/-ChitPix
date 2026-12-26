@@ -193,6 +193,29 @@ const [dmLoading, setDmLoading] = useState(false)
   const [showSpeedMenu, setShowSpeedMenu] = useState(false)
     const [showPlayback, setShowPlayback] = useState(false)
   const [autoScroll, setAutoScroll] = useState(false)
+    const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const longPressFired = useRef(false)
+
+  const startLongPress = () => {
+    longPressFired.current = false
+    longPressTimer.current = setTimeout(() => {
+      longPressFired.current = true
+      setShowPlayback(true)
+    }, 450)
+  }
+
+  const cancelLongPress = () => {
+    if (longPressTimer.current) clearTimeout(longPressTimer.current)
+    longPressTimer.current = null
+  }
+
+  const handleMediaTap = () => {
+    if (longPressFired.current) {
+      longPressFired.current = false
+      return
+    }
+    togglePlayback()
+  }
   // =====================================
   // COMMENTS
   // =====================================
@@ -1858,12 +1881,16 @@ const sendReelToDM = async () => {
                       className="absolute inset-0 h-full w-full object-contain"
                       playsInline
                       loop={loopEnabled}
-                                            onEnded={() => {
+                     onPointerDown={startLongPress}
+                      onPointerUp={cancelLongPress}
+                      onPointerLeave={cancelLongPress}
+                      onPointerCancel={cancelLongPress}
+                       onEnded={() => {
                         if (autoScroll) goNextReel()
                       }}
                       muted={muted}
                       preload="metadata"
-                      onClick={togglePlayback}
+                      onClick={handleMediaTap}
                       onPlay={() => {
                         if (isCurrent) setIsPlaying(true)
                       }}
@@ -1914,8 +1941,12 @@ const sendReelToDM = async () => {
                     <img
                       src={media}
                       alt="ChitPix Reel"
+                      onPointerDown={startLongPress}
+                      onPointerUp={cancelLongPress}
+                      onPointerLeave={cancelLongPress}
+                      onPointerCancel={cancelLongPress}
                       className="absolute inset-0 h-full w-full object-contain"
-                      onClick={togglePlayback}
+                       onClick={handleMediaTap}
                     />
 
                   )
