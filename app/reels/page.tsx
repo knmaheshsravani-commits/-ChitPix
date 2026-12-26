@@ -1694,7 +1694,7 @@ const sendReelToDM = async () => {
 
       return (
     <main
-            className="reels-light relative h-[100dvh] w-full overflow-hidden bg-black text-white"
+                        className="reels-light relative h-[100dvh] w-full overflow-hidden bg-white text-[#262626]"
     >
 
       {/* REELS FEED */}
@@ -1832,7 +1832,7 @@ const sendReelToDM = async () => {
               <section
                 key={postId}
                 data-reel-slide
-                className="relative h-full w-full snap-start snap-always overflow-hidden bg-[#03060B]"
+                                className="relative h-full w-full snap-start snap-always overflow-hidden bg-white"
               >
 
                 {/* REEL VIDEO / IMAGE */}
@@ -1850,7 +1850,12 @@ const sendReelToDM = async () => {
                         }
                       }}
                       src={media}
-                      className="absolute inset-0 h-full w-full object-cover"
+                       onLoadedMetadata={(event) => {
+                        if (event.currentTarget.videoWidth === 0) {
+                          markNotInterested(String(postId))
+                        }
+                      }}
+                      className="absolute inset-0 h-full w-full object-contain"
                       playsInline
                       loop={loopEnabled}
                                             onEnded={() => {
@@ -1909,7 +1914,7 @@ const sendReelToDM = async () => {
                     <img
                       src={media}
                       alt="ChitPix Reel"
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className="absolute inset-0 h-full w-full object-contain"
                       onClick={togglePlayback}
                     />
 
