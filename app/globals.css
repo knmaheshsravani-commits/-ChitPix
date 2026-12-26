@@ -101,3 +101,18 @@ body {
   text-shadow: none !important;
   filter: none !important;
 }
+
+/* PLAYBACK SHEET: white sheet, dark text and icons */
+.reels-light .fixed .text-white,
+.reels-light .fixed .text-\[\#262626\],
+.reels-light .fixed svg {
+  color: #262626 !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+/* Active speed pill (dark bg) lo text white */
+.reels-light .fixed .bg-\[\#262626\],
+.reels-light .fixed .bg-\[\#262626\] * {
+  color: #ffffff !important;
+}
