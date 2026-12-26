@@ -51,19 +51,19 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-/* REELS WHITE THEME */
+/* REELS LIGHT THEME (full video, white overlay text) */
 .reels-light video {
-  object-fit: contain !important;
+  object-fit: cover !important;
 }
 
 .reels-light .text-white {
-  color: #262626 !important;
-  text-shadow: none !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;
 }
 
 .reels-light .text-\[\#262626\] {
-  color: #262626 !important;
-  text-shadow: none !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;
 }
 
 .reels-light .bg-blue-600,
