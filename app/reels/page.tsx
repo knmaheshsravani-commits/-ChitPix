@@ -2605,27 +2605,30 @@ const sendReelToDM = async () => {
                     autoScroll ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
-              </span>
-            </button>
-
-            <button
+                          <button
               type="button"
-              onClick={() => setAutoCaptions((value) => !value)}
+              onClick={() => {
+                setShowPlayback(false)
+                setShowCaptionsSheet(true)
+              }}
               className="flex w-full items-center gap-4 px-5 py-3.5 text-left text-[15px] text-[#262626]"
             >
-              <Captions size={24} />
-              <span className="flex-1">Closed Captions</span>
-              <span
-                className={`relative h-6 w-11 rounded-full transition-colors ${
-                  autoCaptions ? "bg-[#0095F6]" : "bg-[#DBDBDB]"
-                }`}
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="shrink-0"
               >
-                <span
-                  className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-                    autoCaptions ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </span>
+                <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+                <path d="M9.5 10.2a2.4 2.4 0 1 0 0 3.6" />
+                <path d="M16.5 10.2a2.4 2.4 0 1 0 0 3.6" />
+              </svg>
+              Closed Captions
             </button>
           </div>
         </div>
