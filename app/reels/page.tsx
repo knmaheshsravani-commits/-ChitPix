@@ -102,7 +102,13 @@ const DEFAULT_AVATAR =
 
 const BLUE = "#087BFF"
 const DARK = "#05070B"
-
+const CAPTION_LANGUAGES = [
+  "Afrikaans", "Arabic", "Bengali", "Burmese", "Chinese", "Dutch",
+  "English", "French", "German", "Gujarati", "Hindi", "Japanese",
+  "Kannada", "Korean", "Malay", "Malayalam", "Marathi", "Polish",
+  "Portuguese", "Punjabi", "Russian", "Sinhala", "Spanish", "Swedish",
+  "Tagalog", "Tamil", "Telugu", "Thai", "Turkish", "Urdu",
+]
 export default function ReelsPage() {
   const router = useRouter()
     useSwipeNav(undefined, "/")
@@ -193,6 +199,9 @@ const [dmLoading, setDmLoading] = useState(false)
   const [showSpeedMenu, setShowSpeedMenu] = useState(false)
     const [showPlayback, setShowPlayback] = useState(false)
   const [autoScroll, setAutoScroll] = useState(false)
+    const [showCaptionsSheet, setShowCaptionsSheet] = useState(false)
+  const [showLanguageList, setShowLanguageList] = useState(false)
+  const [captionLanguage, setCaptionLanguage] = useState("Telugu")
     const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressFired = useRef(false)
 
@@ -2618,6 +2627,113 @@ const sendReelToDM = async () => {
                 />
               </span>
             </button>
+          </div>
+        </div>
+      )}
+            {showCaptionsSheet && !showLanguageList && (
+        <div
+          className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40"
+          onClick={() => setShowCaptionsSheet(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-t-3xl bg-white pb-8 pt-3"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-[#DBDBDB]" />
+            <h3 className="pb-5 text-center text-base font-bold text-[#262626]">
+              Closed captions
+            </h3>
+
+            <div className="flex items-center justify-between px-5 py-3">
+              <span className="text-[15px] text-[#262626]">
+                Turn on closed captions
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={autoCaptions}
+                onClick={() => setAutoCaptions((value) => !value)}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                  autoCaptions ? "bg-[#0095F6]" : "bg-[#DBDBDB]"
+                }`}
+              >
+                <span
+                  className={`absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${
+                    autoCaptions ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+
+            {!(currentReel as any)?.captions_url && (
+              <p className="px-5 pb-3 text-sm text-[#8E8E8E]">
+                Captions are unavailable for this reel.
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowLanguageList(true)}
+              className="flex w-full items-center justify-between px-5 py-3.5 text-[15px] text-[#262626]"
+            >
+              <span>Display language</span>
+              <span className="flex items-center gap-1 text-[#8E8E8E]">
+                {captionLanguage}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showLanguageList && (
+        <div
+          className="fixed inset-0 z-[125] flex items-end justify-center bg-black/40"
+          onClick={() => setShowLanguageList(false)}
+        >
+          <div
+            className="flex max-h-[80vh] w-full max-w-xl flex-col rounded-t-3xl bg-white pb-6 pt-3"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-[#DBDBDB]" />
+            <div className="flex items-center gap-4 px-5 pb-3">
+              <button
+                type="button"
+                onClick={() => setShowLanguageList(false)}
+                aria-label="Back"
+                className="text-[#262626]"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <h3 className="text-base font-bold text-[#262626]">Display language</h3>
+            </div>
+
+            <div className="overflow-y-auto">
+              {CAPTION_LANGUAGES.map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => {
+                    setCaptionLanguage(lang)
+                    setShowLanguageList(false)
+                  }}
+                  className="flex w-full items-center justify-between px-5 py-3.5 text-[15px] text-[#262626]"
+                >
+                  {lang}
+                  <span
+                    className={`h-5 w-5 rounded-full border-2 ${
+                      captionLanguage === lang
+                        ? "border-[#262626] bg-[#262626] ring-[3px] ring-inset ring-white"
+                        : "border-[#C7C7C7]"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
