@@ -116,3 +116,13 @@ body {
 .reels-light .fixed .bg-\[\#262626\] * {
   color: #ffffff !important;
 }
+/* Closed captions sheet: gray text readable on white */
+.reels-light .fixed .text-\[\#8E8E8E\] {
+  color: #8e8e8e !important;
+  text-shadow: none !important;
+}
+
+.reels-light .fixed .text-\[\#262626\] {
+  color: #262626 !important;
+  text-shadow: none !important;
+}
