@@ -2605,7 +2605,9 @@ const sendReelToDM = async () => {
                     autoScroll ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
-                          <button
+             </span>
+            </button>
+             <button
               type="button"
               onClick={() => {
                 setShowPlayback(false)
