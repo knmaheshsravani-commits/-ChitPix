@@ -1078,7 +1078,6 @@ const [dmLoading, setDmLoading] = useState(false)
     }
 
     setShowSpeedMenu(false)
-    setFeatureMessage(`Playback speed: ${speed}x`)
   }
     const goNextReel = () => {
     const container = containerRef.current
