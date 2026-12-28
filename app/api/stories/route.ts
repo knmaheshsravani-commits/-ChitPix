@@ -144,6 +144,9 @@ export async function POST(req: Request) {
       image_url: imageUrl,
       video_url: body.video_url || "",
       caption: body.caption || "",
+            audience: ["Everyone", "Followers", "Close Friends", "Only Me"].includes(body.audience)
+        ? body.audience
+        : "Everyone",
       created_at: new Date(now).toISOString(),
       expires_at: new Date(now + HOURS_24_MS).toISOString(),
     }
