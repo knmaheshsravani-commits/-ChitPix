@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import StoryComposer from "../../components/StoryComposer"
-
+import { supabase } from "../../../lib/supabase"
 export default function StoryCreatePage() {
   const router = useRouter()
   const [isSaving, setIsSaving] = useState(false)
@@ -42,24 +42,36 @@ export default function StoryCreatePage() {
     return data.publicUrl
   }
 
-  const handlePublish = async (file: File) => {
+    const handlePublish = async (file: File) => {
     setIsSaving(true)
     setErrorMessage("")
 
     try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      if (!user) {
+        throw new Error("Please login first.")
+      }
+
       const mediaUrl = await uploadToR2(file)
+      const isVideo = file.type.startsWith("video")
 
       const response = await fetch("/api/stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          media_url: mediaUrl,
-          media_type: file.type.startsWith("video") ? "video" : "image",
+          user_id: user.id,
+          image_url: isVideo ? "" : mediaUrl,
+          video_url: isVideo ? mediaUrl : "",
+          caption: "",
         }),
       })
 
       if (!response.ok) {
-        throw new Error("Story save failed.")
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data?.error || "Story save failed.")
       }
 
       router.push("/")
@@ -69,7 +81,7 @@ export default function StoryCreatePage() {
       )
       setIsSaving(false)
     }
-  }
+    }
 
   return (
     <>
