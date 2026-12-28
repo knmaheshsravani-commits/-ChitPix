@@ -282,7 +282,7 @@ export default function StoryComposer({
     }
 
     setMusicFile(selected)
-    setSelectedTool("Music")
+    setSelectedTool("music")
     setShowMusicTools(true)
   }
 
@@ -314,7 +314,7 @@ export default function StoryComposer({
     }
 
     setCollageFiles(selected)
-    setSelectedTool("Collage")
+    setSelectedTool("collage")
   }
 
   // CREATE COLLAGE IMAGE
@@ -538,24 +538,25 @@ export default function StoryComposer({
   }
 
   // SELECT A STUDIO TOOL
-  const openTool = (toolName: string) => {
-    setSelectedTool(toolName)
+    const openTool = (toolName: string) => {
+    const tool = toolName.toLowerCase()
+    setSelectedTool(tool)
 
-    setShowTemplates(toolName === "Templates")
-    setShowEffects(toolName === "Effects")
-    setShowTextTools(toolName === "Text")
-    setShowStickerTools(toolName === "Stickers")
-    setShowDrawTools(toolName === "Draw")
-    setShowMusicTools(toolName === "Music")
+    setShowTemplates(tool === "templates")
+    setShowEffects(tool === "effects")
+    setShowTextTools(tool === "text")
+    setShowStickerTools(tool === "stickers")
+    setShowDrawTools(tool === "draw")
+    setShowMusicTools(tool === "music")
 
-    if (toolName === "Music") {
+    if (tool === "music") {
       musicRef.current?.click()
     }
 
-    if (toolName === "Collage") {
+    if (tool === "collage") {
       collageRef.current?.click()
     }
-  }
+    }
 
   // ADD STORY TEXT
   const addText = () => {
