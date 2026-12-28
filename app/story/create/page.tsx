@@ -42,7 +42,7 @@ export default function StoryCreatePage() {
     return data.publicUrl
   }
 
-    const handlePublish = async (file: File) => {
+        const handlePublish = async (file: File, audience: string) => {
     setIsSaving(true)
     setErrorMessage("")
 
@@ -66,6 +66,7 @@ export default function StoryCreatePage() {
           image_url: isVideo ? "" : mediaUrl,
           video_url: isVideo ? mediaUrl : "",
           caption: "",
+          audience,
         }),
       })
 
