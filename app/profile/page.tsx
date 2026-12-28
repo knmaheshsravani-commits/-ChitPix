@@ -1252,7 +1252,7 @@ async function loadConnections(type: "followers" | "following") {
                   type="button"
                   onClick={() => {
                     setShowAvatarSheet(false)
-                    router.push("/upload?type=story")
+                    router.push("/story/create")
                   }}
                   className="flex w-full items-center justify-center px-5 py-4 text-[15px] text-[#262626]"
                 >
