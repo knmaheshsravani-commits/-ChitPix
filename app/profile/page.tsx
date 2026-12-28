@@ -1133,7 +1133,7 @@ async function loadConnections(type: "followers" | "following") {
       ? filteredPosts.filter(
           (post) => post.type === "reels"
         )
-            : activeTab === "TAGGED"
+          : activeTab === "TAGGED" || activeTab === "REPOSTS"
       ? []
       : filteredPosts
 
@@ -1441,6 +1441,18 @@ async function loadConnections(type: "followers" | "following") {
           <Users size={19} />
           TAGGED
         </button>
+                <button
+          type="button"
+          onClick={() => setActiveTab("REPOSTS")}
+          className={`flex items-center justify-center gap-2 border-t-2 py-3 text-xs font-semibold ${
+            activeTab === "REPOSTS"
+              ? "border-black text-black"
+              : "border-transparent text-gray-400"
+          }`}
+        >
+          <Repeat size={19} />
+          REPOSTS
+        </button>
            </div>
       
         {/* POST GRID */}
@@ -1500,6 +1512,8 @@ async function loadConnections(type: "followers" | "following") {
               : activeTab === "REELS"
               ? "No Reels Yet"
               : activeTab === "TAGGED"
+             : activeTab === "REPOSTS"
+              ? "No Reposts Yet"
               ? "No Tagged Posts"
               : "No Posts Yet"}
           </h2>
