@@ -186,9 +186,7 @@ function HighlightsInline({
     <div className="flex gap-5 px-4 mt-5 overflow-x-auto">
       <button
         type="button"
-        onClick={() =>
-          alert("Highlight creation will be connected soon.")
-        }
+        onClick={() => {}}
         className="flex min-w-[65px] flex-col items-center gap-2"
       >
         <div className="flex h-[66px] w-[66px] items-center justify-center rounded-full border border-gray-300 bg-gray-100">
@@ -1505,7 +1503,15 @@ async function loadConnections(type: "followers" | "following") {
               ? "No Tagged Posts"
               : "No Posts Yet"}
           </h2>
-
+                     <p className="mt-1 text-sm text-gray-500">
+            Share your point of view.
+          </p>
+          <a
+            href="/upload"
+            className="mt-5 rounded-lg bg-[#4F5BD5] px-8 py-3 text-sm font-semibold text-white"
+          >
+            Create
+          </a>
           <p className="mt-1 text-sm text-gray-500">
             {searchQuery
               ? "Try another search."
