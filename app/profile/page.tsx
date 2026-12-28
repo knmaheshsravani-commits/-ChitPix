@@ -310,6 +310,7 @@ export default function ProfilePage() {
   // PROFILE EDIT
 
   const [showEdit, setShowEdit] = useState(false)
+    const [showAvatarSheet, setShowAvatarSheet] = useState(false)
   const [editName, setEditName] = useState("")
   const [editBio, setEditBio] = useState("")
   const [editLink, setEditLink] = useState("")
@@ -1230,14 +1231,64 @@ async function loadConnections(type: "followers" | "following") {
 
             <button
               type="button"
-              onClick={() => setShowEdit(true)}
+                            onClick={() => setShowAvatarSheet(true)}
                             className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-blue-500 text-white"
               aria-label="Edit profile photo"
             >
               <Plus size={16} />
             </button>
           </div>
-
+                    {showAvatarSheet && (
+            <div
+              className="fixed inset-0 z-[130] flex items-end justify-center bg-black/40"
+              onClick={() => setShowAvatarSheet(false)}
+            >
+              <div
+                className="w-full max-w-xl rounded-t-3xl bg-white pb-8 pt-3"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-[#DBDBDB]" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAvatarSheet(false)
+                    router.push("/upload?type=story")
+                  }}
+                  className="flex w-full items-center justify-center px-5 py-4 text-[15px] text-[#262626]"
+                >
+                  Add to story
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAvatarSheet(false)
+                    router.push("/upload?type=post")
+                  }}
+                  className="flex w-full items-center justify-center px-5 py-4 text-[15px] text-[#262626]"
+                >
+                  Add to post
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAvatarSheet(false)
+                    router.push("/upload?type=reel")
+                  }}
+                  className="flex w-full items-center justify-center px-5 py-4 text-[15px] text-[#262626]"
+                >
+                  Add reel
+                </button>
+                <div className="my-1 border-t border-[#EFEFEF]" />
+                <button
+                  type="button"
+                  onClick={() => setShowAvatarSheet(false)}
+                  className="flex w-full items-center justify-center px-5 py-4 text-[15px] font-semibold text-[#262626]"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
           {/* PROFILE STATS */}
 
           <div className="grid flex-1 grid-cols-3 text-center">
