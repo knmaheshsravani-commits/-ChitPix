@@ -1946,7 +1946,7 @@ export default function StoryComposer({
 
     try {
       const editedFile = await createStudioExportFile()
-      onPublish(editedFile)
+            onPublish(editedFile, storyPrivacy)
     } catch (error) {
       console.error("Story publish error:", error)
 
