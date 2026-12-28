@@ -44,7 +44,7 @@ import {
 
 type Props = {
   onClose: () => void
-  onPublish: (file: File) => void
+    onPublish: (file: File, audience: string) => void
 }
 
 type StickerItem = {
@@ -523,7 +523,7 @@ export default function StoryComposer({
 
     try {
       const editedFile = await createEditedFile()
-      onPublish(editedFile)
+            onPublish(editedFile, storyPrivacy)
     } catch (error) {
       console.error("Story export error:", error)
 
