@@ -1507,16 +1507,16 @@ async function loadConnections(type: "followers" | "following") {
           </div>
 
           <h2 className="text-lg font-bold">
-            {searchQuery
-              ? "No matching posts"
-              : activeTab === "REELS"
-              ? "No Reels Yet"
-              : activeTab === "TAGGED"
-             : activeTab === "REPOSTS"
-              ? "No Reposts Yet"
-              ? "No Tagged Posts"
-              : "No Posts Yet"}
-          </h2>
+  {searchQuery
+    ? "No matching posts"
+    : activeTab === "REELS"
+    ? "No Reels Yet"
+    : activeTab === "TAGGED"
+    ? "No Tagged Posts"
+    : activeTab === "REPOSTS"
+    ? "No Reposts Yet"
+    : "No Posts Yet"}
+</h2>
                      <p className="mt-1 text-sm text-gray-500">
             Share your point of view.
           </p>
