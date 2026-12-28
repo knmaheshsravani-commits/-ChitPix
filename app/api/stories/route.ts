@@ -59,8 +59,34 @@ export async function GET() {
         { status: 500 }
       )
     }
+       const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    const viewerId = user?.id || ""
 
-    return NextResponse.json(data || [], {
+    const followingIds = new Set<string>()
+    if (viewerId) {
+      const { data: follows } = await supabaseAdmin
+        .from("user_follows")
+        .select("following_id")
+        .eq("follower_id", viewerId)
+
+      ;(follows || []).forEach((row: any) =>
+        followingIds.add(String(row.following_id))
+      )
+    }
+
+    const visibleStories = (data || []).filter((story: any) => {
+      if (story.user_id === viewerId) return true
+
+      const audience = story.audience || "Everyone"
+
+      if (audience === "Everyone") return true
+      if (audience === "Followers") return followingIds.has(String(story.user_id))
+
+      return false
+    })
+        return NextResponse.json(visibleStories, {
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate",
       },
