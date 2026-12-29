@@ -17,7 +17,7 @@ import {
   Trash2,
   Flag,
 } from "lucide-react"
-
+import { HeartBurst, FloatingReactions } from "../components/StoryEffects"
 const QUICK_REACTIONS = ["❤️", "🙌", "🔥", "😢", "😮", "😂"]
 const R2_PUBLIC =
   process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
@@ -66,6 +66,14 @@ export default function StoryViewer({
   const [likeBusy, setLikeBusy] = useState<any>({})
     const likeVersion = useRef(0)
   const [showSeenList, setShowSeenList] = useState(false)
+    const [burstKey, setBurstKey] = useState(0)
+  const [floats, setFloats] = useState<{ id: number; emoji: string }[]>([])
+
+  const addFloat = (emoji: string) => {
+    const id = Date.now() + Math.random()
+    setFloats((old) => [...old, { id, emoji }])
+    setTimeout(() => setFloats((old) => old.filter((f) => f.id !== id)), 1400)
+  }
   const [showMore, setShowMore] = useState(false)
   const [reply, setReply] = useState("")
   const [status, setStatus] = useState("")
@@ -725,7 +733,13 @@ export default function StoryViewer({
 
       {/* STORY MEDIA */}
 
-      <div className="flex-1 relative flex items-center justify-center bg-zinc-950">
+            <div
+        className="flex-1 relative flex items-center justify-center bg-zinc-950"
+        onDoubleClick={() => {
+          if (!isOwnStory && !liked[storyId]) toggleLike()
+          setBurstKey(Date.now())
+        }}
+      >
 
         {storyImage ? (
           isVideo ? (
@@ -838,7 +852,8 @@ export default function StoryViewer({
         </div>
 
         {/* HEART ANIMATION */}
-
+                <HeartBurst trigger={burstKey} />
+        <FloatingReactions items={floats} />
         {liked[storyId] && (
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl pointer-events-none">
             ❤️
@@ -885,6 +900,7 @@ export default function StoryViewer({
                   key={emoji}
                   type="button"
                   onClick={() => {
+                    addFloat(emoji)
                     setReply(emoji)
                     setPaused(true)
                   }}
