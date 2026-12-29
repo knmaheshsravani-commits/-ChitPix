@@ -925,17 +925,6 @@ export default function StoryViewer({
             <Eye size={18} />
             Viewers (<PopCount value={displayedViews} />)
           </button>
-                      <button
-                  type="button"
-                  onClick={() => {
-                    setShowMore(false)
-                    setShowInsights(true)
-                  }}
-                  className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px]"
-                >
-                  <Eye size={22} />
-                  Insights
-                </button>
         ) : (
           <>
             <div className="mb-3 flex items-center justify-center gap-4">
