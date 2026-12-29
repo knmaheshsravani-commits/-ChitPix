@@ -33,16 +33,39 @@ export async function GET(req: Request) {
 
     if (error) throw error
 
+    const names = Array.from(
+      new Set((data || []).map((row: any) => String(row.viewer_username)))
+    )
+
+    const avatarMap: Record<string, string> = {}
+    if (names.length > 0) {
+      const { data: profiles } = await supabaseAdmin
+        .from("profiles")
+        .select("username, avatar_url")
+        .in("username", names)
+
+      ;(profiles || []).forEach((p: any) => {
+        avatarMap[String(p.username).toLowerCase()] = p.avatar_url || ""
+      })
+    }
+
     const count = await countViews(storyId)
 
-    return NextResponse.json({
-      success: true,
-      count,
-      viewers: (data || []).map((row: any) => ({
-        username: row.viewer_username,
-        viewed_at: row.created_at,
-      })),
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        count,
+        viewers: (data || []).map((row: any) => {
+          const name = String(row.viewer_username)
+          return {
+            username: name,
+            viewed_at: row.created_at,
+            avatar_url: avatarMap[name.toLowerCase()] || "",
+          }
+        }),
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    )
   } catch (error: any) {
     console.error("Story views GET error:", error)
     return NextResponse.json(
@@ -66,7 +89,6 @@ export async function POST(req: Request) {
       )
     }
 
-    // Owner ki own view count avvadu
     if (storyOwner && username === storyOwner) {
       const count = await countViews(storyId)
       return NextResponse.json({ success: true, count, alreadyViewed: true })
@@ -81,7 +103,7 @@ export async function POST(req: Request) {
 
     if (findError) throw findError
 
-    let alreadyViewed = !!existing
+    const alreadyViewed = !!existing
 
     if (!existing) {
       const { error } = await supabaseAdmin.from("story_views").insert({
@@ -90,7 +112,6 @@ export async function POST(req: Request) {
         story_owner: storyOwner || null,
       })
 
-      // 23505 = already viewed (race), treat as success
       if (error && error.code !== "23505") throw error
     }
 
