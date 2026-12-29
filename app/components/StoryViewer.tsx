@@ -3,7 +3,9 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { supabase } from "../../lib/supabase"
+import { Heart, Send, Download, Pin, MoreHorizontal, Eye } from "lucide-react"
 
+const QUICK_REACTIONS = ["❤️", "🙌", "🔥", "😢", "😮", "😂"]
 const R2_PUBLIC =
   process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
   "https://pub-62904f82f9ea4d4ebf8da6283b4e5e65.r2.dev"
@@ -763,9 +765,9 @@ export default function StoryViewer({
           {currentStory.caption || ""}
         </div>
 
-                {/* RIGHT SIDE ACTIONS */}
+                        {/* RIGHT SIDE ACTIONS */}
 
-        <div className="absolute right-3 bottom-28 z-[60] flex flex-col items-center gap-5">
+        <div className="absolute right-3 bottom-28 z-[60] flex flex-col items-center gap-6">
           {!isOwnStory && (
             <button
               type="button"
@@ -774,8 +776,12 @@ export default function StoryViewer({
               aria-label="Like story"
               className="flex flex-col items-center"
             >
-              <span className="text-3xl">{liked[storyId] ? "❤️" : "🤍"}</span>
-              <span className="mt-1 text-xs font-semibold">
+              <Heart
+                size={30}
+                strokeWidth={1.8}
+                className={liked[storyId] ? "fill-red-500 text-red-500" : "text-white"}
+              />
+              <span className="mt-1 text-xs font-semibold text-white">
                 {Number(likeCounts[storyId] || 0)}
               </span>
             </button>
@@ -785,36 +791,36 @@ export default function StoryViewer({
             type="button"
             onClick={shareStory}
             aria-label="Share"
-            className="flex flex-col items-center"
+            className="flex flex-col items-center text-white"
           >
-            <span className="text-2xl">📤</span>
+            <Send size={28} strokeWidth={1.8} />
           </button>
 
           <button
             type="button"
             onClick={downloadStory}
             aria-label="Download"
-            className="flex flex-col items-center"
+            className="flex flex-col items-center text-white"
           >
-            <span className="text-2xl">⬇️</span>
+            <Download size={28} strokeWidth={1.8} />
           </button>
 
           <button
             type="button"
             onClick={convertToPost}
             aria-label="To post"
-            className="flex flex-col items-center"
+            className="flex flex-col items-center text-white"
           >
-            <span className="text-2xl">📌</span>
+            <Pin size={28} strokeWidth={1.8} />
           </button>
 
           <button
             type="button"
             onClick={() => setShowMore(!showMore)}
             aria-label="More"
-            className="flex flex-col items-center"
+            className="flex flex-col items-center text-white"
           >
-            <span className="text-2xl">⋯</span>
+            <MoreHorizontal size={28} strokeWidth={1.8} />
           </button>
         </div>
 
@@ -846,39 +852,65 @@ export default function StoryViewer({
 
             {/* BOTTOM BAR */}
 
-      <div className="absolute bottom-0 left-0 right-0 z-[100] px-3 pb-6 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+            {/* BOTTOM BAR */}
+
+      <div className="absolute bottom-0 left-0 right-0 z-[100] px-3 pb-6 pt-6 bg-gradient-to-t from-black/80 to-transparent">
         {isOwnStory ? (
           <button
             type="button"
             onClick={() => setShowSeenList(true)}
-            className="w-full rounded-full border border-white/30 bg-white/10 px-4 py-3 text-sm font-semibold text-white"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-3 text-sm font-semibold text-white"
           >
-            👁️ Viewers ({displayedViews})
+            <Eye size={18} />
+            Viewers ({displayedViews})
           </button>
         ) : (
-          <div className="flex items-center gap-3">
-            <input
-              value={reply}
-              onChange={(e: any) => setReply(e.target.value)}
-              placeholder={`Message ${owner || "user"}...`}
-              className="min-w-0 flex-1 rounded-full border border-white/40 bg-transparent px-4 py-3 text-sm text-white placeholder:text-white/70 outline-none"
-              onFocus={() => setPaused(true)}
-              onKeyDown={(e: any) => {
-                if (e.key === "Enter") sendReply()
-              }}
-            />
+          <>
+            <div className="mb-3 flex items-center justify-center gap-4">
+              {QUICK_REACTIONS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => {
+                    setReply(emoji)
+                    setPaused(true)
+                  }}
+                  className="text-2xl active:scale-90"
+                  aria-label={`Quick reply ${emoji}`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
 
-            <button
-              type="button"
-              onClick={sendReply}
-              aria-label="Send"
-              className="text-2xl text-white"
-            >
-              ➤
-            </button>
+            <div className="flex items-center gap-3">
+              <input
+                value={reply}
+                onChange={(e: any) => setReply(e.target.value)}
+                placeholder={`Send message to ${owner || "user"}...`}
+                className="min-w-0 flex-1 rounded-full border border-white/40 bg-transparent px-4 py-3 text-sm text-white placeholder:text-white/70 outline-none"
+                onFocus={() => setPaused(true)}
+                onKeyDown={(e: any) => {
+                  if (e.key === "Enter") sendReply()
+                }}
+              />
 
-            <span className="text-xs text-white/80">👁️ {displayedViews}</span>
-          </div>
+              <button
+                type="button"
+                onClick={sendReply}
+                disabled={!reply.trim()}
+                aria-label="Send"
+                className="text-white disabled:opacity-40"
+              >
+                <Send size={26} strokeWidth={1.8} />
+              </button>
+
+              <span className="flex items-center gap-1 text-xs text-white/80">
+                <Eye size={16} />
+                {displayedViews}
+              </span>
+            </div>
+          </>
         )}
       </div>
       {/* STORY VIEWS */}
