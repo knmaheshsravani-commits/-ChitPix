@@ -3,7 +3,20 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { supabase } from "../../lib/supabase"
-import { Heart, Send, Download, Pin, MoreHorizontal, Eye } from "lucide-react"
+import {
+  Heart,
+  Send,
+  Download,
+  Pin,
+  MoreHorizontal,
+  Eye,
+  Share2,
+  Link2,
+  Pause,
+  Play,
+  Trash2,
+  Flag,
+} from "lucide-react"
 
 const QUICK_REACTIONS = ["❤️", "🙌", "🔥", "😢", "😮", "😂"]
 const R2_PUBLIC =
