@@ -970,7 +970,7 @@ export default function StoryViewer({
 
               <span className="flex items-center gap-1 text-xs text-white/80">
                 <Eye size={16} />
-                {displayedViews}
+                                <PopCount value={displayedViews} />
               </span>
             </div>
           </>
