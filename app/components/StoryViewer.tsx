@@ -66,6 +66,19 @@ export default function StoryViewer({
   const [likeBusy, setLikeBusy] = useState<any>({})
     const likeVersion = useRef(0)
   const [showSeenList, setShowSeenList] = useState(false)
+    const [viewers, setViewers] = useState<any[]>([])
+
+  useEffect(() => {
+    if (!showSeenList || !storyId) return
+    fetch(`/api/story_views?storyId=${encodeURIComponent(storyId)}`, {
+      cache: "no-store",
+    })
+      .then((res) => res.json())
+      .then((data) =>
+        setViewers(Array.isArray(data.viewers) ? data.viewers : [])
+      )
+      .catch(() => setViewers([]))
+  }, [showSeenList, storyId])
     const [burstKey, setBurstKey] = useState(0)
   const [floats, setFloats] = useState<{ id: number; emoji: string }[]>([])
 
@@ -648,7 +661,16 @@ export default function StoryViewer({
     currentStory.type === "reel" ||
     !!currentStory.video_url ||
     /\.(mp4|webm|mov)(\?|$)/i.test(storyImage)
-
+    const timeAgo = (iso: string) => {
+    const minutes = Math.floor(
+      Math.max(0, Date.now() - new Date(iso).getTime()) / 60000
+    )
+    if (minutes < 1) return "ippude"
+    if (minutes < 60) return `${minutes}m`
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `${hours}h`
+    return `${Math.floor(hours / 24)}d`
+    }
   const displayedViews = Number(
     viewCounts[storyId] ?? currentStory.views ?? 0
   )
@@ -1069,33 +1091,63 @@ export default function StoryViewer({
       )}
       {/* STORY VIEWS */}
 
-      {showSeenList && (
-                <div className="fixed inset-0 z-[150] bg-black/60 flex items-end">
+            {showSeenList && (
+        <div
+          className="fixed inset-0 z-[150] flex items-end bg-black/60"
+          onClick={() => setShowSeenList(false)}
+        >
+          <div
+            className="mx-auto flex max-h-[75vh] w-full max-w-[480px] flex-col rounded-t-3xl bg-white p-5 text-black"
+            onClick={(e: any) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-zinc-300" />
 
-          <div className="w-full bg-white text-black rounded-t-2xl p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-bold">Story views</h2>
+              <span className="flex items-center gap-1 text-sm text-zinc-500">
+                <Eye size={16} />
+                {displayedViews}
+              </span>
+            </div>
 
-            <div className="w-10 h-1 bg-zinc-300 rounded-full mx-auto mb-4" />
+            <div className="flex-1 space-y-3 overflow-y-auto">
+              {viewers.length === 0 ? (
+                <p className="py-6 text-center text-sm text-zinc-500">
+                  Inka views ledu
+                </p>
+              ) : (
+                viewers.map((v: any, i: number) => (
+                  <div key={`${v.username}-${i}`} className="flex items-center gap-3">
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-zinc-200">
+                      {v.avatar_url ? (
+                        <img
+                          src={v.avatar_url}
+                          alt={v.username}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-sm font-bold text-zinc-600">
+                          {String(v.username || "?").charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                    </div>
 
-            <h2 className="font-bold text-lg">
-              Story views
-            </h2>
-
-            <p className="text-sm text-zinc-500 mt-2">
-              Current story view count: {displayedViews}
-            </p>
-
-            <p className="text-xs text-zinc-500 mt-2">
-              Viewer names show avvadaniki API viewer list return cheyyali.
-            </p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">{v.username}</p>
+                      <p className="text-xs text-zinc-500">{timeAgo(v.viewed_at)}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
 
             <button
               type="button"
               onClick={() => setShowSeenList(false)}
-              className="w-full bg-black text-white rounded-full py-3 mt-5"
+              className="mt-5 w-full rounded-full bg-black py-3 text-white"
             >
               Close
             </button>
-
           </div>
         </div>
       )}
