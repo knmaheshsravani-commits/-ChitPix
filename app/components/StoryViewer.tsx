@@ -763,23 +763,60 @@ export default function StoryViewer({
           {currentStory.caption || ""}
         </div>
 
-        {/* STORY LIKE BUTTON */}
+                {/* RIGHT SIDE ACTIONS */}
 
-        <button
-          type="button"
-          onClick={toggleLike}
-          disabled={!!likeBusy[storyId]}
-                    className={`absolute right-4 bottom-36 z-[60] rounded-full px-4 py-3 text-xl ${
-            isOwnStory ? "hidden" : liked[storyId] ? "bg-pink-600" : "bg-black/60"
-          }`}
-          aria-label="Like story"
-        >
-          {liked[storyId] ? "❤️" : "🤍"}
+        <div className="absolute right-3 bottom-28 z-[60] flex flex-col items-center gap-5">
+          {!isOwnStory && (
+            <button
+              type="button"
+              onClick={toggleLike}
+              disabled={!!likeBusy[storyId]}
+              aria-label="Like story"
+              className="flex flex-col items-center"
+            >
+              <span className="text-3xl">{liked[storyId] ? "❤️" : "🤍"}</span>
+              <span className="mt-1 text-xs font-semibold">
+                {Number(likeCounts[storyId] || 0)}
+              </span>
+            </button>
+          )}
 
-          <span className="ml-2 text-sm">
-            {Number(likeCounts[storyId] || 0)}
-          </span>
-        </button>
+          <button
+            type="button"
+            onClick={shareStory}
+            aria-label="Share"
+            className="flex flex-col items-center"
+          >
+            <span className="text-2xl">📤</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={downloadStory}
+            aria-label="Download"
+            className="flex flex-col items-center"
+          >
+            <span className="text-2xl">⬇️</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={convertToPost}
+            aria-label="To post"
+            className="flex flex-col items-center"
+          >
+            <span className="text-2xl">📌</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowMore(!showMore)}
+            aria-label="More"
+            className="flex flex-col items-center"
+          >
+            <span className="text-2xl">⋯</span>
+          </button>
+        </div>
 
         {/* HEART ANIMATION */}
 
@@ -807,132 +844,43 @@ export default function StoryViewer({
 
       </div>
 
-      {/* BOTTOM ACTIONS */}
+            {/* BOTTOM BAR */}
 
-      <div className="absolute bottom-0 left-0 right-0 z-[100] p-3 pb-6 bg-gradient-to-t from-black/90 to-transparent">
-
-                <div className="flex items-center gap-2">
-
-          {isOwnStory ? (
-            <button
-              type="button"
-              onClick={() => setShowSeenList(true)}
-              className="flex-1 rounded-full border border-white/30 bg-white/10 px-4 py-3 text-sm font-bold text-white"
-            >
-              👁️ Viewers ({displayedViews})
-            </button>
-          ) : (
-            <>
-              <input
-                value={reply}
-                onChange={(e: any) => setReply(e.target.value)}
-                placeholder={`Reply to ${owner || "user"}...`}
-                className="min-w-0 flex-1 bg-white/10 border border-white/30 rounded-full px-4 py-3 text-sm text-white placeholder:text-white/60 outline-none"
-                onFocus={() => setPaused(true)}
-                onKeyDown={(e: any) => {
-                  if (e.key === "Enter") sendReply()
-                }}
-              />
-
-              <button
-                type="button"
-                onClick={sendReply}
-                className="rounded-full bg-blue-600 px-4 py-3 text-sm font-bold"
-              >
-                Send
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowSeenList(true)}
-                className="text-xs"
-                aria-label="Views"
-              >
-                👁️ {displayedViews}
-              </button>
-            </>
-          )}
-
-        </div>
-
-        {/* STORY FEATURES */}
-
-        <div className="flex flex-wrap gap-2 mt-3 justify-center">
-
+      <div className="absolute bottom-0 left-0 right-0 z-[100] px-3 pb-6 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+        {isOwnStory ? (
           <button
             type="button"
-            onClick={shareStory}
-            className="border border-white/30 rounded-full px-3 py-2 text-xs"
+            onClick={() => setShowSeenList(true)}
+            className="w-full rounded-full border border-white/30 bg-white/10 px-4 py-3 text-sm font-semibold text-white"
           >
-            ↗️ Share
+            👁️ Viewers ({displayedViews})
           </button>
-
-          <button
-            type="button"
-            onClick={downloadStory}
-            className="border border-white/30 rounded-full px-3 py-2 text-xs"
-          >
-            ⬇️ Download
-          </button>
-
-          <button
-            type="button"
-            onClick={convertToPost}
-            className="border border-white/30 rounded-full px-3 py-2 text-xs"
-          >
-            📌 To Post
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowMore(!showMore)}
-            className="border border-white/30 rounded-full px-3 py-2 text-xs"
-          >
-            ⋯ More
-          </button>
-
-        </div>
-      </div>
-
-      {/* MORE OPTIONS */}
-
-      {showMore && (
-                <div className="fixed inset-0 z-[150] bg-black/70 flex items-end">
-
-          <div className="w-full bg-white text-black rounded-t-2xl p-5 space-y-3">
-
-            <p className="font-bold">Story options</p>
-
-            {isOwnStory ? (
-              <button
-                type="button"
-                onClick={deleteStory}
-                className="w-full text-left py-2 text-red-600"
-              >
-                🗑️ Delete my story
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setStatus("Report API inka connect cheyyali.")}
-                className="w-full text-left py-2"
-              >
-                🚩 Report story
-              </button>
-            )}
+        ) : (
+          <div className="flex items-center gap-3">
+            <input
+              value={reply}
+              onChange={(e: any) => setReply(e.target.value)}
+              placeholder={`Message ${owner || "user"}...`}
+              className="min-w-0 flex-1 rounded-full border border-white/40 bg-transparent px-4 py-3 text-sm text-white placeholder:text-white/70 outline-none"
+              onFocus={() => setPaused(true)}
+              onKeyDown={(e: any) => {
+                if (e.key === "Enter") sendReply()
+              }}
+            />
 
             <button
               type="button"
-              onClick={() => setShowMore(false)}
-              className="w-full rounded-full bg-black text-white py-3"
+              onClick={sendReply}
+              aria-label="Send"
+              className="text-2xl text-white"
             >
-              Close
+              ➤
             </button>
 
+            <span className="text-xs text-white/80">👁️ {displayedViews}</span>
           </div>
-        </div>
-      )}
-
+        )}
+      </div>
       {/* STORY VIEWS */}
 
       {showSeenList && (
