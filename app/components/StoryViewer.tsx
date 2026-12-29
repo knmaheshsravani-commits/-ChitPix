@@ -926,6 +926,131 @@ export default function StoryViewer({
           </>
         )}
       </div>
+            {/* MORE OPTIONS */}
+
+      {showMore && (
+        <div
+          className="fixed inset-0 z-[150] flex items-end bg-black/60"
+          onClick={() => setShowMore(false)}
+        >
+          <div
+            className="mx-auto w-full max-w-[480px] rounded-t-3xl bg-white px-2 pb-6 pt-3 text-black"
+            onClick={(e: any) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-gray-300" />
+
+            <button
+              type="button"
+              onClick={() => {
+                setPaused(!paused)
+                setShowMore(false)
+              }}
+              className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px]"
+            >
+              {paused ? <Play size={22} /> : <Pause size={22} />}
+              {paused ? "Resume" : "Pause"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                shareStory()
+              }}
+              className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px]"
+            >
+              <Share2 size={22} />
+              Share
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(window.location.href)
+                  setStatus("Link copy ayyindi.")
+                } catch {
+                  setStatus("Link copy avvaledu.")
+                }
+                setShowMore(false)
+              }}
+              className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px]"
+            >
+              <Link2 size={22} />
+              Copy link
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                downloadStory()
+              }}
+              className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px]"
+            >
+              <Download size={22} />
+              Download
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowMore(false)
+                convertToPost()
+              }}
+              className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px]"
+            >
+              <Pin size={22} />
+              Share to post
+            </button>
+
+            {isOwnStory ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMore(false)
+                    setShowSeenList(true)
+                  }}
+                  className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px]"
+                >
+                  <Eye size={22} />
+                  Story viewers ({displayedViews})
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMore(false)
+                    deleteStory()
+                  }}
+                  className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px] text-red-600"
+                >
+                  <Trash2 size={22} />
+                  Delete story
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setStatus("Report API inka connect cheyyali.")}
+                className="flex w-full items-center gap-4 px-4 py-3 text-left text-[15px] text-red-600"
+              >
+                <Flag size={22} />
+                Report story
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowMore(false)}
+              className="mt-3 w-full rounded-full bg-black py-3 text-sm font-semibold text-white"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
       {/* STORY VIEWS */}
 
       {showSeenList && (
