@@ -1,76 +1,46 @@
-
-import {
-  S3Client,
-  GetObjectCommand,
-  PutObjectCommand,
-} from "@aws-sdk/client-s3"
 import { NextResponse } from "next/server"
+import import { supabaseAdmin } from "../../../lib/supabaseAdmin"
 
 export const dynamic = "force-dynamic"
 
-const R2 = new S3Client({
-  region: "auto",
-  endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
-  },
-})
-
-const BUCKET =
-  process.env.R2_BUCKET_NAME || process.env.R2_BUCKET || "chitpix"
-
-const STORIES_KEY = "data/stories.json"
-const VIEWS_KEY = "data/story-views.json"
-
-async function readJson(key: string): Promise<any[]> {
-  try {
-    const result = await R2.send(
-      new GetObjectCommand({ Bucket: BUCKET, Key: key })
-    )
-    const text = await result.Body?.transformToString()
-    const data = text ? JSON.parse(text) : []
-    return Array.isArray(data) ? data : []
-  } catch {
-    return []
-  }
+function cleanName(value: unknown) {
+  return String(value || "").trim().replace(/^@/, "").toLowerCase()
 }
 
-async function saveJson(key: string, data: any[]) {
-  await R2.send(
-    new PutObjectCommand({
-      Bucket: BUCKET,
-      Key: key,
-      Body: JSON.stringify(data, null, 2),
-      ContentType: "application/json",
-      CacheControl: "no-cache",
-    })
-  )
+async function countViews(storyId: string) {
+  const { count } = await supabaseAdmin
+    .from("story_views")
+    .select("id", { count: "exact", head: true })
+    .eq("story_id", storyId)
+  return count || 0
 }
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
-    const storyId = searchParams.get("storyId")
+    const storyId = String(searchParams.get("storyId") || "").trim()
 
     if (!storyId) {
-      return NextResponse.json(
-        { error: "storyId required" },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "storyId required" }, { status: 400 })
     }
 
-    const views = await readJson(VIEWS_KEY)
-    const storyViews = views.filter(
-      (view: any) => String(view.storyId) === storyId
-    )
+    const { data, error } = await supabaseAdmin
+      .from("story_views")
+      .select("viewer_username, created_at")
+      .eq("story_id", storyId)
+      .order("created_at", { ascending: false })
+      .limit(200)
+
+    if (error) throw error
+
+    const count = await countViews(storyId)
 
     return NextResponse.json({
       success: true,
-      count: storyViews.length,
-      viewers: storyViews.map((view: any) => ({
-        username: view.username,
-        viewed_at: view.viewed_at,
+      count,
+      viewers: (data || []).map((row: any) => ({
+        username: row.viewer_username,
+        viewed_at: row.created_at,
       })),
     })
   } catch (error: any) {
@@ -86,10 +56,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json()
     const storyId = String(body.storyId || "").trim()
-    const username = String(body.username || "")
-      .trim()
-      .replace(/^@/, "")
-      .toLowerCase()
+    const username = cleanName(body.username)
+    const storyOwner = cleanName(body.storyOwner)
 
     if (!storyId || !username) {
       return NextResponse.json(
@@ -98,61 +66,37 @@ export async function POST(req: Request) {
       )
     }
 
-    const stories = await readJson(STORIES_KEY)
-    const story = stories.find(
-      (item: any) => String(item.id) === storyId
-    )
-
-    if (!story) {
-      return NextResponse.json(
-        { error: "Story not found" },
-        { status: 404 }
-      )
+    // Owner ki own view count avvadu
+    if (storyOwner && username === storyOwner) {
+      const count = await countViews(storyId)
+      return NextResponse.json({ success: true, count, alreadyViewed: true })
     }
 
-    // Story owner chusthe own view ga count cheyyaku.
-    const owner = String(story.username || "")
-      .trim()
-      .replace(/^@/, "")
-      .toLowerCase()
+    const { data: existing, error: findError } = await supabaseAdmin
+      .from("story_views")
+      .select("id")
+      .eq("story_id", storyId)
+      .eq("viewer_username", username)
+      .maybeSingle()
 
-    if (username === owner) {
-      return NextResponse.json({
-        success: true,
-        count: Number(story.views || 0),
-        alreadyViewed: true,
-      })
-    }
+    if (findError) throw findError
 
-    const views = await readJson(VIEWS_KEY)
+    let alreadyViewed = !!existing
 
-    const alreadyViewed = views.some(
-      (view: any) =>
-        String(view.storyId) === storyId &&
-        String(view.username || "")
-          .trim()
-          .replace(/^@/, "")
-          .toLowerCase() === username
-    )
-
-    if (!alreadyViewed) {
-      views.push({
-        storyId,
-        username,
-        viewed_at: new Date().toISOString(),
+    if (!existing) {
+      const { error } = await supabaseAdmin.from("story_views").insert({
+        story_id: storyId,
+        viewer_username: username,
+        story_owner: storyOwner || null,
       })
 
-      story.views = Number(story.views || 0) + 1
-
-      await saveJson(VIEWS_KEY, views)
-      await saveJson(STORIES_KEY, stories)
+      // 23505 = already viewed (race), treat as success
+      if (error && error.code !== "23505") throw error
     }
 
-    return NextResponse.json({
-      success: true,
-      count: Number(story.views || 0),
-      alreadyViewed,
-    })
+    const count = await countViews(storyId)
+
+    return NextResponse.json({ success: true, count, alreadyViewed })
   } catch (error: any) {
     console.error("Story views POST error:", error)
     return NextResponse.json(
