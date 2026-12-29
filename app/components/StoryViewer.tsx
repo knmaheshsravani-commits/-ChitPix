@@ -49,7 +49,7 @@ export default function StoryViewer({
   const [liked, setLiked] = useState<any>({})
   const [likeCounts, setLikeCounts] = useState<any>({})
   const [likeBusy, setLikeBusy] = useState<any>({})
-
+    const likeVersion = useRef(0)
   const [showSeenList, setShowSeenList] = useState(false)
   const [showMore, setShowMore] = useState(false)
   const [reply, setReply] = useState("")
@@ -214,10 +214,10 @@ export default function StoryViewer({
 
   // LOAD STORY LIKES
   useEffect(() => {
-    if (!storyId) return
+        if (!storyId || !username) return
 
     let active = true
-
+        const version = likeVersion.current
     const loadLikes = async () => {
       try {
         const query = new URLSearchParams({ storyId })
@@ -238,7 +238,7 @@ export default function StoryViewer({
         }
 
         if (!active) return
-
+                if (version !== likeVersion.current) return
         setLikeCounts((old: any) => ({
           ...old,
           [storyId]: Number(data.count || 0),
@@ -366,7 +366,7 @@ export default function StoryViewer({
     }
 
     if (likeBusy[storyId]) return
-
+    likeVersion.current += 1
     const wasLiked = !!liked[storyId]
     const previousCount = Number(likeCounts[storyId] || 0)
 
