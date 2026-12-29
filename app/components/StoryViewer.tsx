@@ -17,7 +17,11 @@ import {
   Trash2,
   Flag,
 } from "lucide-react"
-import { HeartBurst, FloatingReactions } from "../components/StoryEffects"
+import {
+  HeartBurst,
+  FloatingReactions,
+  PopCount,
+} from "../components/StoryEffects"
 const QUICK_REACTIONS = ["❤️", "🙌", "🔥", "😢", "😮", "😂"]
 const R2_PUBLIC =
   process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
@@ -67,7 +71,7 @@ export default function StoryViewer({
     const likeVersion = useRef(0)
   const [showSeenList, setShowSeenList] = useState(false)
     const [viewers, setViewers] = useState<any[]>([])
-
+  const swipeStartY = useRef(0)
   useEffect(() => {
     if (!showSeenList || !storyId) return
     fetch(`/api/story_views?storyId=${encodeURIComponent(storyId)}`, {
@@ -760,6 +764,14 @@ export default function StoryViewer({
         onDoubleClick={() => {
           if (!isOwnStory && !liked[storyId]) toggleLike()
           setBurstKey(Date.now())
+        }}
+               onTouchStart={(e: any) => {
+          swipeStartY.current = e.touches[0].clientY
+        }}
+        onTouchEnd={(e: any) => {
+          const dy = e.changedTouches[0].clientY - swipeStartY.current
+          if (dy < -80 && isOwnStory) setShowSeenList(true)
+          if (dy > 120 && !showSeenList && !showMore) close()
         }}
       >
 
