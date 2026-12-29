@@ -26,8 +26,9 @@ export async function GET(req: Request) {
 
     const { data, error } = await supabaseAdmin
       .from("story_views")
-      .select("viewer_username, created_at")
+      .select("viewer_username, created_at, visits")
       .eq("story_id", storyId)
+      .order("visits", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(200)
 
@@ -60,6 +61,7 @@ export async function GET(req: Request) {
           return {
             username: name,
             viewed_at: row.created_at,
+            visits: Number(row.visits || 1),
             avatar_url: avatarMap[name.toLowerCase()] || "",
           }
         }),
@@ -96,20 +98,26 @@ export async function POST(req: Request) {
 
     const { data: existing, error: findError } = await supabaseAdmin
       .from("story_views")
-      .select("id")
+      .select("id, visits")
       .eq("story_id", storyId)
       .eq("viewer_username", username)
       .maybeSingle()
 
     if (findError) throw findError
 
-    const alreadyViewed = !!existing
+    if (existing) {
+      const { error: updateError } = await supabaseAdmin
+        .from("story_views")
+        .update({ visits: Number(existing.visits || 1) + 1 })
+        .eq("id", existing.id)
 
-    if (!existing) {
+      if (updateError) throw updateError
+    } else {
       const { error } = await supabaseAdmin.from("story_views").insert({
         story_id: storyId,
         viewer_username: username,
         story_owner: storyOwner || null,
+        visits: 1,
       })
 
       if (error && error.code !== "23505") throw error
@@ -117,7 +125,11 @@ export async function POST(req: Request) {
 
     const count = await countViews(storyId)
 
-    return NextResponse.json({ success: true, count, alreadyViewed })
+    return NextResponse.json({
+      success: true,
+      count,
+      alreadyViewed: !!existing,
+    })
   } catch (error: any) {
     console.error("Story views POST error:", error)
     return NextResponse.json(
