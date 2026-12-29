@@ -44,3 +44,22 @@ export function FloatingReactions({
     </div>
   )
 }
+export function PopCount({ value }: { value: number }) {
+  const [pop, setPop] = useState(false)
+
+  useEffect(() => {
+    setPop(true)
+    const timer = setTimeout(() => setPop(false), 350)
+    return () => clearTimeout(timer)
+  }, [value])
+
+  return (
+    <span
+      className={`inline-block transition-transform duration-300 ${
+        pop ? "scale-125 text-emerald-300" : "scale-100"
+      }`}
+    >
+      {value}
+    </span>
+  )
+}
