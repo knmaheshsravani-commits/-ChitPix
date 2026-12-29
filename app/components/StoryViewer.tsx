@@ -1100,6 +1100,67 @@ export default function StoryViewer({
           </div>
         </div>
       )}
+            {showInsights && (
+        <div
+          className="fixed inset-0 z-[150] flex items-end bg-black/60"
+          onClick={() => setShowInsights(false)}
+        >
+          <div
+            className="mx-auto w-full max-w-[480px] rounded-t-3xl bg-white p-5 text-black"
+            onClick={(e: any) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-zinc-300" />
+            <h2 className="mb-4 text-lg font-bold">Story insights</h2>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-zinc-100 p-4">
+                <div className="flex items-center gap-2 text-xs text-zinc-500">
+                  <Eye size={14} /> Views
+                </div>
+                <p className="mt-1 text-2xl font-bold">{displayedViews}</p>
+              </div>
+
+              <div className="rounded-2xl bg-zinc-100 p-4">
+                <div className="flex items-center gap-2 text-xs text-zinc-500">
+                  <Heart size={14} /> Likes
+                </div>
+                <p className="mt-1 text-2xl font-bold">
+                  {Number(likeCounts[storyId] || 0)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-zinc-100 p-4">
+                <p className="text-xs text-zinc-500">Like rate</p>
+                <p className="mt-1 text-2xl font-bold">
+                  {displayedViews > 0
+                    ? Math.round(
+                        (Number(likeCounts[storyId] || 0) / displayedViews) * 100
+                      )
+                    : 0}
+                  %
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-zinc-100 p-4">
+                <p className="text-xs text-zinc-500">Top fan</p>
+                <p className="mt-1 truncate text-base font-bold">
+                  {viewers[0]?.username || "-"}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInsights(false)}
+              className="mt-5 w-full rounded-full bg-black py-3 text-white"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STORY VIEWS */}
       {/* STORY VIEWS */}
 
             {showSeenList && (
