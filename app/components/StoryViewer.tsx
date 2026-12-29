@@ -72,17 +72,7 @@ export default function StoryViewer({
   const [showSeenList, setShowSeenList] = useState(false)
     const [viewers, setViewers] = useState<any[]>([])
   const swipeStartY = useRef(0)
-  useEffect(() => {
-    if (!showSeenList || !storyId) return
-    fetch(`/api/story_views?storyId=${encodeURIComponent(storyId)}`, {
-      cache: "no-store",
-    })
-      .then((res) => res.json())
-      .then((data) =>
-        setViewers(Array.isArray(data.viewers) ? data.viewers : [])
-      )
-      .catch(() => setViewers([]))
-  }, [showSeenList, storyId])
+  
     const [burstKey, setBurstKey] = useState(0)
   const [floats, setFloats] = useState<{ id: number; emoji: string }[]>([])
 
@@ -106,6 +96,17 @@ export default function StoryViewer({
   const currentStory = currentUser?.stories?.[storyIdx]
 
   const storyId = String(currentStory?.id || "")
+    useEffect(() => {
+    if (!showSeenList || !storyId) return
+    fetch(`/api/story_views?storyId=${encodeURIComponent(storyId)}`, {
+      cache: "no-store",
+    })
+      .then((res) => res.json())
+      .then((data) =>
+        setViewers(Array.isArray(data.viewers) ? data.viewers : [])
+      )
+      .catch(() => setViewers([]))
+  }, [showSeenList, storyId])
   const storyImage = getStoryImage(currentStory)
 
   const owner = cleanUsername(
@@ -911,8 +912,6 @@ export default function StoryViewer({
         )}
 
       </div>
-
-            {/* BOTTOM BAR */}
 
             {/* BOTTOM BAR */}
 
