@@ -1,80 +1,51 @@
-import {
-  S3Client,
-  GetObjectCommand,
-  PutObjectCommand,
-} from "@aws-sdk/client-s3"
 import { NextResponse } from "next/server"
+import { supabaseAdmin } from "../../../../lib/supabaseAdmin"
 
 export const dynamic = "force-dynamic"
 
-const R2 = new S3Client({
-  region: "auto",
-  endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
-  },
-})
-
-const BUCKET = process.env.R2_BUCKET_NAME || process.env.R2_BUCKET || "chitpix"
-const KEY = "data/story-likes.json"
-
-async function getLikes() {
-  try {
-    const result = await R2.send(
-      new GetObjectCommand({ Bucket: BUCKET, Key: KEY })
-    )
-    const text = await result.Body?.transformToString()
-    const data = text ? JSON.parse(text) : []
-    return Array.isArray(data) ? data : []
-  } catch {
-    return []
-  }
+function cleanName(value: unknown) {
+  return String(value || "").trim().replace(/^@/, "").toLowerCase()
 }
 
-async function saveLikes(likes: any[]) {
-  await R2.send(
-    new PutObjectCommand({
-      Bucket: BUCKET,
-      Key: KEY,
-      Body: JSON.stringify(likes),
-      ContentType: "application/json",
-      CacheControl: "no-cache",
-    })
-  )
+async function countLikes(storyId: string) {
+  const { count } = await supabaseAdmin
+    .from("story_likes")
+    .select("id", { count: "exact", head: true })
+    .eq("story_id", storyId)
+  return count || 0
 }
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
-    const storyId = searchParams.get("storyId")
-    const username = (searchParams.get("username") || "")
-  .trim()
-  .replace(/^@/, "")
-  .toLowerCase()
-    const likes = await getLikes()
+    const storyId = String(searchParams.get("storyId") || "").trim()
+    const username = cleanName(searchParams.get("username"))
 
     if (!storyId) {
-      return NextResponse.json(
-        { error: "storyId required" },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "storyId required" }, { status: 400 })
     }
 
-    const storyLikes = likes.filter(
-      (like: any) => like.storyId === storyId
-    )
+    let liked = false
+    if (username) {
+      const { data, error } = await supabaseAdmin
+        .from("story_likes")
+        .select("id")
+        .eq("story_id", storyId)
+        .eq("username", username)
+        .maybeSingle()
 
-    return NextResponse.json({
-      count: storyLikes.length,
-      liked: username
-  ? storyLikes.some(
-      (like: any) =>
-        String(like.username || "").trim().replace(/^@/, "").toLowerCase() === username
+      if (error) throw error
+      liked = !!data
+    }
+
+    const count = await countLikes(storyId)
+
+    return NextResponse.json(
+      { success: true, liked, count },
+      { headers: { "Cache-Control": "no-store" } }
     )
-  : false,
-    })
-  } catch {
+  } catch (error: any) {
+    console.error("Story likes GET error:", error)
     return NextResponse.json(
       { error: "Could not load story likes" },
       { status: 500 }
@@ -85,8 +56,9 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const storyId = String(body.storyId || "")
-    const username = String(body.username || "").trim().toLowerCase()
+    const storyId = String(body.storyId || "").trim()
+    const username = cleanName(body.username)
+    const storyOwner = cleanName(body.storyOwner)
 
     if (!storyId || !username) {
       return NextResponse.json(
@@ -95,38 +67,33 @@ export async function POST(req: Request) {
       )
     }
 
-    const likes = await getLikes()
-    const exists = likes.some(
-      (like: any) =>
-        like.storyId === storyId && like.username === username
-    )
+    const { data: existing, error: findError } = await supabaseAdmin
+      .from("story_likes")
+      .select("id")
+      .eq("story_id", storyId)
+      .eq("username", username)
+      .maybeSingle()
 
-    let updatedLikes: any[]
-    let action: string
+    if (findError) throw findError
 
-    if (exists) {
-      updatedLikes = likes.filter(
-        (like: any) =>
-          !(like.storyId === storyId && like.username === username)
-      )
+    let action: "liked" | "unliked"
+
+    if (existing) {
+      const { error } = await supabaseAdmin
+        .from("story_likes")
+        .delete()
+        .eq("id", existing.id)
+
+      if (error) throw error
       action = "unliked"
     } else {
-      updatedLikes = [
-        ...likes,
-        {
-          id: `${storyId}_${username}`,
-          storyId,
-          username,
-          created_at: new Date().toISOString(),
-        },
-      ]
+      const { error } = await supabaseAdmin
+        .from("story_likes")
+        .insert({ story_id: storyId, username })
+
+      // 23505 = already liked (unique constraint), treat as success
+      if (error && error.code !== "23505") throw error
       action = "liked"
-    }
-
-    await saveLikes(updatedLikes)
-
-    if (action === "liked" && body.storyOwner) {
-      const storyOwner = String(body.storyOwner).trim().toLowerCase()
 
       if (storyOwner && storyOwner !== username) {
         try {
@@ -141,21 +108,17 @@ export async function POST(req: Request) {
               storyId,
             }),
           })
-        } catch (error) {
-          console.error("Story like notification failed:", error)
+        } catch (notifyError) {
+          console.error("Story like notification failed:", notifyError)
         }
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      action,
-      count: updatedLikes.filter(
-        (like: any) => like.storyId === storyId
-      ).length,
-    })
+    const count = await countLikes(storyId)
+
+    return NextResponse.json({ success: true, action, count })
   } catch (error: any) {
-    console.error("Story likes API error:", error)
+    console.error("Story likes POST error:", error)
     return NextResponse.json(
       { error: "Could not save story like" },
       { status: 500 }
