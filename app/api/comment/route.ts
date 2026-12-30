@@ -20,6 +20,121 @@ function getSupabase() {
   })
 }
 
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, "\\$&")
+}
+
+async function saveCommentNotifications(
+  supabase: ReturnType<typeof getSupabase>,
+  params: {
+    postId: string
+    actorId: string
+    content: string
+    parentId?: string | null
+  }
+) {
+  const { postId, actorId, content, parentId } = params
+  const now = new Date().toISOString()
+
+  try {
+    // 1. Post owner comment notification (skip self-comment)
+    const { data: postRow } = await supabase
+      .from("posts")
+      .select("user_id")
+      .eq("id", postId)
+      .maybeSingle()
+
+    if (postRow?.user_id && postRow.user_id !== actorId) {
+      const { error } = await supabase.from("notifications").upsert(
+        {
+          recipient_id: postRow.user_id,
+          actor_id: actorId,
+          type: "comment",
+          content_id: postId,
+          message: "commented on your post",
+          is_read: false,
+          created_at: now,
+        },
+        { onConflict: "recipient_id,actor_id,type,content_id" }
+      )
+      if (error) console.error("Comment notification error:", error.message)
+    }
+
+    // 2. Parent comment owner reply notification (skip self-reply)
+    if (parentId) {
+      const { data: parentRow } = await supabase
+        .from("post_comments")
+        .select("user_id")
+        .eq("id", parentId)
+        .maybeSingle()
+
+      if (parentRow?.user_id && parentRow.user_id !== actorId) {
+        const { error } = await supabase.from("notifications").upsert(
+          {
+            recipient_id: parentRow.user_id,
+            actor_id: actorId,
+            type: "reply",
+            content_id: postId,
+            message: "replied to your comment",
+            is_read: false,
+            created_at: now,
+          },
+          { onConflict: "recipient_id,actor_id,type,content_id" }
+        )
+        if (error) console.error("Reply notification error:", error.message)
+      }
+    }
+
+    // 3. @mention notifications (case-insensitive, skip self-mention)
+    const mentionNames = Array.from(
+      new Set(
+        (content.match(/@([A-Za-z0-9_.]+)/g) || []).map((m) =>
+          m.slice(1).toLowerCase()
+        )
+      )
+    )
+
+    if (mentionNames.length > 0) {
+      const matchedUsers = await Promise.all(
+        mentionNames.map(async (name) => {
+          const { data } = await supabase
+            .from("profiles")
+            .select("id")
+            .ilike("username", escapeLike(name))
+            .maybeSingle()
+          return data?.id || null
+        })
+      )
+
+      const uniqueMentionIds = Array.from(
+        new Set(
+          matchedUsers.filter(
+            (id): id is string => Boolean(id) && id !== actorId
+          )
+        )
+      )
+
+      for (const recipientId of uniqueMentionIds) {
+        const { error } = await supabase.from("notifications").upsert(
+          {
+            recipient_id: recipientId,
+            actor_id: actorId,
+            type: "mention",
+            content_id: postId,
+            message: "mentioned you in a comment",
+            is_read: false,
+            created_at: now,
+          },
+          { onConflict: "recipient_id,actor_id,type,content_id" }
+        )
+        if (error) console.error("Mention notification error:", error.message)
+      }
+    }
+  } catch (err: any) {
+    console.error("Comment notifications failed:", err?.message || err)
+  }
+}
+
 // LOAD COMMENTS
 export async function GET(req: Request) {
   try {
@@ -212,6 +327,13 @@ export async function POST(req: Request) {
         { status: 500 }
       )
     }
+
+    await saveCommentNotifications(supabase, {
+      postId,
+      actorId: userId,
+      content,
+      parentId,
+    })
 
     return NextResponse.json(
       { success: true, comment: data },
