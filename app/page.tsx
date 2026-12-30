@@ -1423,6 +1423,18 @@ export default function HomePage() {
 
                         const openProfile = async () => {
                           await markNotificationRead(item)
+                                                    if (
+                            item.type === "story_like" ||
+                            item.type === "story_reply"
+                          ) {
+                            setShowNotif(false)
+                            window.dispatchEvent(
+                              new CustomEvent("chitpix:open-story", {
+                                detail: { storyId: String(item.content_id || "") },
+                              })
+                            )
+                            return
+                                                    }
                           if (item.actor_username || item.username) {
                             setShowNotif(false)
                             router.push(
