@@ -2,6 +2,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
+import { Component, type ReactNode } from "react"
 import { supabase } from "../../lib/supabase"
 import {
   Heart,
@@ -51,7 +52,7 @@ function cleanUsername(value: any) {
   return String(value || "").trim().replace(/^@/, "").toLowerCase()
 }
 
-export default function StoryViewer({
+ function StoryViewerInner(
   users = [],
   startIndex = 0,
   onClose,
@@ -1227,4 +1228,44 @@ export default function StoryViewer({
     </div>
   )
        }
-       
+       class ViewerErrorBoundary extends Component<
+  { children: ReactNode; onClose?: () => void },
+  { error: string | null }
+> {
+  state = { error: null as string | null }
+
+  static getDerivedStateFromError(err: any) {
+    return { error: String(err?.message || err) }
+  }
+
+  componentDidCatch(err: any) {
+    console.error("StoryViewer crash:", err)
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="fixed inset-0 z-[99999] flex flex-col items-center justify-center gap-4 bg-black p-6 text-center text-white">
+          <p className="font-bold">Story open avvaledu</p>
+          <p className="break-all text-xs text-white/70">{this.state.error}</p>
+          <button
+            type="button"
+            onClick={() => this.props.onClose?.()}
+            className="rounded-full bg-white px-6 py-2 text-black"
+          >
+            Close
+          </button>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
+export default function StoryViewer(props: any) {
+  return (
+    <ViewerErrorBoundary onClose={props.onClose}>
+      <StoryViewerInner {...props} />
+    </ViewerErrorBoundary>
+  )
+}
