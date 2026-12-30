@@ -158,30 +158,22 @@ export default function UserProfilePage() {
     setBusy(true)
 
     try {
-      if (following) {
-        const { error } = await supabase
-          .from("user_follows")
-          .delete()
-          .eq("follower_id", currentUserId)
-          .eq("following_id", profile.id)
+      const res = await fetch("/api/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ following: profile.id }),
+      })
+      const result = await res.json().catch(() => ({}))
 
-        if (error) throw error
-
-        setFollowing(false)
-        setFollowersCount((count) => Math.max(0, count - 1))
-      } else {
-        const { error } = await supabase
-          .from("user_follows")
-          .insert({
-            follower_id: currentUserId,
-            following_id: profile.id,
-          })
-
-        if (error) throw error
-
-        setFollowing(true)
-        setFollowersCount((count) => count + 1)
+      if (!res.ok || !result?.success) {
+        throw new Error(result?.error || "Unknown error")
       }
+
+      const isNowFollowing = result.action === "followed"
+      setFollowing(isNowFollowing)
+      setFollowersCount((count) =>
+        isNowFollowing ? count + 1 : Math.max(0, count - 1)
+      )
     } catch (e: any) {
       alert(
         "Follow update failed: " +
