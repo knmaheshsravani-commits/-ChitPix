@@ -341,7 +341,28 @@ function RingAvatar({
     </div>
   )
 }
+const NOTIF_TABS = [
+  { key: "all", label: "All" },
+  { key: "likes", label: "Likes" },
+  { key: "comments", label: "Comments" },
+  { key: "follows", label: "Follows" },
+  { key: "mentions", label: "Mentions" },
+] as const
 
+function notifTabMatches(tab: string, type: string): boolean {
+  switch (tab) {
+    case "likes":
+      return type === "like" || type === "story_like"
+    case "comments":
+      return type === "comment" || type === "reply" || type === "story_reply"
+    case "follows":
+      return type === "follow"
+    case "mentions":
+      return type === "mention"
+    default:
+      return true
+  }
+}
 function dedupeNotifications(list: any[]): any[] {
   const seen = new Set<string>()
   return list.filter((n) => {
@@ -393,6 +414,7 @@ export default function HomePage() {
 
   const [showUpload, setShowUpload] = useState(false)
   const [showNotif, setShowNotif] = useState(false)
+    const [notifTab, setNotifTab] = useState<"all" | "likes" | "comments" | "follows" | "mentions">("all")
   const [showDMList, setShowDMList] = useState(false)
 
   const [notifications, setNotifications] = useState<any[]>([])
