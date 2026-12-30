@@ -193,9 +193,9 @@ export async function GET() {
       }
     }
 
-            const seenContent = new Set<string>()
+    const seenContent = new Set<string>()
     const dedupedNotifications = notifications.filter((n: any) => {
-      const key = `${n.type || ""}::${n.content_id || n.id}`
+      const key = `${n.actor_id || ""}::${n.type || ""}::${n.content_id || n.id}`
       if (seenContent.has(key)) {
         return false
       }
@@ -302,16 +302,52 @@ export async function GET() {
         if (!storyPreviewMap[key]) storyPreviewMap[key] = String(r.message || "")
       })
     }
-        const result = visibleNotifications.map((n: any) => {
+    const storyThumbMap: Record<string, string> = {}
+    const storyThumbIds = Array.from(
+      new Set(
+        visibleNotifications
+          .filter((n: any) => ["story", "story_like", "story_reply"].includes(n.type))
+          .map((n: any) => String(n.content_id))
+          .filter(Boolean)
+      )
+    )
+    if (storyThumbIds.length > 0) {
+      const { data: storyRows, error: storyError } = await supabaseAdmin
+        .from("stories")
+        .select("id, image_url, video_url")
+        .in("id", storyThumbIds)
+
+      if (storyError) {
+        console.error("Notification story lookup error:", storyError)
+      } else {
+        ;(storyRows || []).forEach((s: any) => {
+          const url = [s.image_url, s.video_url].find(
+            (u: any) => typeof u === "string" && /^https?:\/\//i.test(u.trim())
+          )
+          if (url) storyThumbMap[String(s.id)] = url.trim()
+        })
+      }
+    }
+
+    const defaultActionMap: Record<string, string> = {
+      post: "shared a new post",
+      reel: "shared a new reel",
+      story: "added a new story",
+      like: "liked your post",
+      comment: "commented on your post",
+      reply: "replied to your comment",
+      mention: "mentioned you in a comment",
+      follow: "started following you",
+      story_like: "liked your story",
+      story_reply: "replied to your story",
+    }
+
+    const result = visibleNotifications.map((n: any) => {
       const actor = profiles.find((p: any) => p.id === n.actor_id)
       const actorUsername = actor?.username || "ChitPix User"
 
       const defaultAction =
-        n.type === "story"
-          ? "added a new story"
-          : n.type === "reel"
-          ? "shared a new reel"
-          : "shared a new post"
+        defaultActionMap[n.type] || "sent you a notification"
 
       const cleanAction =
         typeof n.message === "string" && n.message.startsWith(actorUsername)
@@ -321,7 +357,9 @@ export async function GET() {
       return {
         ...n,
         is_following_back: followingBackSet.has(String(n.actor_id)),
-        thumb_url: thumbMap[String(n.content_id)] || null,
+        thumb_url: ["story", "story_like", "story_reply"].includes(n.type)
+          ? storyThumbMap[String(n.content_id)] || null
+          : thumbMap[String(n.content_id)] || null,
         actor_id: n.actor_id,
         actor_username: actorUsername,
         actor_avatar: actor?.avatar_url || null,
