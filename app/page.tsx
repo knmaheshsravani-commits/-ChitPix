@@ -1403,6 +1403,25 @@ export default function HomePage() {
                       When people interact with you, it will show up here.
                     </p>
                   </div>
+                                ) : groupNotifications(
+                    notifications.filter((n: any) => notifTabMatches(notifTab, n.type))
+                  ).length === 0 ? (
+                  <div className="py-20 text-center">
+                    <h3 className="font-bold text-[#262626]">
+                      {notifTab === "likes"
+                        ? "No likes yet"
+                        : notifTab === "comments"
+                        ? "No comments yet"
+                        : notifTab === "follows"
+                        ? "No new followers yet"
+                        : notifTab === "mentions"
+                        ? "No mentions yet"
+                        : "No notifications yet"}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#8E8E8E]">
+                      Activity will show up here.
+                    </p>
+                  </div>
                 ) : (
                                     groupNotifications(
                     notifications.filter((n: any) => notifTabMatches(notifTab, n.type))
