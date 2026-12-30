@@ -52,10 +52,11 @@ function cleanUsername(value: any) {
   return String(value || "").trim().replace(/^@/, "").toLowerCase()
 }
 
- function StoryViewerInner(
+ function StoryViewerInner({
   users = [],
   startIndex = 0,
   onClose,
+  ...
 }: any) {
   const [userIdx, setUserIdx] = useState(startIndex || 0)
   const [storyIdx, setStoryIdx] = useState(0)
