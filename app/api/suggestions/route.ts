@@ -4,7 +4,7 @@ import { cookies } from "next/headers"
 import { supabaseAdmin } from "../../../lib/supabaseAdmin"
 
 export const runtime = "nodejs"
-
+export const dynamic = "force-dynamic"
 async function getAuthenticatedUser() {
   const cookieStore = await cookies()
   const supabase = createServerClient(
