@@ -1432,7 +1432,15 @@ export default function HomePage() {
                             )
                           }
                         }
-
+                                                const isLikeType =
+                          item.type === "like" || item.type === "story_like"
+                        const likeCount = isLikeType
+                          ? notifications.filter(
+                              (n: any) =>
+                                n.type === item.type &&
+                                n.content_id === item.content_id
+                            ).length
+                          : 0
                         return (
                           <div
                             key={item.id}
@@ -1459,7 +1467,24 @@ export default function HomePage() {
                                 </span>
                               </p>
                             </button>
-
+                                                         {isLikeType && (
+                              <div className="flex shrink-0 items-center gap-1">
+                                <svg
+                                  width="20"
+                                  height="20"
+                                  viewBox="0 0 24 24"
+                                  fill="#ED4956"
+                                  aria-label="Like"
+                                >
+                                  <path d="M12 21s-7.5-4.6-9.5-9.1C1.2 8.6 3.2 5 6.6 5c2.1 0 3.4 1.2 4.4 2.6C12 6.2 13.3 5 15.4 5c3.4 0 5.4 3.6 4.1 6.9C19.5 16.4 12 21 12 21z" />
+                                </svg>
+                                {likeCount > 1 && (
+                                  <span className="text-[13px] font-semibold text-[#262626]">
+                                    {likeCount}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                             {item.type === "follow" ? (
                               <button
                                 type="button"
