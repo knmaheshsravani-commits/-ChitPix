@@ -378,9 +378,9 @@ function groupNotifications(list: any[]) {
   const day = 24 * 60 * 60 * 1000
   const groups = [
     { label: "New followers", rows: [] as any[] },
-    { label: "Featured", rows: [] as any[] },
-    { label: "Last 7 days", rows: [] as any[] },
-    { label: "Last 30 days", rows: [] as any[] },
+    { label: "Today", rows: [] as any[] },
+    { label: "This week", rows: [] as any[] },
+    { label: "This month", rows: [] as any[] },
     { label: "Earlier", rows: [] as any[] },
   ]
   list.forEach((n) => {
