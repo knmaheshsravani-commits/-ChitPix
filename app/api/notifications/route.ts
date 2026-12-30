@@ -256,6 +256,52 @@ export async function GET() {
         followingBackSet.add(String(r.following_id))
       )
     }
+        const previewMap: Record<string, string> = {}
+    const commentPostIds = Array.from(
+      new Set(
+        visibleNotifications
+          .filter((n: any) => ["comment", "reply", "mention"].includes(n.type))
+          .map((n: any) => String(n.content_id))
+          .filter(Boolean)
+      )
+    )
+    if (commentPostIds.length > 0 && actorIds.length > 0) {
+      const { data: commentRows } = await supabaseAdmin
+        .from("post_comments")
+        .select("post_id, user_id, content, created_at")
+        .in("post_id", commentPostIds)
+        .in("user_id", actorIds)
+        .order("created_at", { ascending: false })
+        .limit(1000)
+
+      ;(commentRows || []).forEach((c: any) => {
+        const key = `${c.post_id}|${c.user_id}`
+        if (!previewMap[key]) previewMap[key] = String(c.content || "")
+      })
+    }
+
+    const storyPreviewMap: Record<string, string> = {}
+    const storyIds = Array.from(
+      new Set(
+        visibleNotifications
+          .filter((n: any) => n.type === "story_reply")
+          .map((n: any) => String(n.content_id))
+          .filter(Boolean)
+      )
+    )
+    if (storyIds.length > 0) {
+      const { data: storyReplyRows } = await supabaseAdmin
+        .from("story_replies")
+        .select("story_id, username, message, created_at")
+        .in("story_id", storyIds)
+        .order("created_at", { ascending: false })
+        .limit(1000)
+
+      ;(storyReplyRows || []).forEach((r: any) => {
+        const key = `${r.story_id}|${String(r.username).toLowerCase()}`
+        if (!storyPreviewMap[key]) storyPreviewMap[key] = String(r.message || "")
+      })
+    }
         const result = visibleNotifications.map((n: any) => {
       const actor = profiles.find((p: any) => p.id === n.actor_id)
       const actorUsername = actor?.username || "ChitPix User"
@@ -282,6 +328,11 @@ export async function GET() {
         actor_avatar_url: actor?.avatar_url || null,
         avatar_url: actor?.avatar_url || null,
         action_text: cleanAction,
+                preview: ["comment", "reply", "mention"].includes(n.type)
+          ? previewMap[`${n.content_id}|${n.actor_id}`] || null
+          : n.type === "story_reply"
+          ? storyPreviewMap[`${n.content_id}|${String(actorUsername).toLowerCase()}`] || null
+          : null,
         app_logo: "/icon-512.png",
         badge_logo: "/icon-192.png",
       }
