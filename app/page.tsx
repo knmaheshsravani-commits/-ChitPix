@@ -1460,6 +1460,12 @@ export default function HomePage() {
                               unread ? "bg-[#EFF8FF]" : "bg-white"
                             }`}
                           >
+                              {unread && (
+                              <span
+                                aria-label="Unread"
+                                className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0095F6]"
+                              />
+                            )}
                             <button
                               type="button"
                               onClick={openProfile}
