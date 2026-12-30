@@ -71,6 +71,7 @@ function cleanUsername(value: any) {
   const [likeBusy, setLikeBusy] = useState<any>({})
     const likeVersion = useRef(0)
   const [showSeenList, setShowSeenList] = useState(false)
+     const [showInsights, setShowInsights] = useState(false)
     const [viewers, setViewers] = useState<any[]>([])
   const swipeStartY = useRef(0)
   
