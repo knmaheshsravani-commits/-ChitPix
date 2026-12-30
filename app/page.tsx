@@ -1367,7 +1367,22 @@ export default function HomePage() {
                   </button>
                 )}
               </header>
-
+                            <div className="sticky top-[76px] z-10 flex gap-2 overflow-x-auto bg-white px-4 pb-3">
+                {NOTIF_TABS.map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setNotifTab(tab.key)}
+                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${
+                      notifTab === tab.key
+                        ? "bg-[#262626] text-white"
+                        : "bg-[#EFEFEF] text-[#262626]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
               <div className="pb-10">
                 {notifError && (
                   <p className="mx-4 mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">
@@ -1389,7 +1404,9 @@ export default function HomePage() {
                     </p>
                   </div>
                 ) : (
-                  groupNotifications(notifications).map((group) => (
+                                    groupNotifications(
+                    notifications.filter((n: any) => notifTabMatches(notifTab, n.type))
+                  ).map((group) => (
                     <section key={group.label}>
                       <h3 className="px-4 pb-2 pt-4 text-[16px] font-bold text-[#262626]">
                         {group.label}
