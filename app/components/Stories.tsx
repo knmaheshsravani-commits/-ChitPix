@@ -319,7 +319,22 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
 // =====================================
 // INITIAL LOAD + AUTO REFRESH
 // =====================================
+   useEffect(() => {
+    const handleOpenStory = (event: any) => {
+      const storyId = String(event?.detail?.storyId || "")
+      if (!storyId) return
 
+      const owner = stories.find((user: any) =>
+        (user.stories || []).some((s: any) => String(s.id) === storyId)
+      )
+
+      if (owner) setSelectedUser(owner)
+    }
+
+    window.addEventListener("chitpix:open-story", handleOpenStory)
+    return () =>
+      window.removeEventListener("chitpix:open-story", handleOpenStory)
+  }, [stories])
   useEffect(() => {
     let active = true
 
