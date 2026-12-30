@@ -372,7 +372,26 @@ function dedupeNotifications(list: any[]): any[] {
     return true
   })
 }
-
+function collapseNotifications(list: any[]) {
+  const out: any[] = []
+  const seen = new Map<string, any>()
+  list.forEach((n: any) => {
+    if (n.type === "like" || n.type === "story_like") {
+      const key = `${n.type}|${n.content_id}`
+      const existing = seen.get(key)
+      if (existing) {
+        existing.group_count = (existing.group_count || 1) + 1
+        return
+      }
+      const row = { ...n, group_count: 1 }
+      seen.set(key, row)
+      out.push(row)
+      return
+    }
+    out.push({ ...n, group_count: 1 })
+  })
+  return out
+}
 function groupNotifications(list: any[]) {
   const now = Date.now()
   const day = 24 * 60 * 60 * 1000
@@ -383,7 +402,7 @@ function groupNotifications(list: any[]) {
     { label: "This month", rows: [] as any[] },
     { label: "Earlier", rows: [] as any[] },
   ]
-  list.forEach((n) => {
+    collapseNotifications(list).forEach((n: any) => {
     const age = now - new Date(n.created_at).getTime()
     const unread = !n.read && !n.is_read
     if (n.type === "follow" && age < 7 * day) groups[0].rows.push(n)
