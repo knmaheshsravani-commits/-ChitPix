@@ -1517,6 +1517,7 @@ export default function HomePage() {
 
                               <p className="min-w-0 text-[14px] leading-snug text-[#262626]">
                                 <span className="font-semibold">{name}</span>{" "}
+                                {item.group_count > 1 ? `and ${item.group_count - 1} others ` : ""}
                                 {getNotificationText(item)}{" "}
                                 <span className="text-[#8E8E8E]">
                                   {notificationTimeAgo(item.created_at)}
