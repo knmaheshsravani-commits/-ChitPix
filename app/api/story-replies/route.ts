@@ -7,6 +7,62 @@ function cleanName(value: unknown) {
   return String(value || "").trim().replace(/^@/, "").toLowerCase()
 }
 
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, "\\$&")
+}
+
+async function resolveProfileId(username: string): Promise<string | null> {
+  if (!username) return null
+  const { data } = await supabaseAdmin
+    .from("profiles")
+    .select("id")
+    .ilike("username", escapeLike(username))
+    .maybeSingle()
+  return data?.id || null
+}
+
+async function saveStoryReplyNotification(
+  storyId: string,
+  actorUsername: string,
+  storyOwnerUsername: string
+) {
+  const actorId = await resolveProfileId(actorUsername)
+  if (!actorId) return
+
+  let recipientId = await resolveProfileId(storyOwnerUsername)
+  if (!recipientId) {
+    const { data: storyRow } = await supabaseAdmin
+      .from("stories")
+      .select("user_id")
+      .eq("id", storyId)
+      .maybeSingle()
+    recipientId = storyRow?.user_id || null
+  }
+
+  if (!recipientId || recipientId === actorId) return
+
+  const { error: notifyError } = await supabaseAdmin
+    .from("notifications")
+    .upsert(
+      {
+        recipient_id: recipientId,
+        actor_id: actorId,
+        type: "story_reply",
+        content_id: storyId,
+        message: "replied to your story",
+        is_read: false,
+        created_at: new Date().toISOString(),
+      },
+      {
+        onConflict: "recipient_id,actor_id,type,content_id",
+      }
+    )
+
+  if (notifyError) {
+    console.error("Story reply notification failed:", notifyError)
+  }
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
@@ -73,34 +129,7 @@ export async function POST(req: Request) {
 
     if (error) throw error
 
-    if (storyOwner && storyOwner !== username) {
-      const { data: ownerProfile } = await supabaseAdmin
-        .from("profiles")
-        .select("id")
-        .eq("username", storyOwner)
-        .maybeSingle()
-
-      const { data: actorProfile } = await supabaseAdmin
-        .from("profiles")
-        .select("id")
-        .eq("username", username)
-        .maybeSingle()
-
-      if (ownerProfile?.id && actorProfile?.id) {
-        const { error: notifyError } = await supabaseAdmin
-          .from("notifications")
-          .insert({
-            recipient_id: ownerProfile.id,
-            actor_id: actorProfile.id,
-            type: "story_reply",
-            content_id: storyId,
-          })
-
-        if (notifyError) {
-          console.error("Story reply notification failed:", notifyError)
-        }
-      }
-    }
+    await saveStoryReplyNotification(storyId, username, storyOwner)
 
     return NextResponse.json({ success: true, reply })
   } catch (error: any) {
