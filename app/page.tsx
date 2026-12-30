@@ -285,6 +285,10 @@ function getNotificationText(item: any): string {
       return "replied to your comment"
           case "mention":
       return "mentioned you in a comment"
+          case "story_reply":
+      return "replied to your story"
+    case "story_like":
+      return "liked your story"
     default:
       return "sent you a notification"
   }
