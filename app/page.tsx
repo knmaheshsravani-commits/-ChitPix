@@ -1465,6 +1465,13 @@ export default function HomePage() {
                                 <span className="text-[#8E8E8E]">
                                   {notificationTimeAgo(item.created_at)}
                                 </span>
+                                                                {item.preview && (
+                                  <span className="mt-0.5 block truncate text-[13px] text-[#8E8E8E]">
+                                    {String(item.preview).length > 60
+                                      ? `${String(item.preview).slice(0, 60)}...`
+                                      : String(item.preview)}
+                                  </span>
+                                )}
                               </p>
                             </button>
                                                          {isLikeType && (
