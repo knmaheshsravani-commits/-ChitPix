@@ -561,11 +561,12 @@ export default function HomePage() {
   const loadPosts = async () => {
     setError("")
 
-    const { data, error } = await supabase
+        const { data, error } = await supabase
       .from("posts")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(100)
+      .not("user_id", "is", null)
+      .limit(300)
 
     if (error) {
       console.error("Posts loading error:", error)
