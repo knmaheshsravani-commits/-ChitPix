@@ -156,6 +156,8 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
   const [seen, setSeen] = useState<any>({})
   const [uploading, setUploading] = useState(false)
   const [selectedUser, setSelectedUser] = useState<any>(null)
+    const [selectedUser, setSelectedUser] = useState<any>(null)
+  const [selectedStoryIndex, setSelectedStoryIndex] = useState(0)
   const [loadingStories, setLoadingStories] = useState(false)
   const [showComposer, setShowComposer] = useState(false)
 
@@ -328,8 +330,13 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
         (user.stories || []).some((s: any) => String(s.id) === storyId)
       )
 
-      if (owner) setSelectedUser(owner)
-    }
+            if (owner) {
+        const idx = (owner.stories || []).findIndex(
+          (s: any) => String(s.id) === storyId
+        )
+        setSelectedStoryIndex(idx >= 0 ? idx : 0)
+        setSelectedUser(owner)
+            }
 
     window.addEventListener("chitpix:open-story", handleOpenStory)
     return () =>
@@ -587,7 +594,7 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
 
   const openStory = (user: any) => {
     if (!user?.stories?.length) return
-
+      setSelectedStoryIndex(0)
     setSelectedUser(user)
 
     if (typeof onSelectUser === "function") {
@@ -609,6 +616,7 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
 
   const closeStory = () => {
     setSelectedUser(null)
+      setSelectedStoryIndex(0)
   }
 
   // PART 3 CONTINUES BELOW
@@ -766,12 +774,14 @@ export default function StoriesBar({ onSelectUser, onAdd }: any) {
 
       {/* STORY VIEWER */}
       {selectedUser && (
-        <StoryViewer
+                <StoryViewer
           users={stories}
           startIndex={stories.findIndex(
             (user: any) => user.id === selectedUser.id
           )}
+          startStoryIndex={selectedStoryIndex}
           onClose={closeStory}
+        />
         />
       )}
     </>
