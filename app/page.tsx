@@ -561,21 +561,30 @@ export default function HomePage() {
   const loadPosts = async () => {
     setError("")
 
-        const { data, error } = await supabase
-      .from("posts")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .not("user_id", "is", null)
-      .limit(300)
+            let postRows: any[] = []
+    const pageSize = 1000
+    let from = 0
 
-    if (error) {
-      console.error("Posts loading error:", error)
-      setError("Posts load avvaledu. Please refresh.")
-      setLoading(false)
-      return
+    while (true) {
+      const { data: page, error: pageError } = await supabase
+        .from("posts")
+        .select("*")
+        .not("user_id", "is", null)
+        .order("created_at", { ascending: false })
+        .range(from, from + pageSize - 1)
+
+      if (pageError) {
+        console.error("Posts loading error:", pageError)
+        setError("Posts load avvaledu. Please refresh.")
+        setLoading(false)
+        return
+      }
+
+      postRows = postRows.concat(page || [])
+
+      if (!page || page.length < pageSize) break
+      from += pageSize
     }
-
-    const postRows = data || []
 
     const userIds = Array.from(
       new Set(
