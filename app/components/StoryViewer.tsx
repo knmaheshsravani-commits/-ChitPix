@@ -52,13 +52,14 @@ function cleanUsername(value: any) {
   return String(value || "").trim().replace(/^@/, "").toLowerCase()
 }
 
- function StoryViewerInner({
+  function StoryViewerInner({
   users = [],
   startIndex = 0,
+  startStoryIndex = 0,
   onClose,
 }: any) {
   const [userIdx, setUserIdx] = useState(startIndex || 0)
-  const [storyIdx, setStoryIdx] = useState(0)
+  const [storyIdx, setStoryIdx] = useState(startStoryIndex || 0)
   const [paused, setPaused] = useState(false)
   const [progress, setProgress] = useState(0)
 
