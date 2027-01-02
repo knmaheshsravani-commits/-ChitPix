@@ -298,7 +298,7 @@ export default function PostCard({
     async function loadPostActions() {
       const { count, error: countError } = await supabase
         .from("post_likes")
-        .select("id", { count: "exact", head: true })
+              .select("id", { count: "exact", head: true })
         .eq("post_id", post.id)
 
       if (!cancelled && !countError) setLikes(count || 0)
@@ -559,25 +559,18 @@ export default function PostCard({
     setMessage("")
 
     try {
-      if (!followed) {
-        const { error } = await supabase
-          .from("user_follows")
-          .insert({ follower_id: currentUserId, following_id: post.user_id })
+      const res = await fetch("/api/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ following: post.user_id }),
+      })
+      const result = await res.json().catch(() => ({}))
 
-        if (error && error.code !== "23505") throw error
-
-        setFollowed(true)
-      } else {
-        const { error } = await supabase
-          .from("user_follows")
-          .delete()
-          .eq("follower_id", currentUserId)
-          .eq("following_id", post.user_id)
-
-        if (error) throw error
-
-        setFollowed(false)
+      if (!res.ok || !result?.success) {
+        throw new Error(result?.error || "Follow update failed")
       }
+
+      setFollowed(result.action === "followed")
     } catch (error: any) {
       setMessage(error.message || "Follow update failed")
     } finally {
@@ -605,7 +598,7 @@ export default function PostCard({
     try {
       const {
         data: { user },
-        error: authError,
+                error: authError,
       } = await supabase.auth.getUser()
 
       if (authError || !user) throw new Error("Malli login avvali")
@@ -671,41 +664,55 @@ export default function PostCard({
             if (notifError) console.warn("Reply notification failed:", notifError)
           })
       }
-            // @mentions ni notify cheyyali (self-mention kaadu)
+      // @mentions ni notify cheyyali (case-insensitive, self-mention kaadu)
       const mentionNames = Array.from(
         new Set(
-          (text.match(/@([A-Za-z0-9_.]+)/g) || []).map((m: string) => m.slice(1))
+          (text.match(/@([A-Za-z0-9_.]+)/g) || []).map((m: string) =>
+            m.slice(1).toLowerCase()
+          )
         )
       )
 
       if (mentionNames.length > 0) {
-        const { data: mentioned } = await supabase
-          .from("profiles")
-          .select("id, username")
-          .in("username", mentionNames)
-
-        ;(mentioned || [])
-          .filter((p: any) => p.id !== user.id)
-          .forEach((p: any) => {
-            supabase
-              .from("notifications")
-              .upsert(
-                {
-                  recipient_id: p.id,
-                  actor_id: user.id,
-                  type: "mention",
-                  content_id: post.id,
-                  message: "mentioned you in a comment",
-                  is_read: false,
-                },
-                {
-                  onConflict: "recipient_id,actor_id,type,content_id",
-                }
-              )
-              .then(({ error: notifError }) => {
-                if (notifError) console.warn("Mention notification failed:", notifError)
-              })
+        const matchedUsers = await Promise.all(
+          mentionNames.map(async (name) => {
+            const escaped = name.replace(/[\\%_]/g, "\\$&")
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("id")
+              .ilike("username", escaped)
+              .maybeSingle()
+            return profile?.id || null
           })
+        )
+
+        Array.from(
+          new Set(
+            matchedUsers.filter(
+              (id): id is string => Boolean(id) && id !== user.id
+            )
+          )
+        ).forEach((recipientId) => {
+          supabase
+            .from("notifications")
+            .upsert(
+              {
+                recipient_id: recipientId,
+                actor_id: user.id,
+                type: "mention",
+                content_id: post.id,
+                message: "mentioned you in a comment",
+                is_read: false,
+                created_at: new Date().toISOString(),
+              },
+              {
+                onConflict: "recipient_id,actor_id,type,content_id",
+              }
+            )
+            .then(({ error: notifError }) => {
+              if (notifError) console.warn("Mention notification failed:", notifError)
+            })
+        })
       }
       setComments(previous => [
         ...previous,
@@ -891,7 +898,7 @@ export default function PostCard({
       setMessage("Link copy failed")
     }
   }
-
+  
   const handleDM = () => {
     const text = `Hi! Check this post on ChitPix: ${post.caption || ""} ${window.location.origin}/post/${post.id}`
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, "_blank")
@@ -1191,7 +1198,7 @@ export default function PostCard({
               </svg>
               {repostCount > 0 && (
                 <span className="text-sm font-semibold">
-                  {repostCount.toLocaleString("en-IN")}
+                                    {repostCount.toLocaleString("en-IN")}
                 </span>
               )}
             </button>
