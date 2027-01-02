@@ -846,7 +846,11 @@ const [dmLoading, setDmLoading] = useState(false)
         .eq("user_id", user.id)
         .maybeSingle()
 
-      if (checkError) throw checkError
+            if (checkError) throw checkError
+
+      const reelOwner = posts.find(
+        (p) => String(p.id) === String(postId)
+      )?.user_id
 
       if (existingLike) {
         const { error } = await supabase
@@ -855,6 +859,20 @@ const [dmLoading, setDmLoading] = useState(false)
           .eq("id", existingLike.id)
 
         if (error) throw error
+
+        if (reelOwner && reelOwner !== user.id) {
+          supabase
+            .from("notifications")
+            .delete()
+            .eq("recipient_id", reelOwner)
+            .eq("actor_id", user.id)
+            .eq("type", "like")
+            .eq("content_id", postId)
+            .then(({ error: notifError }) => {
+              if (notifError)
+                console.warn("Reel unlike notification failed:", notifError)
+            })
+        }
 
         setLiked((previous) => ({
           ...previous,
@@ -870,12 +888,44 @@ const [dmLoading, setDmLoading] = useState(false)
 
         if (error) throw error
 
+        let ownerId = reelOwner || null
+        if (!ownerId) {
+          const { data: postRow } = await supabase
+            .from("posts")
+            .select("user_id")
+            .eq("id", postId)
+            .maybeSingle()
+          ownerId = postRow?.user_id || null
+        }
+
+        if (ownerId && ownerId !== user.id) {
+          supabase
+            .from("notifications")
+            .upsert(
+              {
+                recipient_id: ownerId,
+                actor_id: user.id,
+                type: "like",
+                content_id: postId,
+                message: "liked your post",
+                is_read: false,
+                created_at: new Date().toISOString(),
+              },
+              {
+                onConflict: "recipient_id,actor_id,type,content_id",
+              }
+            )
+            .then(({ error: notifError }) => {
+              if (notifError)
+                console.warn("Reel like notification failed:", notifError)
+            })
+        }
+
         setLiked((previous) => ({
           ...previous,
           [postId]: true,
         }))
       }
-
       const {
         count,
         error: countError,
@@ -967,51 +1017,26 @@ const [dmLoading, setDmLoading] = useState(false)
 
     followingRef.current[userId] = true
 
-    try {
-      const {
-        data: existing,
-        error: checkError,
-      } = await supabase
-        .from("user_follows")
-        .select("following_id")
-        .eq("follower_id", currentUserId)
-        .eq("following_id", userId)
-        .maybeSingle()
+        try {
+      const res = await fetch("/api/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ following: userId }),
+      })
+      const result = await res.json().catch(() => ({}))
 
-      if (checkError) throw checkError
-
-      if (existing) {
-        const { error } = await supabase
-          .from("user_follows")
-          .delete()
-          .eq("follower_id", currentUserId)
-          .eq("following_id", userId)
-
-        if (error) throw error
-
-        setFollowed((previous) => ({
-          ...previous,
-          [userId]: false,
-        }))
-
-        setFeatureMessage("Unfollowed successfully.")
-      } else {
-        const { error } = await supabase
-          .from("user_follows")
-          .insert({
-            follower_id: currentUserId,
-            following_id: userId,
-          })
-
-        if (error) throw error
-
-        setFollowed((previous) => ({
-          ...previous,
-          [userId]: true,
-        }))
-
-        setFeatureMessage("Following successfully.")
+      if (!res.ok || !result?.success) {
+        throw new Error(result?.error || "Follow action failed")
       }
+
+      const isNowFollowing = result.action === "followed"
+      setFollowed((previous) => ({
+        ...previous,
+        [userId]: isNowFollowing,
+      }))
+      setFeatureMessage(
+        isNowFollowing ? "Following successfully." : "Unfollowed successfully."
+      )
     } catch (error) {
       console.error("Follow error:", error)
       alert("Follow action failed bro. Malli try cheyyi.")
